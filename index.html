@@ -2442,7 +2442,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview .abox .dcg,.sview .abox .afold,.sview .svrefnote,.sview .addrow,
   .sview .dbar .sv-barfacts,.sview .dbar .btn.kill,.sview .sheet .tagrow,
   .sview .sheet .atnudge .pickbtn,.sview .sv-now .nar,
-  .sview .sv-ctrls-slot .ctime,.sview .sv-ctrls-slot .cvolwrap,
+  .sview .sv-ctrls-slot .cvolwrap,
   .sview .sv-ctrls-slot [data-cbtn="ytui"]{display:none}   /* 音量（🔊 と枠）と Shorts の重ね表示のボタンも畳む（#604 E4） */
   /* 出し入れのボタンが無いので、重ねる層も出さない（広い画面で ON にしたまま来ても絵を隠さない） */
   .sview .vidbox .ytui{display:none!important}
@@ -2492,6 +2492,8 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview .sv-ctrls-slot .seek{height:44px; flex:1 1 auto; order:0; min-width:60px; margin-left:4px}
   .sview .sv-ctrls-slot .seek .tptrack{height:4px; margin-top:-2px; background:rgba(255,255,255,.35)}
   .sview .sv-ctrls-slot .seek .knob{border-color:#fff}
+  /* いまの位置／全体の長さ。重ねた帯の上なので白で出す */
+  .sview .sv-ctrls-slot .ctime{display:block; margin-left:6px; color:#fff; white-space:nowrap}
 
   /* ── タブ（素材・台本・指摘）。もう一度押すと閉じる。出すのは下の帯が無い見るだけの画面だけ ── */
   .sview .sv-mtabs{grid-area:tabs; display:flex; gap:6px; padding:4px 8px 6px;
@@ -2603,7 +2605,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
     border-radius:var(--r-sm); border:1px solid var(--border)}
   .sview .sheet .sv-mthumb[hidden]{display:none}
   .sview .sheet .at{grid-area:at; margin:0 0 4px; flex-wrap:nowrap; min-width:0}
-  .sview .sheet .at .t{font-size:var(--fs-md)}
+  .sview .sheet .at .t{display:none}      /* 同じ時刻をフレーム送りの行に出す */
   .sview .sheet .at .sc{font-size:var(--fs-sm); color:var(--ink)}
   .sview .sheet .atnudge{grid-area:nudge; display:flex; align-items:center; gap:6px; margin:0 0 4px}
   .sview .sheet .atnudge .btn.sm{min-height:36px; height:36px; padding:0 10px}
@@ -2726,7 +2728,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview[data-orient="land"] .sv-ctrls-slot .cbtn:hover{background:var(--surface-3)}
   .sview[data-orient="land"] .sv-ctrls-slot .seek .tptrack{background:var(--surface-3)}
   .sview[data-orient="land"] .sv-ctrls-slot .seek .knob{border-color:var(--surface-1)}
-  .sview[data-orient="land"] .sv-ctrls-slot .ctime{display:block; margin-left:4px}
+  .sview[data-orient="land"] .sv-ctrls-slot .ctime{display:block; margin-left:4px; color:var(--ink-2)}
   .sview[data-orient="land"] .sv-script{grid-area:script; display:flex; flex-direction:column; gap:6px;
     overflow:hidden; min-height:0; padding:8px 10px 4px}
   .sview[data-orient="land"] .sv-script>.shd{display:flex}
@@ -2955,10 +2957,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/28 00:29';
+const BUILT_AT = '11/28 23:26';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '3ddc68a12ef5';
+const BUILT_HASH = 'f74c34f1e09d';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -5429,7 +5431,7 @@ function videoBlockHTML(f, tapMode){
         <div data-marks></div>
         <div class="knob" data-knob style="left:0"></div>
       </div>
-      <span class="ctime" data-ctime>0:00 / 0:00</span>
+      <span class="ctime" data-ctime>0:00.0 / 0:00.0</span>
       <span class="cvolwrap" data-cvolwrap>
         <button class="cbtn" type="button" data-cbtn="mute" aria-label="音量" aria-haspopup="dialog"
                 aria-expanded="false">🔊</button>
@@ -5651,7 +5653,7 @@ function armVideoBar(el){
     fill.style.width = (p * 100) + '%';
     knob.style.left = (p * 100) + '%';
     seek.setAttribute('aria-valuenow', String(Math.round(p * 100)));
-    lbl.textContent = fmtT(v.currentTime) + ' / ' + fmtT(dur());
+    lbl.textContent = fmtT1(v.currentTime) + ' / ' + fmtT1(dur());
   };
   ctl.paint = paint;
   ctl.dur = dur;
@@ -6104,6 +6106,11 @@ const svLongNow = () => !!(sv && sv.root && sv.root.dataset.orient === 'land');
 const svMobileOn = () => svOneScreen() && !!document.querySelector('#view-detail .sview');
 /* 入力シートをその場でなく、スマホの出し方（せり上がり・1画面では段2の入力画面）で出すか */
 const tapSheetFull = () => tapMobile() || svMobileOn();
+/* シートの時刻（0:47.0 / 0:57.4）。全体の長さが読めていなければ時刻だけ */
+const tapAtText = t => {
+  const d = tap && tap.ctl ? tap.ctl.dur() : 0;
+  return d ? fmtT1(t) + ' / ' + fmtT1(d) : fmtT1(t);
+};
 /* シートの「いつ・どこ」の1行。直しているときは元の指摘の場面・時刻をそのまま出す（#523 のレビュー指摘2） */
 function tapSheetWhere(){
   const k = tap.draft.keep || null;
@@ -6117,8 +6124,8 @@ function tapOpenSheet(){
   const k = tap.draft.keep || null;
   const at = k ? k.t : tap.draft.t;
   tapBuildTags();
-  tapEl('[data-stime]').textContent = fmtT(at);
-  tapEl('[data-stime1]').textContent = fmtT1(at);
+  tapEl('[data-stime]').textContent = tapAtText(at);
+  tapEl('[data-stime1]').textContent = tapAtText(at);
   tapSheetWhere();
   tapEl('[data-smode]').hidden = !tap.draft.editId;
   const input = tapEl('[data-snote]');
@@ -6186,8 +6193,8 @@ function tapNudge(d){
   if (tap.draft.keep) return;                 /* 直している最中は時刻を動かさない */
   tap.draft.t = Math.round(t * 100) / 100;
   const sc = tapScene(tap.draft.t);
-  tapEl('[data-stime]').textContent = fmtT(tap.draft.t);
-  tapEl('[data-stime1]').textContent = fmtT1(tap.draft.t);
+  tapEl('[data-stime]').textContent = tapAtText(tap.draft.t);
+  tapEl('[data-stime1]').textContent = tapAtText(tap.draft.t);
   tapEl('[data-sscene]').textContent =
     tapWhere(normKind(tap.draft.kind), tap.draft.t, sc ? sc.n : null, sc ? sc.title : null);
 }
