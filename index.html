@@ -2773,8 +2773,8 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 }
 
 /* ═══ 動画の一覧の「誰の番か」の見え方（#1835）══════════════════════════════
-   見本は「制作ダッシュボード_あなたの番の見え方（画面）」の案2。一覧（#stocktable）だけに効かせ、詳細画面・ほかのタブは変えない。
-   上に「あなたの番」の欄（.youpanel）、下に一覧。工程の13列は外した（表は .noflow）。
+   見本は「制作ダッシュボード_あなたの番の見え方（画面）」の案1。一覧（#stocktable）だけに効かせ、詳細画面・ほかのタブは変えない。
+   承認待ちと監督の答え待ちは一覧の「あなたの番」のまとまりに入る（上に別の欄は置かない）。工程の13列は外した（表は .noflow）。
    灰色の文字は使わない。色は状態にだけ（まとまりの見出しの頭の丸とステータスの札） */
 #stocktable .hint,#stocktable td.seq,#stocktable thead th,#stocktable .wk-t2,#stocktable .wk-k,#stocktable .wk-cnt .of,
 #stocktable .wk-l2,#stocktable .scard-seq,#stocktable .scard-days,#stocktable .csechead .hint{color:var(--ink)}
@@ -2812,7 +2812,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   #stocktable .wknow>.wk-pill{grid-column:1 / -1; white-space:normal; overflow:visible; text-overflow:clip; max-width:100%}
   #stocktable .wknow>.wk-t1{grid-column:1 / -1; justify-self:start}
 }
-.tblwrap.mtx:has(> table.noflow),.youpanel{max-width:1200px}
+.tblwrap.mtx:has(> table.noflow){max-width:1200px}
 .mtx table.noflow td.ttl{max-width:none}
 .mtx table.noflow td.ttl .wknow{max-width:560px}
 /* 答え待ちの行の答える所（確認用AFのボタンか、監督のセッションで質問が来ている1行）。問いの文は出さない */
@@ -2821,25 +2821,6 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 .ask-sess b{font-weight:700}
 .btn.sm{padding:5px 11px; font-size:var(--fs-xs); min-height:30px; border-radius:var(--r-sm); display:inline-flex; align-items:center}
 a.btn{text-decoration:none}
-/* 一覧の上の「あなたの番」の欄。PC は表、スマホはカード */
-.youpanel{margin-bottom:16px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface-1);
-  overflow:hidden}
-.yp-head{display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--surface-3); border-bottom:1px solid var(--axis); font-size:var(--fs-sm)}
-.yp-head .sn{font-weight:800; color:var(--ink); font-size:1rem; display:inline-flex; align-items:center; gap:8px}
-.yp-head .sn::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--s1)}
-.yp-head .n{font-size:var(--fs-2xs); font-weight:700; color:var(--ink); background:var(--surface-1); border-radius:var(--r-pill); padding:1px 9px}
-table.yp{table-layout:fixed}
-table.yp th{position:static; color:var(--ink); background:var(--surface-2)}
-table.yp td{white-space:normal; vertical-align:middle}
-table.yp td.seq{color:var(--ink)}
-table.yp tbody tr,.yp-card{cursor:pointer}
-.yp-cards{display:none}
-.yp-card{display:grid; gap:6px; padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--border)}
-@media (max-width:640px){
-  table.yp{display:none}
-  .yp-cards{display:grid}
-  .youpanel{margin-left:calc(-1 * var(--sp-3)); margin-right:calc(-1 * var(--sp-3)); border-radius:0}
-}
 /* ネタ案の行の海外・日本の再生数（工程の列を外したので、あなたが見た回数と投稿日の2列を1マスにして置く） */
 .mtx tbody td.iv{text-align:left; padding-left:14px; padding-right:10px}
 </style>
@@ -3032,10 +3013,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/29 21:53';
+const BUILT_AT = '11/29 22:10';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '40ab36a74dec';
+const BUILT_HASH = '44e33f6de7af';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3145,7 +3126,7 @@ function loadUI(){
   try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (_) { return {}; }
 }
 /* ── キャッシュの持ち方（#215 Phase 2）──────────────────────────────
-   core    = 表に出している1ページぶん（100件）と「あなたの番」の欄の答え待ち（ask）。文字の検索・並べ替え・ページを
+   core    = 表に出している1ページぶん（100件。1ページ目は先頭に答え待ちの動画を足す・loadCore）。文字の検索・並べ替え・ページを
              変えるたびに DB から取り直す（キーが変わったら破棄）
    pending = 承認待ち／【AI】修正中の行（レビュータブと左ナビのバッジ）
    threads = 動画ごとのレビュー記録。詳細を開いた動画のぶんだけ貯める
@@ -3174,8 +3155,8 @@ const resetStockFilters = () => {
    同じ画面の中で「あなたの番 →【AI】作業中 → 完了」とセクションで見せる。
    バッジは従来のレビュータブと同じ「承認待ちの件数」。 */
 const VIEWS = [
-  /* バッジ＝「あなたが動く番」の総数（承認待ち ＋ ネタの仕分け待ち・#314） */
-  {key:'stock',     icon:'🗂', label:'制作', badge:() => pendingCount(state.ch) + triageCount(state.ch)},
+  /* バッジ＝「あなたが動く番」の総数（承認待ち ＋ 監督の答え待ち ＋ ネタの仕分け待ち・#314・#1835） */
+  {key:'stock',     icon:'🗂', label:'制作', badge:() => youCount(state.ch)},
   /* 分析はチャンネル横断の1画面。見えるチャンネルを色で重ねて出すので、
      チャンネルタブの右の共通タブに置く。 */
   {key:'analytics', icon:'📈', label:'分析', chIndep:true},
@@ -3361,15 +3342,24 @@ async function loadCore(ch, retried){
     return loadCore(ch, true);
   }
   const byId = new Map(items.map(i => [i.id, i]));
-  const res = { items, byId, key, page: state.stockPage, from, total, ask: await loadAsk(ch, byId) };
+  /* 答え待ちの動画（#1835）は、ページ・並べ替えに関係なく1ページ目の先頭に足し、ほかのページからは外す
+     （同じ動画を2回出さない）。まとまりを出す一覧では「あなたの番」のまとまりに入る（sectionOf）。
+     文字の検索中は検索に当たる答え待ちだけ（DB の ilike と同じく search_text に小文字で部分一致）。
+     当たる物は DB の件数（total）に入っているので、件数は DB の数のまま */
+  const qs = state.stockQ.trim().toLowerCase();
+  const ask = (await loadAsk(ch, byId)).filter(i => !qs || String(i.search_text || '').includes(qs));
+  const askIds = new Set(ask.map(i => i.id));
+  const rows = (state.stockPage === 0 ? ask : []).concat(items.filter(i => !askIds.has(i.id)));
+  const res = { items: rows, byId, key, page: state.stockPage, from, total };
   /* 待っている間に条件が変わったら（窓のチェックを続けて押したとき）、古い結果で控えを上書きしない */
   if (coreKey(ch) === key) store.core[ch] = res;
   return res;
 }
 
-/* 「あなたの番」の欄の答え待ちの動画（#1835）。絞り込み・ページに関係なく、作業の記録がある動画（数本）を引いて
+/* 答え待ちの動画（#1835）。絞り込み・ページに関係なく、作業の記録がある動画（数本）を引いて
    手元で答え待ちだけに絞る（列がまだ無い DB でも問い合わせが通るよう、答え待ちの列では絞らない）。
-   表示中のページに同じ動画があればその行を使う。取れなければ空（欄に答え待ちが出ないだけで一覧は出す） */
+   表示中のページに同じ動画があればその行を使う。取れなければ空（表示中のページにある答え待ちだけが「あなたの番」に出る）。
+   一覧（loadCore）と「あなたの番」の件数（loadPending）が同じこの関数で引く */
 async function loadAsk(ch, byId){
   try {
     const rows = await q(scopeCh(sb.from('v_dashboard_list').select('*'), ch).not('work_stage', 'is', null));
@@ -3430,20 +3420,27 @@ async function loadPending(ch, force){
      「あなたが動く番」の総数を出したいので、別に1本だけ数える（件数だけ・行は引かない）。 */
   const { count: triageN } = await scopeCh(sb.from('v_dashboard_list')
     .select('id', { count: 'exact', head: true }), ch).eq('stage_key', 'triage');
+  /* 監督の答え待ち（#1835）も「あなたの番」なので数える。作業の記録がある動画なので上の承認待ちとは重ならない。
+     仕分け待ちの答え待ちは一覧で仕分けのまとまりに入り、上の仕分けの件数に入っているので数えない（sectionOf と同じ） */
+  const askN = (await loadAsk(ch, null)).filter(it => it.stage !== 'triage').length;
 
   const byAt = (a, b) => new Date(a.at) - new Date(b.at);
-  store.pending[ch] = { rv: rv.sort(byAt), rc: rc.sort(byAt), triage: triageN || 0 };
+  store.pending[ch] = { rv: rv.sort(byAt), rc: rc.sort(byAt), triage: triageN || 0, ask: askN };
   return store.pending[ch];
 }
 const pendingList = ch => ((store.pending[ch] || {}).rv) || [];
 const triageCount = ch => ((store.pending[ch] || {}).triage) || 0;
+const askCount = ch => ((store.pending[ch] || {}).ask) || 0;
 /* 承認待ちの「動画の本数」（#552 の続き・オーナー承認）。rv は動画×承認ポイントで
    展開してあるので、1本の動画が2か所で承認待ちだと2行になる（RW9004 で検証タブが3・表は2行）。
    件数（タブ・下ナビのバッジ）は動画の id の重複を除いて数える。表に出す行は rv のまま。 */
 const pendingCount = ch => new Set(pendingList(ch).map(r => r.item && r.item.id)).size;
+/* 「あなたの番」の件数（チャンネルタブ・下ナビのバッジ）＝承認待ち＋監督の答え待ち＋ネタの仕分け待ち（#1835）。
+   一覧の「あなたの番」の2つのまとまり（承認待ち・答え待ち／ネタの仕分け）の件数の和と同じ数え方 */
+const youCount = ch => pendingCount(ch) + askCount(ch) + triageCount(ch);
 /* 全チャンネルタブのバッジ用（オーナー要望）。いま見ている番組の表を描き終えた
-   あとに裏で呼ぶ——他の番組ぶんは表を待たせない。番組ごとに2本（状態を持つ行＋仕分けの
-   件数）なので、番組4つで最大8本。取り終えたらタブだけ描き直す。失敗しても表には
+   あとに裏で呼ぶ——他の番組ぶんは表を待たせない。番組ごとに3本（状態を持つ行＋仕分けの
+   件数＋答え待ち）なので、番組4つで最大12本。取り終えたらタブだけ描き直す。失敗しても表には
    影響しないので握りつぶす（バッジが出ないだけ）。
    force … 控えのある番組も含めて全部を DB から取り直す（承認のあと・#572）。取り直すあいだは
    前の数字を出したままにし、届いた番組から置き換える（先に消すとバッジが一瞬消えるため） */
@@ -3980,7 +3977,7 @@ function renderShell(){
   const soloNav = views.filter(x => !x.chIndep).length <= 1;
   const chBadge = slug => {
     if (!(soloNav && stockV)) return '';
-    const n = pendingCount(slug) + triageCount(slug);
+    const n = youCount(slug);
     return n ? `<span class="badge">${n}</span>` : '';
   };
   const stockBadge = chBadge(state.ch);
@@ -4245,10 +4242,12 @@ const quickOkHTML = it => {
    絞り込み・並べ替え中は順番の意味が変わるのでセクションを外し、素直な一覧にする。
    ⚠️ 作業中の記録がある動画（#637）は、承認待ちが残っていても【AI】作業中に入れる。DB の sort_rank も
    同じ扱い（記録がある行を【AI】作業中の位置に並べる）で、**二重に持っている**——どちらかを変えたら両方直す。
-   承認待ちの件数（loadPending）も記録がある動画を数えない */
+   承認待ちの件数（loadPending）も記録がある動画を数えない。
+   例外は監督の答え待ち（#1835）: 作業の記録はあるが「あなたの番 — 承認待ち・答え待ち」に入れ、【AI】作業中には出さない。
+   DB の並びは【AI】作業中の位置のままなので、画面が1ページ目の先頭に足す（loadCore）。中の並びは承認待ち → 答え待ち */
 const SECTIONS = [
-  /* 検証のタブも本編と同じ言葉（オーナー決定・ACT_WORDS と同じ） */
-  {key:'rv',   label:'あなたの番 — 承認待ち',      hint:'動画と画像を見て、承認するか修正を依頼してください'},
+  /* 検証のタブも本編と同じ言葉（オーナー決定・ACT_WORDS と同じ）。hint は承認待ちがあるときだけ出す（secHeadInner） */
+  {key:'rv',   label:'あなたの番 — 承認待ち・答え待ち', hint:'動画と画像を見て、承認するか修正を依頼してください'},
   /* ネタの仕分け（#314）。台本の型カタログの3型に乗らずAIが起草を見送った案。
      AI は没にしないので、ここに溜まったものはオーナーが必ず1回見る */
   {key:'triage', label:'あなたの番 — ネタの仕分け',
@@ -4273,6 +4272,7 @@ const RESV_PAST = '公開済み（記録の更新待ち）';
 function sectionOf(it){
   if (it.stage === 'dropped') return 'drop';
   if (it.stage === 'triage')  return 'triage';  /* ネタの仕分け待ち（#314）。ゲートは持たない */
+  if (it._ask) return 'rv';                     /* 監督の答え待ち（#1835）。作業の記録より優先する */
   /* 作業中の記録がある（#637）。承認待ちより優先する。投稿済み・予約済みは記録があっても動かさない
      （DB の並び 091 の「記録あり AND stage <> 'posted'」と同じ。workOf も同じ条件で記録を落とすので、
      工程の位置 svFlowAt もこの答えに揃う） */
@@ -4299,8 +4299,10 @@ function groupSections(rows){
   const g = {};
   rows.forEach(it => { const k = sectionOf(it); (g[k] = g[k] || []).push(it); });
   /* 承認待ちの中だけ「あなたの指摘を直した版」を先頭へ寄せる（オーナー要望）。
-     Array#sort は安定なので、札が同じもの同士は DB が付けた並び（滞留の長い順）のまま。 */
-  if (g.rv) g.rv.sort((a, b) => (reworkOf(b) === 'human') - (reworkOf(a) === 'human'));
+     Array#sort は安定なので、札が同じもの同士は DB が付けた並び（滞留の長い順）のまま。
+     答え待ち（#1835）は承認待ちの後ろ（loadCore が足した順のまま） */
+  if (g.rv) g.rv.sort((a, b) => (!!a._ask - !!b._ask)
+    || ((reworkOf(b) === 'human') - (reworkOf(a) === 'human')));
   if (g.wait) g.wait.sort(waitCmp);
   /* ネタ案は海外の再生数の多い順（数字なしは後ろ。同じなら日本の多い順、次に DB の並び・#672・ideaCmp） */
   if (g.idea) g.idea.sort(ideaCmp);
@@ -4309,6 +4311,8 @@ function groupSections(rows){
 /* 見出しの共通部分（表の行とスマホのカード見出しで同じ文言・同じ開閉状態を使う） */
 function secHeadInner(s){
   let hint = (state.ch === PILOT_CH && s.hintPilot) ? s.hintPilot : s.hint;
+  /* あなたの番のまとまりが答え待ちだけのときは一言を出さない（承認の言葉なので・#1835） */
+  if (s.key === 'rv' && !(s.rows || []).some(it => !it._ask)) hint = '';
   /* 承認済み・投稿までに予約の時刻を過ぎた予約済み（resvPast）があれば、待っているのは記録の更新だけだと書く
      （いつ・何が記録を更新するかは書かない＝運用の中身は画面に書かない約束） */
   const past = s.key === 'wait' ? (s.rows || []).filter(resvPast).length : 0;
@@ -4452,27 +4456,6 @@ function answerHTML(it){
     ? `<a class="btn sm primary" href="${esc(it._ask.url)}" target="_blank" rel="noopener" data-aflink>確認用AF</a>`
     : '<span class="ask-sess">監督のセッションで質問が来ています</span>';
   return quickOkHTML(it);
-}
-/* 一覧の上の「あなたの番」の欄（#1835・PC は表・スマホはカード）。承認待ちの動画と、監督がオーナーの答えを待っている動画。0件なら出さない */
-function youPanelHTML(list){
-  if (!list || !list.length) return '';
-  const tr = it => `<tr data-vid="${it.id}" tabindex="0"><td class="seq">${esc(it.seq)}</td><td>${esc(it.title)}</td><td>${answerHTML(it)}</td></tr>`;
-  const card = it => `<div class="yp-card" data-vid="${it.id}" tabindex="0"><div class="scard-top"><span class="scard-seq">${esc(it.seq)}</span>` +
-    `<span class="scard-ttl">${esc(it.title)}</span></div><div class="ansline">${answerHTML(it)}</div></div>`;
-  return `<section class="youpanel"><div class="yp-head"><span class="sn">あなたの番</span><span class="n">${list.length}件</span></div>` +
-    `<table class="yp"><colgroup><col style="width:74px"><col><col style="width:330px"></colgroup>` +
-    `<thead><tr><th>番号</th><th>タイトル</th><th>答える所</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table>` +
-    `<div class="yp-cards">${list.map(card).join('')}</div></section>`;
-}
-/* 欄に出す動画: 承認待ち（承認待ちの件数と同じ数え方の loadPending・作業中の記録がある動画は入らない）→ 答え待ち（loadCore の ask）。
-   一覧に同じ動画が載っていれば、その行を使う */
-function youRows(ch, core){
-  const pick = it => (core && core.byId && core.byId.get(it.id)) || it;
-  const seen = new Set(), out = [];
-  const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(pick(it)); } };
-  pendingList(ch).forEach(r => add(r.item));
-  ((core && core.ask) || []).forEach(add);
-  return out;
 }
 function stockCards(rows, err){
   const card = it => {
@@ -4670,7 +4653,7 @@ async function renderStock(){
 }
 
 /* 続けて絞り込みを変えたとき（文字の検索を続けて打つなど）、後から変えた分の結果だけを描く。
-   下の一覧が0件でも、上の「あなたの番」の欄は絞り込みに関係なく出す（loadCore の ask・#1835） */
+   答え待ちの動画はページに関係なく1ページ目の先頭に出る。文字の検索中は検索に当たる物だけ（loadCore・#1835） */
 let stockSeq = 0;
 async function refreshStockTable(){
   if (!$('#stocktable')) return;
@@ -4691,8 +4674,7 @@ async function refreshStockTable(){
   try { await loadRework(core.items); } catch (_) { /* 札なしで続行 */ }
   if (stale()) return;
 
-  /* 一覧の上に「あなたの番」の欄（承認待ちと答え待ち・#1835。0件なら出さない） */
-  $('#stocktable').innerHTML = youPanelHTML(youRows(state.ch, core)) + matrixTable(core) + pagerHTML(core);
+  $('#stocktable').innerHTML = matrixTable(core) + pagerHTML(core);
   $('#stockhits').textContent = core.total
     ? `全 ${core.total} 件中 ${core.from + 1}–${core.from + core.items.length} 件を表示`
     : '0 件';
@@ -4709,7 +4691,7 @@ let workPolledAt = Date.now(), workPolling = false;
 const workOnScreen = () => state.detail != null
   ? !!(curItem && curItem._work)
   : (state.view === 'stock' && !!store.core[state.ch]
-     && (store.core[state.ch].items.some(it => it._work) || (store.core[state.ch].ask || []).length > 0));
+     && store.core[state.ch].items.some(it => it._work));   /* 答え待ちの動画（作業の記録がある）も items に入る（loadCore） */
 async function pollWork(){
   if (workPolling || !state.user || document.visibilityState !== 'visible') return;
   /* 前面に戻ったときの取り直しと重ならないよう、直前に取ってから半分（30秒）たっていない回は見送る */
@@ -11115,7 +11097,7 @@ document.addEventListener('click', e => {
 
   /* 確認用AFのボタン（#1835）はリンクのまま別のタブで開く（行の詳細は開かない） */
   if (e.target.closest('a[data-aflink]')) return;
-  const row = e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid], .yp tbody tr[data-vid], .yp-card[data-vid]');
+  const row = e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid]');
   if (row) { pushDetail(row.dataset.vid); return; }
 
   /* 分析タブ「表で見る」（グラフごとに data-tbl で開閉を持つ） */
@@ -11232,7 +11214,7 @@ document.addEventListener('keydown', e => {
     refreshStockTable(); return;
   }
   const row = e.target.closest && !e.target.closest('a[data-aflink]')
-    && e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid], .yp tbody tr[data-vid], .yp-card[data-vid]');
+    && e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid]');
   if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pushDetail(row.dataset.vid, row.dataset.gate); }
 });
 window.addEventListener('scroll', hideTip, { passive: true });
