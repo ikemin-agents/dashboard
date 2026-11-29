@@ -801,6 +801,9 @@ td.ttl .flags{margin-left:8px}
 .apv .apvrow>span{padding:7px 10px} .apv .apvhd>span:nth-child(-n+2),.apv .apvrow>span:nth-child(-n+2){white-space:nowrap}
 .apv .apvhd>span:nth-child(2),.apv .apvrow>span:nth-child(2){padding-left:6px; padding-right:6px; font-variant-numeric:tabular-nums}
 .apv .apvrow.me{color:var(--s1-ink); font-weight:700}
+.apv .apvrows{max-height:330px; overflow-y:auto}
+.apv .apvmore{font:inherit; font-size:var(--fs-xs); width:100%; padding:8px 10px; border:0; border-top:1px solid var(--border);
+  background:var(--surface-2); color:var(--s1-ink); font-weight:700; cursor:pointer}
 .apv .apvnote{font-size:var(--fs-xs); color:var(--ink-2)}
 .apv .apvacts{display:flex; justify-content:flex-end; gap:8px; margin-top:2px}
 /* 承認したあとの帯（下端のバーのすぐ上・詳細画面を作り直すと消える） */
@@ -2957,10 +2960,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/29 03:57';
+const BUILT_AT = '11/29 12:33';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'f74c34f1e09d';
+const BUILT_HASH = 'd8c78da933d2';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -9093,10 +9096,12 @@ function apvNextSlot(booked, hhmm, now){
   }
   return null;
 }
-/* 予約の一覧の行（候補の最初の日から7日ぶん）。選んだ日は青の太字の1行。同じ日に予約があれば時刻の順に2行 */
-function apvRows(from, booked, sel){
+/* 予約の一覧の行（候補の最初の日から days 日ぶん）。選んだ日は青の太字の1行。同じ日に予約があれば時刻の順に2行 */
+const APV_PAGE_DAYS = 7;                   /* 一覧に最初に出す日数と、「さらに先を表示」で足す日数 */
+const apvDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY);
+function apvRows(from, booked, sel, days){
   const rows = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < days; i++) {
     const d = apvAddDays(from, i);
     const day = (booked.get(d) || []).slice();
     if (d === sel.date) day.push({ time: sel.time, what: '◀ この動画をここに予約', me: true });
@@ -9182,6 +9187,7 @@ async function apvOpen(key, btn, warns){
     apv.from = apvFirstDay(data.hhmm, now);
     apv.def = { date: apvNextSlot(data.booked, data.hhmm, now) || apv.from, time: data.hhmm };
     apv.sel = Object.assign({}, apv.def);
+    apv.days = APV_PAGE_DAYS;
     apv.data = data;
   }
   const root = $('#apv');
@@ -9216,7 +9222,8 @@ function apvHTML(){
       <div class="apvsec">
         <div class="apvlbl">${esc(data.chName)}の予約（押すとその日にする）</div>
         <div class="apvtbl"><div class="apvhd"><span>日付</span><span>時刻</span><span>予約している動画</span></div>
-          <div data-apv-rows></div></div>
+          <div class="apvrows" data-apv-rows></div>
+          <button type="button" class="apvmore" data-apv="more"></button></div>
         <div class="apvnote apvrule">決まりは 1 日 1 本・${esc(data.hhmm)}。空いている日を押すと、その日の ${esc(data.hhmm)} になる</div>
       </div>${data.err ? `<div class="apvwarn">${esc(data.err)}</div>` : ''}${warns}
       ${acts('')}</div>`;
@@ -9232,7 +9239,14 @@ function apvPaint(){
   root.querySelector('[data-apv-def]').hidden = !isDef;
   root.querySelector('[data-apv="reset"]').hidden = isDef;
   root.querySelector('[data-apv-clash]').hidden = !(ok && data.booked.has(sel.date));
-  root.querySelector('[data-apv-rows]').innerHTML = apvRows(apv.from, data.booked, sel).map(r =>
+  /* 入力欄で一覧より先の日を選んだら、その日が入るまで一覧を7日ずつ延ばす */
+  if (ok && sel.date >= apv.from) {
+    const need = apvDiff(apv.from, sel.date) + 1;
+    if (need > apv.days) apv.days = Math.ceil(need / APV_PAGE_DAYS) * APV_PAGE_DAYS;
+  }
+  const last = apvAddDays(apv.from, apv.days - 1 + APV_PAGE_DAYS);
+  setText(root.querySelector('[data-apv="more"]'), `さらに ${APV_PAGE_DAYS} 日先まで表示（〜${apvDay(last)}）`);
+  root.querySelector('[data-apv-rows]').innerHTML = apvRows(apv.from, data.booked, sel, apv.days).map(r =>
     `<button type="button" class="apvrow${r.me ? ' me' : ''}" data-apv="pick" data-day="${esc(r.date)}"><span>${
       esc(r.day)}</span><span>${esc(r.time)}</span><span>${esc(r.what)}</span></button>`).join('');
   const b = root.querySelector('[data-apv="ok"]');
@@ -9312,12 +9326,18 @@ function apvDone(vid, info, data){
     else if (a === 'ok') apvConfirm();
     else if (a === 'reset') { apv.sel = Object.assign({}, apv.def); apvSetInputs(); apvPaint(); }
     else if (a === 'pick') { apv.sel = { date: b.dataset.day, time: apv.data.hhmm }; apvSetInputs(); apvPaint(); }
+    else if (a === 'more') {
+      const list = root.querySelector('[data-apv-rows]'), top = list.scrollHeight;
+      apv.days += APV_PAGE_DAYS; apvPaint();
+      list.scrollTop = top;                                 /* 足した日の先頭まで送る */
+    }
   });
   const edit = e => {
     const f = e.target.dataset && e.target.dataset.apvin;
     if (!apv || !apv.data || !f) return;
     apv.sel = Object.assign({}, apv.sel, { [f]: e.target.value });
     apvPaint();
+    if (f === 'date' && e.type === 'change') root.querySelector('.apvrow.me')?.scrollIntoView({ block: 'nearest' });
   };
   root.addEventListener('change', edit);
   root.addEventListener('input', edit);
