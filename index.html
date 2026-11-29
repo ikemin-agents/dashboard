@@ -575,8 +575,9 @@ td.ttl .flags{margin-left:8px}
    工程を12列にし、版・直した指摘・指摘の3列を外して（#637）表の最小幅が 1188px になったので、収まらなくなる幅は 1247 未満
    （1188＋main の左右の余白 40＋縦のスクロールバー 17＋表の容器の左右の枠線 2）。
    投稿日の列を足したので最小幅は 1324px、収まらなくなる幅は 1383 未満。
-   工程に企画書を足して13列にしたので最小幅は 1370px、収まらなくなる幅は 1429 未満 */
-@media (max-width:1428.98px){
+   工程に企画書を足して13列にしたので最小幅は 1370px、収まらなくなる幅は 1429 未満。
+   工程の13列を外して（#1835）最小幅は 760px（.noflow）、収まらなくなる幅は 819 未満 */
+@media (max-width:818.98px){
   .tblwrap.mtx{overflow-x:auto}
   .mtx thead tr:first-child th{top:0}
   .mtx thead tr:nth-child(2) th{top:var(--mtxrow1, 24px)}
@@ -2770,6 +2771,77 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   body.sheetopen .sview.sview[data-orient="land"] .tapbox{grid-area:3 / 2 / 8 / 3}
   .sview[data-orient="land"] .sv-script{padding:8px 0 8px 12px}
 }
+
+/* ═══ 動画の一覧の「誰の番か」の見え方（#1835）══════════════════════════════
+   見本は「制作ダッシュボード_あなたの番の見え方（画面）」の案2。一覧（#stocktable）だけに効かせ、詳細画面・ほかのタブは変えない。
+   上に「あなたの番」の欄（.youpanel）、下に一覧。工程の13列は外した（表は .noflow）。
+   灰色の文字は使わない。色は状態にだけ（まとまりの見出しの頭の丸とステータスの札） */
+#stocktable .hint,#stocktable td.seq,#stocktable thead th,#stocktable .wk-t2,#stocktable .wk-k,#stocktable .wk-cnt .of,
+#stocktable .wk-l2,#stocktable .scard-seq,#stocktable .scard-days,#stocktable .csechead .hint{color:var(--ink)}
+.sbadge.you{background:var(--s1-tint); color:var(--s1-ink)}
+.sbadge.ai{background:var(--fix-tint); color:var(--fix-ink)}
+.sbadge.pre{background:var(--surface-1); color:var(--fix-ink); box-shadow:inset 0 0 0 1.5px var(--fix)}
+.mtx td.bcol .sbadge{font-size:var(--fs-2xs); padding:3px 9px; gap:4px; max-width:100%}
+.scard .sbadges .sbadge{font-size:var(--fs-xs); padding:3px 11px}
+/* 工程の列を外した表: 最小幅を詰め、広がったタイトルの列の中で作業の箱が間延びしないよう幅を止める */
+.mtx table.noflow{min-width:760px}
+/* まとまりの見出しは無彩色の濃い帯・大きく太い字・件数は字の隣。頭の小さい丸だけ状態の色。まとまりの間に空き */
+#stocktable .mtx tbody tr.secrow td{background:var(--surface-3); border-top:1px solid var(--axis); border-bottom:1px solid var(--axis); padding-top:12px; padding-bottom:12px}
+#stocktable .mtx tbody tr.secrow td .n{margin:0 10px}
+#stocktable .mtx tbody tr.secgap td{height:24px; padding:0; background:var(--page); border:none; box-shadow:none}
+#stocktable .mtx tbody tr.secgap{cursor:default}
+#stocktable .mtx tbody tr.secrow+tr td{border-top:none}
+#stocktable .mtx tbody td{border-bottom:1px solid var(--border-2)}
+#stocktable .secrow .sn,#stocktable .csechead .sn{font-size:1rem; font-weight:800; color:var(--ink); gap:8px}
+#stocktable .secrow .sn::before,#stocktable .csechead .sn::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--ink); flex:0 0 auto}
+#stocktable .s-rv .sn::before{background:var(--s1)} #stocktable .s-ai .sn::before{background:var(--fix)} #stocktable .s-wait .sn::before{background:var(--act)}
+#stocktable .secrow .n,#stocktable .csechead .n{font-size:var(--fs-xs); color:var(--ink); background:var(--surface-1); border:1px solid var(--axis)}
+#stocktable .secrow .hint,#stocktable .csechead .hint{font-size:var(--fs-2xs); font-weight:400}
+/* 左端の色の線は出さない（状態は見出しの丸とステータスで見せる） */
+#stocktable .mtx tbody tr.secrow td:first-child,#stocktable .csechead{box-shadow:none}
+#stocktable .mtx tbody tr.st-rv td:first-child,#stocktable .mtx tbody tr.st-rc td:first-child,#stocktable .mtx tbody tr.st-open td:first-child{box-shadow:1px 0 0 var(--border-2)}
+#stocktable .scard.st-rv,#stocktable .scard.st-rc,#stocktable .scard.st-open{box-shadow:none}
+@media (max-width:640px){
+  #stocktable .stockcards{gap:8px; border-top:none; padding-bottom:12px}
+  #stocktable .csechead{background:var(--surface-3); border-top:1px solid var(--axis); border-bottom:1px solid var(--axis); padding:12px 16px}
+  #stocktable .csechead ~ .csechead{margin-top:18px}
+  #stocktable .scard{margin:0 10px; background:var(--surface-1); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-1)}
+  #stocktable .scard.st-rv,#stocktable .scard.st-rc,#stocktable .scard.st-open{box-shadow:var(--shadow-1)}
+  #stocktable .csechead + .scard{margin-top:2px}
+  /* 作業の言葉は切らずに全部出す（折り返してよい）。右の「0%」「残り」はその下の行へ */
+  #stocktable .wknow>.wk-pill{grid-column:1 / -1; white-space:normal; overflow:visible; text-overflow:clip; max-width:100%}
+  #stocktable .wknow>.wk-t1{grid-column:1 / -1; justify-self:start}
+}
+.tblwrap.mtx:has(> table.noflow),.youpanel{max-width:1200px}
+.mtx table.noflow td.ttl{max-width:none}
+.mtx table.noflow td.ttl .wknow{max-width:560px}
+/* 答え待ちの行の答える所（確認用AFのボタンか、監督のセッションで質問が来ている1行）。問いの文は出さない */
+.ansline{font-size:var(--fs-sm); font-weight:700; color:var(--s1-ink); white-space:normal}
+.mtx td.ttl .ansline{margin-top:6px}
+.ask-sess b{font-weight:700}
+.btn.sm{padding:5px 11px; font-size:var(--fs-xs); min-height:30px; border-radius:var(--r-sm); display:inline-flex; align-items:center}
+a.btn{text-decoration:none}
+/* 一覧の上の「あなたの番」の欄。PC は表、スマホはカード */
+.youpanel{margin-bottom:16px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface-1);
+  overflow:hidden}
+.yp-head{display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--surface-3); border-bottom:1px solid var(--axis); font-size:var(--fs-sm)}
+.yp-head .sn{font-weight:800; color:var(--ink); font-size:1rem; display:inline-flex; align-items:center; gap:8px}
+.yp-head .sn::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--s1)}
+.yp-head .n{font-size:var(--fs-2xs); font-weight:700; color:var(--ink); background:var(--surface-1); border-radius:var(--r-pill); padding:1px 9px}
+table.yp{table-layout:fixed}
+table.yp th{position:static; color:var(--ink); background:var(--surface-2)}
+table.yp td{white-space:normal; vertical-align:middle}
+table.yp td.seq{color:var(--ink)}
+table.yp tbody tr,.yp-card{cursor:pointer}
+.yp-cards{display:none}
+.yp-card{display:grid; gap:6px; padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--border)}
+@media (max-width:640px){
+  table.yp{display:none}
+  .yp-cards{display:grid}
+  .youpanel{margin-left:calc(-1 * var(--sp-3)); margin-right:calc(-1 * var(--sp-3)); border-radius:0}
+}
+/* ネタ案の行の海外・日本の再生数（工程の列を外したので、あなたが見た回数と投稿日の2列を1マスにして置く） */
+.mtx tbody td.iv{text-align:left; padding-left:14px; padding-right:10px}
 </style>
 </head>
 <body>
@@ -2960,10 +3032,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/29 13:05';
+const BUILT_AT = '11/29 21:53';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'd8c78da933d2';
+const BUILT_HASH = '40ab36a74dec';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3046,9 +3118,8 @@ async function q(builder){
 /* ══ 状態 ═══════════════════════════════════════════════════════ */
 const state = {
   user:null, me:null, ch:null, view:'stock',
-  /* 一覧の絞り込み（#637）。stockQ＝表の上の文字の検索。stockF＝見出しの窓のチェック（null＝絞らない・
-     配列＝チェックの付いた値だけ残す。工程の null は没を除く全部） */
-  stockQ:'', stockF:{stage:null, genre:null}, stockSort:null, stockPage:0, detail:null, open:null,
+  /* 一覧の絞り込み（#637）。stockQ＝表の上の文字の検索。工程の絞り込みは外した（#1835・没は出さない） */
+  stockQ:'', stockSort:null, stockPage:0, detail:null, open:null,
   /* 分析タブ: 推移グラフの期間（日数・0=全部）・動画別の成績の並べ替え・「表で見る」の開閉・
      凡例で消しているチャンネル（{slug:true} が非表示） */
   anaRange:30, anaAxis:null, anaSort:null, anaTbl:{}, anaOff:{},
@@ -3074,17 +3145,15 @@ function loadUI(){
   try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (_) { return {}; }
 }
 /* ── キャッシュの持ち方（#215 Phase 2）──────────────────────────────
-   core    = 表に出している1ページぶん（100件）。絞り込み・並べ替え・ページを
+   core    = 表に出している1ページぶん（100件）と「あなたの番」の欄の答え待ち（ask）。文字の検索・並べ替え・ページを
              変えるたびに DB から取り直す（キーが変わったら破棄）
-   facets  = 見出しの絞り込みの窓の母数（工程・ジャンルの値と件数）。チャンネル全行の
-             短い3列だけ
    pending = 承認待ち／【AI】修正中の行（レビュータブと左ナビのバッジ）
    threads = 動画ごとのレビュー記録。詳細を開いた動画のぶんだけ貯める
    byId    = これまでに取得した動画を id で引く索引（別ページの動画を開くため）
    rework  = 動画ごとの「この版は何の作り直しか」（human / ai / null）。一覧の札に使う
    sbGone  = 完成の動きに追い越された「仮組み＋静止画」の承認待ち（#569）。動画の id →
              追い越された提出の時刻（ms）。レビュー記録で確かめた結果を一覧の行にも効かせる */
-const store = { channels:[], accounts:[], byId:new Map(), core:{}, facets:{}, pending:{},
+const store = { channels:[], accounts:[], byId:new Map(), core:{}, pending:{},
                 threads:{}, rework:{}, looks:{}, rvRev:{}, sbGone:{}, analytics:{}, assets:{},
                 /* 共用素材の一覧（#574）。開いたときに取る（⟳ で取り直す）。chNames は番組の名前 */
                 prodAssets:null, chNames:{},
@@ -3094,11 +3163,11 @@ const store = { channels:[], accounts:[], byId:new Map(), core:{}, facets:{}, pe
                 pilot:{has:false} };
 const clearVideoCaches = () => {
   store.byId = new Map();
-  store.core = {}; store.facets = {}; store.pending = {}; store.threads = {};
+  store.core = {}; store.pending = {}; store.threads = {};
   store.rework = {}; store.looks = {}; store.sbGone = {};
 };
 const resetStockFilters = () => {
-  state.stockQ=''; state.stockF={stage:null, genre:null}; state.stockSort=null; state.stockPage=0;
+  state.stockQ=''; state.stockSort=null; state.stockPage=0;
 };
 /* 在庫とレビューは1つのタブ（制作）に統合した（オーナー要望）。
    承認した動画がレビュー一覧から消えて「どこへ行ったのか分からない」状態を無くすため、
@@ -3227,28 +3296,14 @@ const SORT_DB = {
 /* LIKE のワイルドカードを打ち消す（seq に _ を含んでいても素直に部分一致する） */
 const likeEsc = s => String(s).toLowerCase().replace(/[\\%_]/g, '\\$&');
 
-/* 一覧の見出しを押して絞り込む列（#637・オーナー指摘「ほかの画面と同じように、見出しを押したらエクセルのように」）。
-   キーは state.stockF のキー、値は見出しの言葉。窓・印・閉じ方は素材と同じ部品（HF_TABLES の stock）。
-   工程＝DB の工程（stage_key。前の工程のチップと同じ）。ジャンルの絞り込みは全部の番組で外した
-   （オーナー決定。ジャンルを使う番組が一部だけで、番組で見出しが変わるため） */
-const SF_COLS = {stage:'工程'};
-/* 工程の窓に並べる値（並びは前の工程のチップと同じ・言葉は SV_STEPS の工程の名前）。没は既定では外れている（HF_TABLES の def） */
-const SF_STAGES = PSTAGES.map(s => ({ v: s.key, t: s.name }))
-  .concat([{ v: 'triage', t: '仕分け待ち' }, { v: 'dropped', t: '没' }]);
-let stockOpts = {};   /* 列ごとの値の一覧 {v, t, n（件数）}（refreshStockTable が番組の全行の短い3列から作る） */
-
 /* 絞り込み条件つきのクエリ。条件は全部 DB 側に渡す＝2ページ目以降の動画も
-   検索・絞り込みの対象になる（手元の100件だけを絞ると取りこぼす）。
-   見出しの絞り込みは null＝絞らない（工程は没を除く全部）・配列＝チェックの付いた値のどれか。
-   空の配列（全部外した）は問い合わせずに0件にする（loadCore） */
+   検索の対象になる（手元の100件だけを絞ると取りこぼす）。没は混ぜない。
+   工程の絞り込みは外した（#1835・オーナーは一覧で工程を見ない） */
 function listQuery(ch, opts){
   let qb = scopeCh(sb.from('v_dashboard_list').select('*', opts), ch);
-  const qs = state.stockQ.trim(), f = state.stockF;
+  const qs = state.stockQ.trim();
   if (qs) qb = qb.ilike('search_text', '%' + likeEsc(qs) + '%');
-  if (f.genre) qb = qb.in('genre_label', f.genre);
-  if (f.stage) qb = qb.in('stage_key', f.stage);
-  else         qb = qb.neq('stage_key', 'dropped');   /* 既定では没を混ぜない */
-  return qb;
+  return qb.neq('stage_key', 'dropped');
 }
 /* 並べ替え。最後に必ず id を足すのはページ境界の重複・取りこぼし防止（全順序にする）。 */
 function listOrder(qb){
@@ -3282,21 +3337,18 @@ function mapRow(r){
   it._rcSrc  = r.rc_src || null;
   /* いまの作業の記録（#637）。列がまだ無い DB では undefined＝記録なしと同じ */
   it._work = workOf(r);
+  /* オーナーの答え待ち（#1835）。列がまだ無い DB では null＝答え待ち無し */
+  it._ask = askOf(r, it._work);
   store.byId.set(it.id, it);
   return it;
 }
 
-const coreKey = ch => [ch, state.stockQ.trim(), JSON.stringify(state.stockF),
+const coreKey = ch => [ch, state.stockQ.trim(),
   state.stockSort ? state.stockSort.key + ':' + state.stockSort.dir : '', state.stockPage].join('|');
 async function loadCore(ch, retried){
   const key = coreKey(ch);
   const hit = store.core[ch];
   if (hit && hit.key === key) return hit;
-  /* 見出しの窓でチェックを全部外した列があれば、問い合わせずに0件 */
-  if (Object.values(state.stockF).some(v => v && !v.length)) {
-    store.core[ch] = { items: [], byId: new Map(), key, page: state.stockPage, from: 0, total: 0 };
-    return store.core[ch];
-  }
   const from = state.stockPage * PAGE_SIZE;
   const { data, error, count } = await listOrder(listQuery(ch, { count:'exact' }))
     .range(from, from + PAGE_SIZE - 1);
@@ -3308,20 +3360,22 @@ async function loadCore(ch, retried){
     state.stockPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
     return loadCore(ch, true);
   }
-  const res = { items, byId: new Map(items.map(i => [i.id, i])), key, page: state.stockPage, from, total };
+  const byId = new Map(items.map(i => [i.id, i]));
+  const res = { items, byId, key, page: state.stockPage, from, total, ask: await loadAsk(ch, byId) };
   /* 待っている間に条件が変わったら（窓のチェックを続けて押したとき）、古い結果で控えを上書きしない */
   if (coreKey(ch) === key) store.core[ch] = res;
   return res;
 }
 
-/* 見出しの絞り込みの窓の母数（工程・ジャンルの値と件数）。1動画あたり短い3列だけを
-   チャンネル全行ぶん取る。ページを送っても数字が動かないようにするための問い合わせで、
-   一覧本体（重い行）とは別経路。 */
-async function loadFacets(ch){
-  if (store.facets[ch]) return store.facets[ch];
-  store.facets[ch] = await q(scopeCh(sb.from('v_dashboard_list')
-    .select('stage_key,genre_label,search_text'), ch));
-  return store.facets[ch];
+/* 「あなたの番」の欄の答え待ちの動画（#1835）。絞り込み・ページに関係なく、作業の記録がある動画（数本）を引いて
+   手元で答え待ちだけに絞る（列がまだ無い DB でも問い合わせが通るよう、答え待ちの列では絞らない）。
+   表示中のページに同じ動画があればその行を使う。取れなければ空（欄に答え待ちが出ないだけで一覧は出す） */
+async function loadAsk(ch, byId){
+  try {
+    const rows = await q(scopeCh(sb.from('v_dashboard_list').select('*'), ch).not('work_stage', 'is', null));
+    return rows.filter(r => inScope(ch, r.seq) && askOf(r, workOf(r)))
+      .map(r => (byId && byId.get(r.id)) || mapRow(r));
+  } catch (_) { return []; }
 }
 
 /* 承認待ち・【AI】修正中の一覧（レビュータブ＋左ナビのバッジ）。
@@ -4074,7 +4128,8 @@ function displayIdx(it){
 /* 一覧の行／カードに付ける状態クラス（左端の色帯）と状態バッジ。
    バッジは在庫の表・在庫カード・レビュー一覧・詳細で必ずこの2つの関数から作る（表記も寸法も1か所） */
 /* 作業中の記録がある動画（#637）は承認待ちが残っていても AI の番として出す（sectionOf と同じ） */
-const stateCls = it => it._work ? (it._open ? 'st-open' : '')
+/* 答え待ち（#1835）はあなたの番の行（左端の色の線は CSS で出さない。カードの体裁にだけ使う） */
+const stateCls = it => it._ask ? 'st-rv' : it._work ? (it._open ? 'st-open' : '')
   : (it._rv || it.stage === 'triage') ? 'st-rv'
   : (it._rc ? 'st-rc' : (it._open ? 'st-open' : ''));
 /* tip＝ツールチップ（title 属性）。列に出す文言は短く固定し、詳しい説明はこちらへ逃がす */
@@ -4102,6 +4157,17 @@ const openSplit = (it, b) => {
 const stateBadgeOf = it =>
     it._rv ? {cls:'rv', gl:'●', text:'承認待ち', tip:`${gateName(it._rv, it)}承認待ち（あなたの番）`}
   : it._rc ? {cls:rcCls(it), gl:'↺', text:rcShort(it), tip:rcText(it)} : null;
+/* ── 一覧のステータス（#1835）: 誰の番かの3つ。承認済みから先（投稿待ち・予約済み・投稿済み）と没・ネタ案は今までの札 ──
+   あなたの番＝承認待ち（作業中の記録が無い）・監督の答え待ち（作業の記録の印）・ネタの仕分け待ち。
+   監督が受ける前＝差し戻しの記録が未対応（rc_gate）で、作業の記録が無く、承認待ちでもない動画（前の「AI修正中」「作り直し中」）。
+   監督が作業を始めると作業の記録が書かれ、AI の番へ移る。詳細画面の札（stateBadgeOf）は変えない */
+const YOU_BADGE = {cls:'you', gl:'●', text:'あなたの番'};
+const AI_BADGE  = {cls:'ai',  gl:'●', text:'AI の番'};
+const PRE_BADGE = {cls:'pre', gl:'○', text:'監督が受ける前'};
+const youTurn = it => !!it._ask || it.stage === 'triage' || (!!it._rv && !it._work);
+const preSup  = it => !it._work && !it._rv && !!it._rc;
+const youTip  = it => it._ask ? '監督があなたの答えを待っています'
+  : it.stage === 'triage' ? 'ネタの仕分け待ち' : `${gateName(it._rv, it)}承認待ち`;
 const openBadgeHTML = it => it._open
   ? `<span class="sbadge open" title="未対応の指摘 ${esc(openSplit(it, false) || it._open + '件')}">💬 ${it._open}</span>` : '';
 /* 「この版は何の作り直しか」の札（オーナー要望）。承認するかどうかを決める場面
@@ -4156,85 +4222,6 @@ const quickOkHTML = it => {
       data-label="${esc(lb)}" data-donelabel="${esc(w.approved)}"
       title="${esc(w.approve(gname))}">${esc(lb)}</button>`;
 };
-/* ── 一覧の行の工程（#637）: 工程の並び（SV_STEPS）の13個に印を付ける ──────────────────────
-   広い画面の表は「工程」の欄の下に1列ずつ（flowCellsHTML）、スマホのカードは印の下に名前を添えて横に並べる（flowRowHTML）。
-   位置（svFlowAt）・使わない工程（SV_SKIP）・各工程の状態（svStepState）で決める。
-   使わない工程は動画の制作方法で決める（listRow・#637。一覧は目録を読まないので、制作方法が NULL なら足さない）。
-   印: 済み（承認済みも）＝✓・いまの工程＝●（色は curTone。AI修正中・作り直し中は ↺、ネタ案は縁だけ）・
-   使わない工程＝斜線・まだ＝·。名前と状態は印のツールチップに持たせる。没は位置を出さない */
-/* いまの工程の色。一覧の表とスマホの印で同じ決まり（#637）:
-   AI の作業中＝work（橙）・あなたの番（承認待ち・仕分け待ち）＝rv（青）・AI修正中＝rc（橙の縁）・作り直し中＝rcai（灰の縁）・
-   投稿待ちと予約済み＝pubwait（濃い灰色）・ネタ案＝idle（縁だけ） */
-const curTone = it => it._work ? 'work'
-  : (it._rv || it.stage === 'triage') ? 'rv'
-  : it._rc ? rcCls(it)
-  : (it.stage === 'queue' || isResv(it)) ? 'pubwait'
-  : it.stage === 'idea' ? 'idle' : 'work';
-/* 列の見出しとスマホの印の下の名前（工程の名前。長い2つは用語集の略・承認ポイントは ◆）。正式名はツールチップ。
-   狭い列で折り返してよい所（SV_STEPS の brk の |）に <wbr> を入れる（「ナレーショ／ン」のように切れないように） */
-const stepLabelHTML = s => (s.gate ? '◆' : '') + (s.brk || s.short || s.name).split('|').map(esc).join('<wbr>');
-/* 13個の印 {cls, gl（字）, tip（ツールチップ）, skip, cur（いまの工程）, focus（スマホで真ん中に送る印）} と、
-   読み上げ用のいまの工程の名前 */
-function stepMarks(it){
-  const dead = it.stage === 'dropped';
-  const cur = dead ? -1 : svFlowAt(it, true), skip = SV_SKIP(it, true), tone = curTone(it);
-  let curName = dead ? '没' : '済み';
-  const marks = SV_STEPS.map((s, i) => {
-    if (skip[i]) return { cls:'skip', gl:'', tip:`${s.name}（${skip[i]}）`, skip:true };
-    if (dead) return { cls:'todo', gl:'·', tip:`${s.name}（没）` };
-    const { cls, st } = svStepState(it, i, cur, null);
-    if (cls === 'done' || cls === 'ok') return { cls:'done', gl:'✓', tip:`${s.name}（${st || '済み'}）` };
-    if (cls === 'nogate') return { cls:'todo', gl:'·', tip:`${s.name}（${st}）` };
-    if (cls !== 'cur') return { cls:'todo', gl:'·', tip:`${s.name}（まだ）` };
-    const say = it.stage === 'triage' ? '仕分け待ち' : st;
-    curName = s.name + (say ? `（${say}）` : '');
-    return { cls:tone, gl: tone.startsWith('rc') ? '↺' : (tone === 'idle' ? '' : '●'),
-             tip: s.name + (say ? `（${say}）` : ''), cur:true, focus:true };
-  });
-  /* 投稿済み（全部済み）は最後の工程を真ん中へ送る（スマホ） */
-  if (!dead && cur >= SV_STEPS.length) marks[marks.length - 1].focus = true;
-  return { marks, curName, dead };
-}
-const markHTML = m => `<span class="mark ${m.cls}" title="${esc(m.tip)}">${m.gl}</span>`;
-/* 広い画面の表の13列のマス */
-const flowCellsHTML = it => stepMarks(it).marks.map(m => `<td class="st">${markHTML(m)}</td>`).join('');
-/* スマホのカードの1行（印の下に名前）。横に動かせる。いまの工程は centerFlowRows が真ん中へ送る */
-function flowRowHTML(it){
-  const { marks, curName, dead } = stepMarks(it);
-  return `<div class="prow${dead ? ' dead' : ''}" role="group" aria-label="工程 ${esc(curName)}">${marks.map((m, i) =>
-    `<span class="ps"${m.focus ? ' data-focus="1"' : ''}>${markHTML(m)}<span class="pl${m.cur ? ' cur' : ''}${
-      m.skip ? ' skip' : ''}">${stepLabelHTML(SV_STEPS[i])}</span></span>`).join('')}</div>`;
-}
-/* スマホのカードの工程の行を、いまの工程が真ん中に来るように送る（一覧を描いたとき・画面の幅が変わったとき）。
-   表示されていない（広い画面で隠れている）行は幅が 0 なので何もしない */
-function centerFlowRows(root){
-  (root || document).querySelectorAll('.prow').forEach(r => {
-    const c = r.querySelector('[data-focus]');
-    if (!c || !r.clientWidth) return;
-    r.scrollLeft = Math.max(0, c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2);
-  });
-}
-
-/* 見出しの窓（工程・ジャンル）の値と件数（#637）。値は番組の全行にある物だけ（工程は SF_STAGES の並び、
-   ジャンルは五十音順）。件数は「番組全体で、自分の列以外の条件（文字の検索・もう一方の列）を当てた本数」で数える
-   ——表示中の100件だけで数えると、ページを送るたびに数字が動いてしまう（前の工程のチップと同じ数え方）。
-   母数は facets（stage_key / genre_label / search_text の3列だけ）から作る。
-   仕分け待ちは既定に含める（没と違って生きているネタ）。没は既定では外す（listQuery・HF_TABLES の def） */
-function stockFacetOpts(facets){
-  const qs = state.stockQ.trim().toLowerCase(), f = state.stockF, all = facets || [];
-  const rows = all.filter(r => !qs || String(r.search_text || '').includes(qs));
-  const stOk = r => f.stage ? f.stage.includes(r.stage_key) : r.stage_key !== 'dropped';
-  const gOk = r => !f.genre || f.genre.includes(r.genre_label);
-  const count = (list, k) => list.reduce((m, r) => { m[r[k]] = (m[r[k]] || 0) + 1; return m; }, {});
-  const sn = count(rows.filter(gOk), 'stage_key'), gn = count(rows.filter(stOk), 'genre_label');
-  const stages = new Set(all.map(r => r.stage_key));
-  const genres = [...new Set(all.map(r => r.genre_label))].sort((a, b) => String(a).localeCompare(String(b), 'ja'));
-  return {
-    stage: SF_STAGES.filter(o => stages.has(o.v)).map(o => ({ v: o.v, t: o.t, n: sn[o.v] || 0 })),
-    genre: genres.map(g => ({ v: g, t: g, n: gn[g] || 0 }))
-  };
-}
-
 /* 既定の並び順（#203・オーナー指定 / #205 で【AI】修正中を追加）
    ① 承認待ち（あなたが動く番）→ ② 【AI】修正中（あなたの指摘をAIが対応中）→ ③ 進行中
    → ④ 投稿済み・予約中 → ⑤ ネタ案
@@ -4306,8 +4293,7 @@ const waitKey = it => isResv(it)
   : [1, tsOf(it[GATE_COLUMN_FIELD.final] || it.status_changed_at)];
 const waitCmp = (a, b) => { const x = waitKey(a), y = waitKey(b);
   return x[0] - y[0] || (x[1] === y[1] ? 0 : (x[1] < y[1] ? -1 : 1)); };
-const sectionsOff = () => !!(state.stockSort || state.stockF.stage
-  || state.stockF.genre || state.stockQ.trim());
+const sectionsOff = () => !!(state.stockSort || state.stockQ.trim());
 const secOpen = s => !s.fold || !!state.secOpen[s.key];
 function groupSections(rows){
   const g = {};
@@ -4341,10 +4327,8 @@ const secAttrs = s => s.fold
    w＝その列の固定幅。table-layout:fixed なので、ここに書いた幅がそのまま列幅になる
    （幅を書いていないタイトル列だけが残り幅を取る）。列幅が中身に左右されない＝
    区画がどれでもワッペンの左端と縦位置が揃う。
-   flow は工程の13列の位置の目印（SV_STEPS の13個・#637）。見出しは2段で、上の段に「工程」の欄、
-   その下に1列ずつ（mtxHead・mtxRow・mtxCols が flow を13列に開く）。幅を書かない工程の13列が残りを等分し、
-   タイトルは幅を書かず、画面の幅に合わせて残りを取る。作業中の記録がある動画は、タイトルの下に
-   「いまの工程」の1行（nowLineHTML。スマホのカード・詳細画面と同じ部品）を出す。
+   工程の13列と工程の絞り込みは一覧から外した（#1835）。誰の番かはステータスの列（stageBadge）で見せる。作業中の記録がある動画は、タイトルの下に「いまの工程」の1行
+   （nowLineHTML の一覧の形。言葉は作業の中身だけ）を、答え待ちの動画は答える所（answerHTML）を出す。
    td を丸ごと返すのは、投稿日時が値の有無で中身もツールチップも変わるため。
    sort:1 の列だけ見出しを押して並べ替えできる（キー名は SORT_DB と揃える）。 */
 /* 表の投稿日時は列幅を詰めてあるので年と曜日を落とす（全文はツールチップに残す）。
@@ -4355,11 +4339,12 @@ const shortDT = s => String(s || '').replace(/^\d{4}-/, '').replace(/\([日月�
 const stDate = it => isResv(it) ? it.resv : it.stage === 'posted' ? it.pub : null;
 const stDateHTML = it => { const d = stDate(it);
   return d ? `<span class="stdt" title="${esc(d)} に${isResv(it) && !resvPast(it) ? '公開予定' : '公開'}">${esc(d.replace(/^\d{4}-/, ''))}</span>` : ''; };
+/* タイトルの下の1行: 答え待ちは答える所、作業中の記録があれば「いまの工程」の一覧の形（#1835） */
+const ttlSubHTML = it => it._ask ? `<div class="ansline">${answerHTML(it)}</div>` : nowLineHTML(it, null, true);
 const MCOL = {
   seq:   {sort:1, w:'74px',        td: it => `<td class="seq">${esc(it.seq)}</td>`},
-  /* hf＝見出しの右端に置く、列の無い絞り込み（いまは使う列なし） */
-  title: {sort:1, td: it => `<td class="ttl">${esc(it.title)}${nowLineHTML(it)}</td>`},
-  state: {label:'ステータス', w:'108px', td: it => `<td class="bcol">${badgeHTML(stageBadge(it))}</td>`},
+  title: {sort:1, td: it => `<td class="ttl">${esc(it.title)}${ttlSubHTML(it)}</td>`},
+  state: {label:'ステータス', w:'132px', td: it => `<td class="bcol">${badgeHTML(stageBadge(it))}</td>`},
   /* 投稿日＝予約済みは公開の予定時刻、投稿済みは公開した時刻（stDateHTML）。ほかは空欄。どの番組も同じ形 */
   when:  {label:'投稿日', w:'136px', td: it => `<td>${stDateHTML(it)}</td>`},
   /* 版・直した指摘・あなたが見た回数は承認待ちの行だけ。作業中の記録がある行（#637）は AI の番なので出さない */
@@ -4369,10 +4354,10 @@ const MCOL = {
      幅は1行目（約 71px）が余白 6px ずつと少しの余裕を持って入る幅 */
   looks: {label:'あなたが見た回数', brk:'あなたが見た|回数', w:'88px', thx:' num nar wrap', td: it => `<td class="num nar">${it._work ? '' : looksHTML(it)}</td>`},
   open:  {label:'指摘', w:'56px', thx:' nar', td: it => `<td class="bcol nar">${openBadgeHTML(it)}</td>`},
-  flow:  {label:'工程'},
   genre: {sort:1, w:'136px',        td: it => `<td><span class="genre">${esc(it.genreLabel)}</span></td>`},
+  /* あなたの番の行は滞留を出さない（#1835・待たせている日数で急かさない） */
   days:  {sort:1, w:'52px', thx:' num nar',
-          td: it => `<td class="num nar">${it.days == null ? '' : it.days + '日'}</td>`},
+          td: it => `<td class="num nar">${it.days == null || youTurn(it) ? '' : it.days + '日'}</td>`},
   pub:   {label:'投稿日時', w:'120px',
           td: it => it.resv ? `<td title="${esc(it.resv)}"><span class="resv">🗓 ${esc(shortDT(it.resv))}</span></td>`
                   : it.pub  ? `<td title="${esc(it.pub)}">${esc(shortDT(it.pub))}</td>` : '<td></td>'},
@@ -4389,10 +4374,8 @@ const MCOL = {
 /* 投稿日時・再生数・登録者増も外した（数字は分析タブで見る） */
 /* 版・直した指摘・指摘も外した（#637・オーナー指摘「4列がごちゃごちゃして分かりにくい」）。承認待ちの行に残すのは
    「あなたが何回目に見るか」のあなたが見た回数の1列だけ。外した3列の幅はタイトルの列に回る。詳細画面の札はそのまま */
-/* 並びは左から ステータス・あなたが見た回数・投稿日・滞留 → 工程 → 承認（あなたが見た回数は工程より左・オーナー指定） */
-const MCOLS    = ['seq','title','state','looks','when','days','flow','ok'];
-/* 表の列の数（flow は工程の13列） */
-const colCount = cols => cols.reduce((n, k) => n + (k === 'flow' ? SV_STEPS.length : 1), 0);
+/* 並びは左から ステータス・あなたが見た回数・投稿日・滞留 → 承認。工程の13列は外した（#1835） */
+const MCOLS    = ['seq','title','state','looks','when','days','ok'];
 
 function colTH(k){
   const c = MCOL[k], w = c.w ? ` style="width:${c.w}"` : '';
@@ -4400,58 +4383,30 @@ function colTH(k){
   if (!c.sort) return `<th class="${(c.thx || '').trim()}"${w}>${text}</th>`;
   const s = state.stockSort, on = s && s.key === k;
   const lb = SORT_LABEL[k] + (on ? `<span class="ar">${s.dir === 'asc' ? '▲' : '▼'}</span>` : '');
-  /* 列の無い絞り込み（ジャンル）は、その見出しの右端に置く（hf・#637）。
-     見出しの字を押すと並べ替え、右端のボタンを押すと絞り込みの窓 */
-  return `<th class="sortable${c.thx || ''}" data-sort="${k}"${w}>${c.hf
-    ? `<span class="thf"><span>${lb}</span>${hfBtn('stock', c.hf)}</span>` : lb}</th>`;
+  return `<th class="sortable${c.thx || ''}" data-sort="${k}"${w}>${lb}</th>`;
 }
-/* 列見出しは2段（#637）。上の段は工程の13列の上に「工程」の欄、下の段に列の名前（工程は SV_STEPS の名前・長い2つは略・
-   承認ポイントは ◆。マウスを載せると正式名）。
-   右端の承認の列は表が横に送れる幅で右に貼り付くので、上の段でも別のマス（.okcol）にして一緒に貼り付ける。
-   1つのマスにまとめると、送れる幅で工程の欄の薄い青の地が承認の列の上まで見え、下の行と右端がずれる（okLast） */
+/* 右端の承認の列は表が横に送れる幅で右に貼り付くので、区画の帯の行でも別のマス（.okcol）にして一緒に貼り付ける（okLast） */
 const okLast = cols => cols[cols.length - 1] === 'ok';
-function mtxHead(cols){
-  const ok = okLast(cols) ? 1 : 0;
-  const gi = cols.indexOf('flow'), right = cols.length - gi - 1 - ok;
-  return `<tr>${gi ? `<th class="pad" colspan="${gi}"></th>` : ''}<th class="grp" colspan="${SV_STEPS.length}">${hfBtn('stock', 'stage')}</th>${
-      right ? `<th class="pad" colspan="${right}"></th>` : ''}${ok ? '<th class="pad okcol"></th>' : ''}</tr>
-    <tr>${cols.map(k => k === 'flow'
-      ? SV_STEPS.map(s => `<th class="st" title="${esc(s.name)}">${stepLabelHTML(s)}</th>`).join('')
-      : colTH(k)).join('')}</tr>`;
-}
+const mtxHead = cols => `<tr>${cols.map(colTH).join('')}</tr>`;
 /* ネタ案のまとまりの行（ideaRow）は、芯・題材・再生数の形で描く（ideaMtxRow・#672）。ほかの行は今までどおり */
 const mtxRow = (it, cols) => ideaRow(it) ? ideaMtxRow(it, cols) : `<tr data-vid="${it.id}" tabindex="0" class="${
     (it.stage === 'dropped' ? 'dropped ' : '') + stateCls(it)}">${
-    cols.map(k => k === 'flow' ? flowCellsHTML(it) : MCOL[k].td(it)).join('')}</tr>`;
-/* 列幅は <colgroup> で決める。table-layout:fixed は「最初の行のセル」の幅しか見ないが、最初の行は「工程」の欄
-   （colspan）なので、2段目の th に書いた幅は無視されて全列が均等割りになる。col に書けば行の中身に関係なく効く。
-   幅を書かない工程の13列が残りを等分する（表の最小幅で 1列 46px 以上を残す） */
-const mtxCols = cols => `<colgroup>${cols.map(k => k === 'flow'
-    ? SV_STEPS.map(() => '<col class="stcol">').join('')
-    : `<col${MCOL[k].w ? ` style="width:${MCOL[k].w}"` : (k === 'ok' ? ' style="width:var(--okcol-w)"' : '')}>`).join('')}</colgroup>`;
-/* 工程の欄の左端の位置（表の左端から・工程より左の列の幅の合計）と欄の幅。区画の帯の行は全列 colspan の1マスなので、
-   この2つで同じ位置に工程の欄の地と罫線を描く（CSS の .mtx tbody tr.secrow td・#637） */
-const flowBoxStyle = cols => {
-  const gi = cols.indexOf('flow');
-  if (gi < 0) return '';
-  /* タイトルの列は画面の幅で変わるので、欄の位置は右端から測る（工程より右で、帯の行のマスに入る列の幅の合計）。
-     承認の列は帯の行では別のマスなので数えない（secTR） */
-  const right = cols.slice(gi + 1, okLast(cols) ? -1 : undefined).map(k => MCOL[k].w).filter(Boolean);
-  return ` style="--flow-r:calc(${right.length ? right.join(' + ') : '0px'}); --flow-w:calc(${SV_STEPS.length} * var(--st-w))"`;
-};
-/* 見出しの行に data-hf＝表の名前（見出しを押して絞り込む・素材と同じ部品＝HF_TABLES の stock） */
-const mtxTable = (cols, body) => `<table${flowBoxStyle(cols)}>${mtxCols(cols)}<thead data-hf="stock">${mtxHead(cols)}</thead><tbody>${body}</tbody></table>`;
+    cols.map(k => MCOL[k].td(it)).join('')}</tr>`;
+/* 列幅は <colgroup> で決める（table-layout:fixed は最初の行のセルの幅しか見ないので、col に書けば行の中身に関係なく効く） */
+const mtxCols = cols => `<colgroup>${cols.map(k =>
+    `<col${MCOL[k].w ? ` style="width:${MCOL[k].w}"` : (k === 'ok' ? ' style="width:var(--okcol-w)"' : '')}>`).join('')}</colgroup>`;
+/* noflow＝工程の欄の無い表（#1835。最小幅と区画の帯の見え方を CSS で切り替える） */
+const mtxTable = (cols, body) => `<table class="noflow">${mtxCols(cols)}<thead>${mtxHead(cols)}</thead><tbody>${body}</tbody></table>`;
 
 /* err＝取れなかったときの理由。見出し（スマホは札）は残し、行の所にエラーを出す（#637。見出しで条件を変えて取り直せるように） */
 function matrixTable(core, err){
   const rows = err ? [] : core.items;   /* 絞り込み・並べ替え・ページ切りは DB 側で済んでいる */
-  const N = colCount(MCOLS);
+  const N = MCOLS.length;
   /* 区画の見出しは表の中の帯行（全列 colspan）。表も列見出しも必ず1つに保つ
-     ＝どの区画の行でも列の縦位置が揃う（オーナー差し戻し）。
-     右端の承認の列だけは別のマス（.okcol）にして、表が横に送れる幅で行と一緒に右に貼り付ける
-     （1つのマスだと、工程の欄の地が承認の列の上まで見えて行と右端がずれる・#637） */
+     ＝どの区画の行でも列の縦位置が揃う（オーナー差し戻し）。右端の承認の列だけは別のマス（.okcol）。
+     区画と区画の間には空きの行を1行挟む（#1835） */
   const ok = okLast(MCOLS);
-  const secTR = s => `<tr class="secrow s-${s.key}${s.fold ? ' foldable' : ''}"${secAttrs(s)}>
+  const secTR = (s, i) => `${i ? `<tr class="secgap" aria-hidden="true"><td colspan="${N}"></td></tr>` : ''}<tr class="secrow s-${s.key}${s.fold ? ' foldable' : ''}"${secAttrs(s)}>
       <td colspan="${ok ? N - 1 : N}">${secHeadInner(s)}</td>${ok ? '<td class="okcol"></td>' : ''}</tr>`;
   /* ネタ案の行が続く塊の頭には、列の見出し（芯の見出し（ideaCoreLabel）と題材／海外／日本）の行を1行だけ挟む（#672・ideaRuns） */
   const tr = list => ideaRuns(list, it => mtxRow(it, MCOLS), it => ideaMtxHead(it, MCOLS));
@@ -4459,8 +4414,8 @@ function matrixTable(core, err){
     : !rows.length
     ? `<tr class="emptyrow"><td colspan="${N}">条件に一致する動画はありません</td></tr>`
     : sectionsOff() ? tr(rows)
-    : groupSections(rows).map(s =>
-        secTR(s) + (secOpen(s) ? tr(s.rows) : '')).join('');
+    : groupSections(rows).map((s, i) =>
+        secTR(s, i) + (secOpen(s) ? tr(s.rows) : '')).join('');
 
   return `<div class="tblwrap mtx xscroll${rows.length > 14 ? ' tall' : ''}">${
     mtxTable(MCOLS, body)}</div>${stockCards(rows, err)}`;
@@ -4471,8 +4426,6 @@ function matrixTable(core, err){
    同じ状態なら在庫カードでもレビュー一覧でも完全に同じ見え方になる） */
 function stageBadge(it){
   if (it.stage === 'dropped') return {cls:'idea', gl:'○', text:'没'};
-  /* ネタの仕分け待ち（#314）＝あなたが動く番なので承認待ちと同じ色（rv） */
-  if (it.stage === 'triage')  return {cls:'rv',   gl:'●', text:'仕分け待ち'};
   /* 予約済みは「投稿済」と分ける（オーナー要望）。言葉は工程の印のツールチップと同じ。
      予定時刻は投稿日の列（stDateHTML。スマホのカードは札の左）とツールチップに出す */
   /* 予約の時刻を過ぎたら「公開済み（記録の更新待ち）」（resvPast）。表の状態の列は幅が足りないので「公開済み」まで、
@@ -4482,24 +4435,58 @@ function stageBadge(it){
   if (isResv(it))             return {cls:'pubwait', gl:'●', text:'予約済み',
                                       tip: it.resv ? `${it.resv} に公開予定` : '公開時刻を待っています'};
   if (it.stage === 'posted')  return {cls:'done', gl:'✓', text:'投稿済み'};
-  /* 作業中の記録がある動画（#637）は承認待ち・修正中の札より作業中を出す（sectionOf と同じ） */
-  if (it._work)               return {cls:'work', gl:'●', text:'AI作業中', tip:AI_TAG + workTitle(it._work)};
-  const st = stateBadgeOf(it);
-  if (st) return st;
+  /* 誰の番か（#1835）: あなたの番（承認待ち・答え待ち・仕分け待ち）／監督が受ける前（差し戻しを監督がまだ受けていない）／AI の番 */
+  if (youTurn(it))            return Object.assign({}, YOU_BADGE, {tip: youTip(it)});
+  if (preSup(it))             return Object.assign({}, PRE_BADGE, {tip:`${gateName(it._rc, it)}の差し戻しを、監督がまだ受けていません`});
+  /* 作業中の記録がある動画（#637）は承認待ちの札より AI の番を出す（sectionOf と同じ） */
+  if (it._work)               return Object.assign({}, AI_BADGE, {tip:AI_TAG + workTitle(it._work)});
   if (it.stage === 'idea')    return {cls:'idea', gl:'○', text:'ネタ案'};
   /* 投稿待ちは誰も作業していない（公開時刻待ち）ので【AI】は付けない */
   if (it.stage === 'queue')   return {cls:'pubwait', gl:'●', text:'投稿待ち'};
-  return {cls:'work', gl:'●', text:'AI作業中', tip:stageWorkTip(PSTAGES[displayIdx(it)], it)};
+  return Object.assign({}, AI_BADGE, {tip:stageWorkTip(PSTAGES[displayIdx(it)], it)});
+}
+/* 一覧の答える所（#1835）: 答え待ちは確認用AFのボタンか「監督のセッションで質問が来ています」の1行（問いの文は出さない）。
+   承認待ちは一覧の行と同じ承認のボタン */
+function answerHTML(it){
+  if (it._ask) return it._ask.url
+    ? `<a class="btn sm primary" href="${esc(it._ask.url)}" target="_blank" rel="noopener" data-aflink>確認用AF</a>`
+    : '<span class="ask-sess">監督のセッションで質問が来ています</span>';
+  return quickOkHTML(it);
+}
+/* 一覧の上の「あなたの番」の欄（#1835・PC は表・スマホはカード）。承認待ちの動画と、監督がオーナーの答えを待っている動画。0件なら出さない */
+function youPanelHTML(list){
+  if (!list || !list.length) return '';
+  const tr = it => `<tr data-vid="${it.id}" tabindex="0"><td class="seq">${esc(it.seq)}</td><td>${esc(it.title)}</td><td>${answerHTML(it)}</td></tr>`;
+  const card = it => `<div class="yp-card" data-vid="${it.id}" tabindex="0"><div class="scard-top"><span class="scard-seq">${esc(it.seq)}</span>` +
+    `<span class="scard-ttl">${esc(it.title)}</span></div><div class="ansline">${answerHTML(it)}</div></div>`;
+  return `<section class="youpanel"><div class="yp-head"><span class="sn">あなたの番</span><span class="n">${list.length}件</span></div>` +
+    `<table class="yp"><colgroup><col style="width:74px"><col><col style="width:330px"></colgroup>` +
+    `<thead><tr><th>番号</th><th>タイトル</th><th>答える所</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table>` +
+    `<div class="yp-cards">${list.map(card).join('')}</div></section>`;
+}
+/* 欄に出す動画: 承認待ち（承認待ちの件数と同じ数え方の loadPending・作業中の記録がある動画は入らない）→ 答え待ち（loadCore の ask）。
+   一覧に同じ動画が載っていれば、その行を使う */
+function youRows(ch, core){
+  const pick = it => (core && core.byId && core.byId.get(it.id)) || it;
+  const seen = new Set(), out = [];
+  const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(pick(it)); } };
+  pendingList(ch).forEach(r => add(r.item));
+  ((core && core.ask) || []).forEach(add);
+  return out;
 }
 function stockCards(rows, err){
   const card = it => {
     /* ネタ案のまとまりのカードは芯・再生数・題材・印だけ（滞留と工程の印の行は出さない・#672） */
     if (ideaRow(it)) return ideaCardHTML(it);
     const b = stageBadge(it);
-    /* 作業中の記録がある行（#637）は札の代わりに「いまの工程」の1行を出す（承認ボタンも出さない）。
+    /* 札（誰の番か・#1835）はどの行にも出す。作業中の記録がある行（#637）は札の下に「いまの工程」の1行、
+       答え待ちの行は答える所（承認ボタン・あなたが見た回数は出さない）。
        広い画面の表と同じく、版・直した指摘・指摘の札は出さず、承認待ちだけ「あなたが見た回数 N回目」を添える（#637） */
-    const badges = it._work ? ''
-      : `${stDateHTML(it)}${badgeHTML(b && b.long ? Object.assign({}, b, {text:b.long}) : b)}${looksHTML(it, true)}${quickOkHTML(it)}`;
+    const badges = `${stDateHTML(it)}${badgeHTML(b && b.long ? Object.assign({}, b, {text:b.long}) : b)}${
+      it._work ? '' : looksHTML(it, true)}${quickOkHTML(it)}`;
+    /* あなたの番の行は滞留を出さない（#1835・待たせている日数で急かさない） */
+    const days = youTurn(it) ? ''
+      : `<span class="scard-days${it.days >= 7 ? ' slow' : ''}">${it.days >= 7 ? '⏳ ' : ''}滞留 ${it.days == null ? '—' : it.days + '日'}</span>`;
     /* 予約済み・投稿済みの日付は札の左に出す（表の投稿日の列と同じ中身）。下段は再生数だけ */
     const extra = it.stage === 'posted'
       ? (it.plays != null ? `<span class="sx">▶ ${nf(it.plays)} 回再生</span>` : '')
@@ -4508,11 +4495,10 @@ function stockCards(rows, err){
       <div class="scard-top">
         <span class="scard-seq">${esc(it.seq)}</span>
         <span class="scard-ttl">${esc(it.title)}</span>
-        <span class="scard-days${it.days >= 7 ? ' slow' : ''}">${it.days >= 7 ? '⏳ ' : ''}滞留 ${it.days == null ? '—' : it.days + '日'}</span>
+        ${days}
       </div>
       ${badges ? `<div class="sbadges">${badges}</div>` : ''}
-      ${nowLineHTML(it)}
-      ${flowRowHTML(it)}
+      ${ttlSubHTML(it)}
       ${extra ? `<div class="scard-extra">${extra}</div>` : ''}
     </article>`;
   };
@@ -4524,10 +4510,7 @@ function stockCards(rows, err){
     ? `<div class="noitem">条件に一致する動画はありません</div>`
     : sectionsOff() ? cards(rows)
     : groupSections(rows).map(s => secHead(s) + (secOpen(s) ? cards(s.rows) : '')).join('');
-  /* スマホは表の見出しが無いので、絞り込める見出し（工程）だけを札の形で先頭に並べる
-     （素材の 640px 以下と同じ形・同じ窓・#637） */
-  const hf = `<div class="lsthead sk" data-hf="stock">${Object.keys(SF_COLS).map(c => hfBtn('stock', c)).join('')}</div>`;
-  return `<div class="stockcards">${hf}${body}</div>`;
+  return `<div class="stockcards">${body}</div>`;
 }
 
 /* ── ネタ案の一覧と詳細（#672・見本「案 一覧」「案 詳細」）──────────────────────────────
@@ -4609,13 +4592,15 @@ const ideaCmp = (x, y) => { const a = ideaOf(x).views, b = ideaOf(y).views;
    並べ替え・絞り込み中は塊ごと）。ネタ案の行が無ければ rows.map(row).join('') と同じ */
 const ideaRuns = (rows, row, head) => rows.map((it, i) =>
     (ideaRow(it) && !(i > 0 && ideaRow(rows[i - 1])) ? head(it) : '') + row(it)).join('');
-/* 広い画面の表の行: タイトルの列に芯・題材・印、滞留は空、工程の13列は1マスにまとめて海外・日本の再生数。
-   ほかの列（番号・状態・あなたが見た回数・投稿日・承認）は今までの列の中身のまま */
+/* 広い画面の表の行: タイトルの列に芯・題材・印、滞留は空、あなたが見た回数と投稿日の2列は1マスにまとめて海外・日本の再生数
+   （工程の13列を外したので、空いている2列に置く・#1835）。
+   ほかの列（番号・状態・承認）は今までの列の中身のまま */
 function ideaMtxRow(it, cols){
   const d = ideaOf(it);
-  const cell = k => k === 'flow'
-      ? `<td class="st iv" colspan="${SV_STEPS.length}"><span class="ivw">${
+  const cell = k => k === 'looks'
+      ? `<td class="iv" colspan="2"><span class="ivw">${
           ideaCountHTML(d.views.overseas, 'ivn')}${ideaCountHTML(d.views.jp, 'ivn')}</span></td>`
+    : k === 'when' ? ''
     : k === 'title' ? `<td class="ttl"><div class="icore">${esc(d.core)}</div>${
         d.subject ? `<div class="isub">${esc(d.subject)}</div>` : ''}${ideaMarksHTML(d)}</td>`
     : k === 'days' ? '<td class="num nar"></td>'
@@ -4624,8 +4609,9 @@ function ideaMtxRow(it, cols){
 }
 /* 広い画面の表の、ネタ案の列の見出しの行（塊の頭に1行）。数字の列は行と同じ幅・同じ右揃え */
 function ideaMtxHead(it, cols){
-  const cell = k => k === 'flow'
-      ? `<td class="st iv" colspan="${SV_STEPS.length}"><span class="ivw"><span>海外</span><span>日本</span></span></td>`
+  const cell = k => k === 'looks'
+      ? `<td class="iv" colspan="2"><span class="ivw"><span>海外</span><span>日本</span></span></td>`
+    : k === 'when' ? ''
     : k === 'title' ? `<td class="ttl">${ideaCoreLabel(it)}と題材</td>`
     : k === 'ok' ? '<td class="okcol"></td>' : '<td></td>';
   return `<tr class="iheadrow">${cols.map(cell).join('')}</tr>`;
@@ -4642,18 +4628,6 @@ function ideaCardHTML(it){
 }
 const ideaCardHead = it => `<div class="icardhead"><span>${ideaCoreLabel(it)}と題材</span><span>海外</span><span>日本</span></div>`;
 
-/* 説明は2本持つ: .ex＝PC の全文 / .exs＝スマホ用の10字以内。スマホで説明を全部消すと
-   記号の意味が分からなくなるため、短い方だけ残す（#440 低14）。
-   見本は一覧の行の工程の印（stepMarks）と同じ印（#637）。いまの工程の色は curTone */
-const MARK_LEGEND = `<div class="legend2">
-  <b>工程</b>
-  <span class="lg"><span class="mark done">✓</span>済み</span>
-  <span class="lg"><span class="mark work">●</span>AI作業中<span class="ex">（AIが自動で進めています）</span><span class="exs">（AIが進行中）</span></span>
-  <span class="lg"><span class="mark rc">↺</span>AI修正中<span class="ex">（あなたが出した指摘をAIが直しています）</span><span class="exs">（指摘を直し中）</span></span>
-  <span class="lg"><span class="mark rcai">↺</span>作り直し中<span class="ex">（別AIの点検で指摘が出たので直しています。あなたの操作は要りません）</span><span class="exs">（AIの指摘で直し中）</span></span>
-  <span class="lg"><span class="mark rv">●</span>承認待ち<span class="ex">（あなたの番）</span><span class="exs">（あなたの番）</span></span>
-  <span class="lg"><span class="mark pubwait">●</span>投稿待ち</span>
-  <span class="lg"><span class="mark skip"></span>なし</span></div>`;
 
 /* ゲートが「いまの版で」承認済みか。approved_*_at は初回承認の時刻で版を知らない（差し戻しで
    版が進んでも残る）ので、そのゲートが承認待ち（*_state === 'review'）なら承認済みとは見せない
@@ -4677,45 +4651,38 @@ function pagerHTML(core){
 async function renderStock(){
   const el = $('#view-stock');
   if (!state.ch) { el.innerHTML = `<div class="noitem">動画チャンネルがありません</div>`; return; }
-  if (!store.facets[state.ch]) { el.innerHTML = loading(); }
+  if (!store.core[state.ch]) { el.innerHTML = loading(); }
   try {
-    await loadFacets(state.ch);                        /* 見出しの絞り込みの窓の値と件数 */
     await loadPending(state.ch);                       /* 左ナビ・チャンネルタブの承認待ちバッジ用 */
   } catch (e) { el.innerHTML = errBox(e.message); return; }
-  if (rfPop && rfPop.tb === 'stock') closeRfPop();   /* 画面を作り直すと窓も消える */
 
   /* 見出し（「動画の一覧」・番組名と件数）は出さない（#637・オーナー指摘）。番組は上のタブで選んでいて、
      承認待ち・仕分け待ちの件数もタブの数字で分かるため。その分を一覧に回す。
-     絞り込みは素材と同じ形（#637）: 表の上は文字の検索と件数だけ、工程・ジャンルは見出しを押して出る窓のチェック
-     （スマホは一覧の先頭に札の形で並べる・stockCards）。並べ替えは今までどおり見出しを押す */
+     絞り込みは表の上の文字の検索だけ（工程の絞り込みは外した・#1835）。並べ替えは今までどおり見出しを押す */
   el.innerHTML = `
       <div class="toolbar">
         <input type="search" id="stockq" placeholder="番号・タイトルで探す" aria-label="番号・タイトルで探す" value="${esc(state.stockQ)}">
         <span class="hits" id="stockhits"></span>
       </div>
-      ${MARK_LEGEND}
       <div id="stocktable">${loading()}</div>`;
 
   await refreshStockTable();
 }
 
-/* 続けて絞り込みを変えたとき（窓のチェックを続けて押すなど）、後から押した分の結果だけを描く */
+/* 続けて絞り込みを変えたとき（文字の検索を続けて打つなど）、後から変えた分の結果だけを描く。
+   下の一覧が0件でも、上の「あなたの番」の欄は絞り込みに関係なく出す（loadCore の ask・#1835） */
 let stockSeq = 0;
 async function refreshStockTable(){
   if (!$('#stocktable')) return;
   const my = ++stockSeq;
   const stale = () => my !== stockSeq || !$('#stocktable');   /* 後の取り直しが始まった・画面が変わった */
-  /* 見出しの窓の値と本数は手元の母数から先に作る（DB の取り直しを待たない。開いている窓の本数もここで合わせる） */
-  stockOpts = stockFacetOpts(store.facets[state.ch]);
-  if (rfPop && rfPop.tb === 'stock') syncRfPopCounts();
   let core;
   try { core = await loadCore(state.ch); }
   catch (e) {
-    /* 取れなかったときも見出し（スマホは札）は残し、行の所にエラーを出す（条件を変えて取り直せるように） */
+    /* 取れなかったときも見出しは残し、行の所にエラーを出す（条件を変えて取り直せるように） */
     if (stale()) return;
     $('#stocktable').innerHTML = matrixTable(null, e.message);
     $('#stockhits').textContent = '';
-    if (rfPop && rfPop.tb === 'stock') placeRfPop();
     return;
   }
   if (stale()) return;
@@ -4724,13 +4691,12 @@ async function refreshStockTable(){
   try { await loadRework(core.items); } catch (_) { /* 札なしで続行 */ }
   if (stale()) return;
 
-  $('#stocktable').innerHTML = matrixTable(core) + pagerHTML(core);
-  centerFlowRows($('#stocktable'));                  /* スマホのカードの工程の行を、いまの工程が真ん中に来るように */
+  /* 一覧の上に「あなたの番」の欄（承認待ちと答え待ち・#1835。0件なら出さない） */
+  $('#stocktable').innerHTML = youPanelHTML(youRows(state.ch, core)) + matrixTable(core) + pagerHTML(core);
   $('#stockhits').textContent = core.total
     ? `全 ${core.total} 件中 ${core.from + 1}–${core.from + core.items.length} 件を表示`
     : '0 件';
   syncStickyOffsets();
-  if (rfPop && rfPop.tb === 'stock') placeRfPop();   /* 窓を開いたまま描き直したとき、見出しの下に置き直す */
 }
 
 /* ── 作業中の動画の取り直し（#637）───────────────────────────────────────
@@ -4742,7 +4708,8 @@ const WORK_POLL_MS = 60 * 1000;
 let workPolledAt = Date.now(), workPolling = false;
 const workOnScreen = () => state.detail != null
   ? !!(curItem && curItem._work)
-  : (state.view === 'stock' && !!store.core[state.ch] && store.core[state.ch].items.some(it => it._work));
+  : (state.view === 'stock' && !!store.core[state.ch]
+     && (store.core[state.ch].items.some(it => it._work) || (store.core[state.ch].ask || []).length > 0));
 async function pollWork(){
   if (workPolling || !state.user || document.visibilityState !== 'visible') return;
   /* 前面に戻ったときの取り直しと重ならないよう、直前に取ってから半分（30秒）たっていない回は見送る */
@@ -6669,6 +6636,15 @@ function workOf(r){
            machine: txt(r.work_machine), done, total, counted: done != null && total != null && total > 0,
            started: ms(r.work_started_at), updated: ms(r.work_updated_at), eta: ms(r.work_eta_at) };
 }
+/* 監督がオーナーの答えを待っている印（#1835・一覧のビューの work_owner_wait / work_owner_wait_url）。作業の記録がある動画だけ
+   （workOf と同じく投稿済み・予約済みは落ちる）。列がまだ無い DB では undefined＝答え待ち無し。
+   リンクは確認用AF（https://claude.ai/ の URL・DB の CHECK と同じ形）のときだけ使い、ほかは無しとして扱う */
+const AF_URL_RE = /^https:\/\/claude\.ai\/\S+$/;
+function askOf(r, work){
+  if (!work || !r || r.work_owner_wait !== true) return null;
+  const u = typeof r.work_owner_wait_url === 'string' ? r.work_owner_wait_url.trim() : '';
+  return { url: AF_URL_RE.test(u) ? u : null };
+}
 /* 長さ（分に丸める）。1時間を超えたら「1時間15分」 */
 const fmtSpan = msec => {
   const m = Math.max(0, Math.round(msec / 60000));
@@ -6694,9 +6670,15 @@ const workLine2 = w => (w.counted && !workFinished(w)) ? `${w.activity || '作�
 const workStall = (w, now) => (w && w.counted && !workFinished(w) && w.updated != null && now - w.updated >= WORK_STALL_MS)
   ? now - w.updated : null;
 const workPct = w => Math.max(0, Math.min(100, w.done / w.total * 100));
+/* 一覧の札の言葉（#1835）: 工程の名前と末尾の「中」を外した作業の中身だけ（「Cyclesレンダリング（全フレーム）」）。
+   描き終わりは「…済み」、作業の中身が空の記録は工程の名前。詳細画面の札は workTitle のまま */
+const listWorkTitle = w => {
+  const a = w.activity.replace(/中$/, '');
+  return !a ? SV_STEPS[w.step].name : workFinished(w) ? a + '済み' : a;
+};
 /* 「いまの工程」の1行。数えられる作業は 札・残り（または更新なし・描き終わりは済んでからの長さ）／進みの棒・数・機械と始めた時刻、
-   数えられない作業は 札・経過／ひとこと・始めた時刻。記録が無ければ空 */
-function nowLineHTML(it, now){
+   数えられない作業は 札・経過／ひとこと・始めた時刻。記録が無ければ空。list＝一覧の行とカード（札の言葉が listWorkTitle） */
+function nowLineHTML(it, now, list){
   const w = it && it._work;
   if (!w) return '';
   if (now == null) now = Date.now();
@@ -6723,7 +6705,7 @@ function nowLineHTML(it, now){
                w.updated != null ? '最後の更新 ' + at(w.updated) : '',
                (w.counted && !workFinished(w) && w.eta != null) ? '終わる見込み ' + at(w.eta) : ''].filter(Boolean).join('\n');
   return `<div class="wknow${stall != null ? ' stall' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>` +
-    `<span class="wk-pill">● ${esc(workTitle(w))}</span><span class="wk-t1">${t1}</span>` +
+    `<span class="wk-pill">● ${esc(list ? listWorkTitle(w) : workTitle(w))}</span><span class="wk-t1">${t1}</span>` +
     `<span class="wk-l2">${l2}</span><span class="wk-t2">${esc(t2)}</span></div>`;
 }
 
@@ -8971,7 +8953,7 @@ async function approveNow(vid, gate, note, rev, publishAt, info){
      スクロールが先頭へ戻ってしまい、続けて承認するときに毎回探し直しになるため。
      代わりに「押した行のボタンだけ」を承認済みに変え、手元の記憶（キャッシュ）を捨てて
      次にこの画面を描き直すとき（タブ切替・再読み込み・⟳）に新しい状態で出るようにする。 */
-  store.core = {}; store.facets = {}; store.byId = new Map();
+  store.core = {}; store.byId = new Map();
   store.assets = {}; store.analytics = {};
   delete store.threads[Number(vid)];
   /* 承認待ちバッジだけは今すぐ正しくする（この1件を減らす。一覧は触らない）。
@@ -10462,11 +10444,6 @@ const HF_TABLES = {
   /* 素材のボタンはカードの並びの上の札の行（#assetbar の .ahf）にあるので、list は画面全体 */
   assets: { view: '#view-assets', list: '#view-assets', cols: AF_COLS, f: () => state.assetsF, opts: () => assetsOpts, paint: () => paintAssets(),
             more: { key: 'retired', t: '共用素材から外した物も見る', reopts: () => buildAssetsOpts() } },
-  /* 動画の一覧（#637）。絞り込みは DB 側（listQuery）なので、描き直しは1ページ目から取り直す（件数とページ切りも DB の数）。
-     工程の既定は没を除く全部（今までどおり没は既定では出さない）。没にチェックを足すと没も出る */
-  stock:  { view: '#view-stock',  list: '#stocktable', cols: SF_COLS, f: () => state.stockF,  opts: () => stockOpts,
-            def: col => col === 'stage' ? (stockOpts.stage || []).filter(o => o.v !== 'dropped').map(o => o.v) : null,
-            paint: () => { state.stockPage = 0; refreshStockTable(); } }
 };
 let rfPop = null;     /* 窓を開いている表と列 {tb, col}。閉じているときは null */
 /* ── 見出しの絞り込みの窓（素材・動画の一覧で共用・#572）─────────────────────────
@@ -11136,7 +11113,9 @@ document.addEventListener('click', e => {
     return;
   }
 
-  const row = e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid]');
+  /* 確認用AFのボタン（#1835）はリンクのまま別のタブで開く（行の詳細は開かない） */
+  if (e.target.closest('a[data-aflink]')) return;
+  const row = e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid], .yp tbody tr[data-vid], .yp-card[data-vid]');
   if (row) { pushDetail(row.dataset.vid); return; }
 
   /* 分析タブ「表で見る」（グラフごとに data-tbl で開閉を持つ） */
@@ -11252,7 +11231,8 @@ document.addEventListener('keydown', e => {
     state.secOpen[sec.dataset.secfold] = !state.secOpen[sec.dataset.secfold];
     refreshStockTable(); return;
   }
-  const row = e.target.closest && e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid]');
+  const row = e.target.closest && !e.target.closest('a[data-aflink]')
+    && e.target.closest('.mtx tbody tr[data-vid], .scard[data-vid], .yp tbody tr[data-vid], .yp-card[data-vid]');
   if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pushDetail(row.dataset.vid, row.dataset.gate); }
 });
 window.addEventListener('scroll', hideTip, { passive: true });
@@ -11263,10 +11243,6 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('scroll', () => svSyncVV());
 }
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { drawSpark(); syncStickyOffsets(); tapRelayout(); svRelayout(); }, 120); });
-/* 広い画面からスマホの幅に変わってカードが出たときだけ、工程の行をいまの工程へ送り直す（#637）。
-   ふつうの resize では送らない（スマホはページを縦に送るだけで resize が起き、横に動かした位置が戻ってしまう） */
-try { window.matchMedia('(max-width:640px)').addEventListener('change', e => { if (e.matches) centerFlowRows($('#stocktable')); }); }
-catch (_) { /* 古いブラウザ。開き直せば真ん中に来る */ }
 /* 幅が変わるとシートの出し方（せり上がり／その場）とピンの置き場所が変わる（#509 段4） */
 function tapRelayout(){
   if (!tap || tap.mode !== 'edit' || !tap.panel) return;
