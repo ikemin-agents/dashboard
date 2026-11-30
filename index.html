@@ -273,6 +273,8 @@ body[data-chindep="1"] .chtab[data-ch]:hover{opacity:1}
    チャンネル共通の画面（分析など）は広い画面でもスマホでもチャンネルタブの右に出る（.navbtn.indep は常に display:none）。
    ⚠️ 「あなたの番」の件数（バッジ）は、チャンネルタブとスマホのチャンネル選択に出す（下の .chtab .badge。下ナビには出さない）。 */
 body[data-solonav="1"] .nav{display:none}
+/* スマホだけ、制作・ネタ案の切り替えを一番上の行に出す（中身は #nav と同じ。出し分けはスマホの @media） */
+.mnav{display:none}
 .chtab .badge,.chpick .badge{background:var(--warn-tint); color:var(--ink); border:1px solid var(--border);
   border-radius:var(--r-pill); font-size:var(--fs-2xs); padding:0 6px; font-weight:700; line-height:1.5;
   margin-left:3px; flex:0 0 auto}
@@ -1777,8 +1779,7 @@ details.guide .axnote{margin-top:var(--sp-2)}
   width:max-content; max-width:min(430px, calc(100vw - 32px)); box-shadow:0 8px 28px rgba(0,0,0,.28)}
 #toast.on{opacity:1; transform:translate(-50%,0); pointer-events:auto}
 
-/* フッターは1行に収める（#205 オーナー指摘: やけに長い・空白が多い）。
-   下の余白はスマホの固定タブバーを避ける最小限だけ残す */
+/* フッターは1行に収める（#205 オーナー指摘: やけに長い・空白が多い） */
 footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4);
   color:var(--muted); font-size:var(--fs-2xs); border-top:1px solid var(--border-2);
   letter-spacing:.02em; line-height:1.7}
@@ -1844,7 +1845,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 }
 @media (max-width:680px){
   body{font-size:14.5px}
-  main{padding:var(--sp-4) var(--sp-3) 104px}
+  main{padding:var(--sp-4) var(--sp-3) var(--sp-6)}
   .topbar-in{padding:10px var(--sp-3) 0}
   .nav-in{padding:0}
   .brand{font-size:var(--fs-md); line-height:1.15}
@@ -1870,23 +1871,21 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
     padding-bottom:1px; margin-bottom:-1px}
   .systabs::-webkit-scrollbar{display:none}
   .syncchip{display:none}
-  /* 下の固定タブバーが無い（＝制作1つだけ）ときは、その分の余白も取らない */
-  body[data-solonav="1"] main{padding-bottom:var(--sp-6)}
-  body[data-solonav="1"] footer{padding-bottom:var(--sp-4)}
-  body[data-solonav="1"] #toast{bottom:16px}
-  .nav{position:fixed; bottom:0; left:0; right:0; top:auto; border-top:1px solid var(--border);
-    border-bottom:none; background:var(--surface-1); z-index:50; padding-bottom:env(safe-area-inset-bottom)}
-  /* タブ数は権限で変わる（制限ありユーザーは、全チャンネル可の人にだけ出す画面が出ない）。
-     固定列数にすると人によって右端が余る／はみ出すので、あるぶんだけ等分する */
-  .nav-in{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)}
-  .navbtn{flex-direction:column; gap:3px; font-size:var(--fs-2xs); padding:9px 2px 8px; border-bottom:none;
-    border-top:2px solid transparent; justify-content:center}
-  .navbtn[aria-selected="true"]{border-bottom-color:transparent; border-top-color:var(--ink)}
-  .navbtn .ni{font-size:1.15rem}
-  .navbtn .badge{position:absolute; transform:translate(12px,-9px)}
+  /* 制作・ネタ案の切り替えは、下に固定したタブバーをやめて一番上の行の題名の場所に置く（.mnav）。
+     一覧に使える高さを増やすため。題名「制作ダッシュボード」は切り替えが無いとき（制作1つだけ）と詳細画面でだけ出す。
+     右上のユーザー名は畳んで頭文字の丸だけにする（押すとログアウトのメニューが開くのは同じ） */
+  .nav{display:none}
+  body:not([data-solonav="1"]):not(.detail-open) .brand{display:none}
+  body:not([data-solonav="1"]):not(.detail-open) .mnav{display:flex}
+  .mnav{margin-right:auto; gap:2px; padding:2px; border:1px solid var(--border); border-radius:var(--r-pill); background:var(--surface-2)}
+  .mnav .navbtn{font-size:var(--fs-sm); padding:4px 12px; gap:4px; border:none; border-radius:var(--r-pill); color:var(--ink)}
+  .mnav .navbtn[aria-selected="true"]{background:var(--surface-1); box-shadow:var(--shadow-1)}
+  .mnav .navbtn .ni{font-size:1rem}
+  .user{padding:3px}
+  .user #username{display:none}
+  footer{padding-bottom:calc(var(--sp-4) + env(safe-area-inset-bottom))}
   .tblwrap.tall{max-height:none}
   #toast{bottom:78px}
-  footer{padding-bottom:72px}   /* 固定タブバー(≈64px)を避ける最小限 */
 }
 /* ═══ スマホ: 上部chrome削減・凡例1行（#201/#202。一覧を上から大きく）
    ※ 説明サブテキスト非表示・ブランドサブタイトル非表示・フィルタ折りたたみは
@@ -2953,6 +2952,7 @@ a.btn{text-decoration:none}
   <div class="topbar-in">
     <div class="brandrow">
       <div class="brand">制作ダッシュボード<small>YouTube Production</small></div>
+      <div class="mnav" id="mnav" role="tablist" aria-label="画面"></div>
       <span class="syncchip" id="syncchip"><span class="syncdot" id="syncdot"></span><span id="synctext">読み込み中</span></span>
       <button class="iconbtn" id="reloadbtn" title="最新のデータを読み込む" aria-label="再読み込み">⟳</button>
       <button class="iconbtn" id="themebtn" title="ライト / ダークを切り替え" aria-label="テーマ切り替え">◐</button>
@@ -3115,10 +3115,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/30 23:44';
+const BUILT_AT = '11/30 23:48';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'ead7a96aa778';
+const BUILT_HASH = 'bc6e7f0c4c63';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4122,10 +4122,8 @@ function renderShell(){
   })();
 
   /* チャンネルに依存しない画面（分析・素材DB・制作フロー）はチャンネルタブの右へ（オーナー要望）。
-     下のナビはそのチャンネルの中の画面（制作・分析）だけにして、2つの軸を混ぜない。
-     ⚠️ スマホだけは逆にする: 画面が狭いとチャンネル名が読めなくなるので、共通画面は
-     従来どおり下の固定タブバーに置く。両方に描いて CSS で出し分ける（画面幅の判定を
-     JS に持たせると回転・リサイズのたびに描き直しが要るため）。 */
+     ナビ（#nav・スマホは一番上の行の #mnav）はそのチャンネルの中の画面（制作・ネタ案）だけにして、2つの軸を混ぜない。
+     スマホではこの札は記号だけにして文字を畳む（CSS）。 */
   $('#systabs').innerHTML = views.filter(v => v.chIndep).map(v =>
     `<button class="chtab sys" role="tab" aria-selected="${state.view === v.key}" data-view="${v.key}"
        title="${esc(v.label)}" aria-label="${esc(v.label)}">
@@ -4138,7 +4136,8 @@ function renderShell(){
     else if (t.left < b.left) sysBox.scrollLeft -= Math.ceil(b.left - t.left);
   }
 
-  $('#nav').innerHTML = views.map(v => {
+  /* 広い画面は #nav（ヘッダーの下の段）、スマホは #mnav（一番上の行）。同じ中身を両方に描き、CSS で出し分ける */
+  $('#nav').innerHTML = $('#mnav').innerHTML = views.map(v => {
     const on = state.view === v.key, n = (v.badge && !stockV) ? v.badge() : 0;   /* 件数はチャンネルタブ（chBadge） */
     return `<button class="navbtn${v.chIndep ? ' indep' : ''}" role="tab" aria-selected="${on}" data-view="${v.key}">
       <span class="ni" aria-hidden="true">${v.icon}</span>${v.label}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
