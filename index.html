@@ -530,7 +530,7 @@ td.dim{color:var(--muted)}
    幅は列側で固定してあるので、行が変わってもワッペンの左端と縦位置が必ず揃う。 */
 .mtx td.bcol{white-space:nowrap}
 .mtx .revnum{font-weight:680; color:var(--ink); font-variant-numeric:tabular-nums}
-.mtx td.bcol .sbadge{font-size:var(--fs-sm); padding:4px 12px; gap:5px; max-width:100%}
+.mtx td.bcol .sbadge{font-size:var(--fs-sm); padding:4px 10px; gap:5px; width:140px; max-width:100%; justify-content:center; box-sizing:border-box}
 /* 投稿日（予約済み＝公開の予定時刻・投稿済み＝公開した時刻）。表は専用の列、スマホのカードは札の左 */
 .stdt{font-size:var(--fs-2xs); color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
 /* table-layout:fixed では td の min-width/max-width は効かないので、タイトル列は
@@ -2781,7 +2781,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 .sbadge.you{background:var(--s1-tint); color:var(--s1-ink)}
 .sbadge.ai{background:var(--fix-tint); color:var(--fix-ink)}
 .sbadge.pre{background:var(--surface-1); color:var(--fix-ink); box-shadow:inset 0 0 0 1.5px var(--fix)}
-.mtx td.bcol .sbadge{font-size:var(--fs-sm); padding:4px 12px; gap:5px; max-width:100%}
+.mtx td.bcol .sbadge{font-size:var(--fs-sm); padding:4px 10px; gap:5px; width:140px; max-width:100%; justify-content:center; box-sizing:border-box}
 .scard .sbadges .sbadge{font-size:var(--fs-xs); padding:3px 11px}
 /* 工程の列を外した表: 最小幅を詰め、広がったタイトルの列の中で作業の箱が間延びしないよう幅を止める */
 .mtx table.noflow{min-width:760px}
@@ -3012,10 +3012,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/30 20:49';
+const BUILT_AT = '11/30 20:52';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '82d65eda39df';
+const BUILT_HASH = 'ad1b436259cc';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
