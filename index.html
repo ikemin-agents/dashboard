@@ -6,7 +6,8 @@
 <meta charset="utf-8">
 <!-- サプライチェーン/XSS 対策（#191）: 外部スクリプト読込を 'self' に限定し（esm.sh 等を弾く）、
      データ通信先を Supabase 自プロジェクトに絞る。GitHub Pages は静的配信でレスポンス
-     ヘッダを制御できないため CSP は meta で入れる。
+     ヘッダを制御できないため CSP は meta で入れる。画像の読み込み先だけは、ネタ案のページの元の動画の画のために
+     YouTube の画像の置き場（i.ytimg.com）も許す（#1856）。
      ※ frame-ancestors はブラウザ仕様上 <meta> では無効（レスポンスヘッダ限定）で、記載すると
         コンソールエラーになるだけで防御にもならないため入れない。クリックジャッキング防御は
         将来ヘッダ配信（X-Frame-Options 等）が可能になった時点で付与する想定。 -->
@@ -15,7 +16,7 @@
   script-src 'self' 'unsafe-inline';
   style-src 'self' 'unsafe-inline';
   connect-src 'self' https://myavyqrzipfrofljmvkp.supabase.co;
-  img-src 'self' data: https://myavyqrzipfrofljmvkp.supabase.co;
+  img-src 'self' data: https://myavyqrzipfrofljmvkp.supabase.co https://i.ytimg.com;
   media-src blob: https://myavyqrzipfrofljmvkp.supabase.co;
   font-src 'self' data:;
   base-uri 'none';
@@ -624,39 +625,44 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
 .csechead .seclink{margin-left:auto}
 
 /* ═══ ネタ案のページ（#1856・画面のタブ「ネタ案」・renderIdeas / ideaPageHTML）═══════════════════
-   上に分野のカード（押すと絞り込み・複数可）と 日本だけ／海外だけ、下に分野ごとのまとまりの表。
+   上に分野の札の1行（押すと絞り込み・複数可。日本だけ／海外だけと絞り込みの件数も同じ行）、下に分野ごとのまとまりの表。
+   表は1件を1行: 元の動画の画／番号／題材と札／芯／海外／日本／見本／確かめ。番号と題材は中身の幅に縮め、芯の列が残りを取る。
    再生数は万回の小数1桁を右揃え・tabular-nums にして、上下の行で桁の位置をそろえる。
-   スマホ（640px 以下・一覧の表がカードに替わる幅）は1件ごとに 芯と題材 → 海外・日本・見本の等幅の3列 */
+   スマホ（640px 以下・一覧の表がカードに替わる幅）は画と確かめを出さず、1件ごとに 題材 → 芯 → 海外・日本・見本の等幅の3列 */
 .ipage .pagehead{margin-bottom:var(--sp-3)}
 .ipage .pagehead h1{align-items:baseline}
 .ipage .ihn{font-size:var(--fs-md); font-weight:650; color:var(--ink-2); font-variant-numeric:tabular-nums}
-.igcards{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:6px; margin:0 0 var(--sp-3)}
-.igcard{font-family:inherit; text-align:left; cursor:pointer; background:var(--surface-1); color:var(--ink);
-  border:1px solid var(--border); border-radius:var(--r-md); padding:7px 11px; display:flex; flex-direction:column;
-  gap:1px; min-width:0}
-.igcard:hover{background:var(--surface-2)}
-.igcard b{font-size:var(--fs-sm); font-weight:700; overflow-wrap:anywhere}
-.igcard span{font-size:var(--fs-xs); color:var(--ink-2); font-variant-numeric:tabular-nums}
-.igcard[aria-pressed="true"]{background:var(--act-soft); border-color:var(--act-line); box-shadow:inset 0 0 0 1px var(--act-line)}
-.ifilters{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 var(--sp-3)}
-.ishown{font-size:var(--fs-xs); font-weight:650; color:var(--ink-2); font-variant-numeric:tabular-nums; margin-left:auto}
+.ichips{display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin:0 0 var(--sp-3)}
+.ifchip{font-family:inherit; font-size:var(--fs-xs); cursor:pointer; white-space:nowrap; background:var(--surface-1);
+  color:var(--ink); border:1px solid var(--border); border-radius:var(--r-pill); padding:2px 10px}
+.ifchip:hover{background:var(--surface-2)}
+.ifchip b{font-variant-numeric:tabular-nums; margin-left:2px}
+.ifchip span{font-size:var(--fs-2xs); color:var(--ink-2); margin-left:5px; font-variant-numeric:tabular-nums}
+.ifchip[aria-pressed="true"]{background:var(--act-soft); border-color:var(--act-line); box-shadow:inset 0 0 0 1px var(--act-line)}
+.ichips .isep{width:1px; height:18px; background:var(--border); margin:0 4px}
+.ishown{font-size:var(--fs-xs); font-weight:650; color:var(--ink-2); font-variant-numeric:tabular-nums; margin-left:4px}
 .ifclear{font-family:inherit; font-size:var(--fs-xs); border:none; background:none; color:var(--s1-ink);
   text-decoration:underline; cursor:pointer; padding:4px 2px}
 .iunit{display:none; font-size:var(--fs-xs); color:var(--ink-2); margin:0 0 6px}
 /* 列の見出しは、下へ送ってもサイトヘッダー（.topbar）のすぐ下に残す。sticky は横スクロールの容器の中では効かないので、
    ネタ案の表は容器を送らせない（列が少なく、PC の幅なら収まる） */
 .tblwrap.itbl{overflow:visible}
-.itbl thead th{position:sticky; top:var(--stickytop, 0px); z-index:3; color:var(--ink-2); letter-spacing:.04em; text-transform:none}
-.itbl th.r,.itbl td.inum{text-align:right}
-.itbl td{vertical-align:top}
+.itbl thead th{position:sticky; top:var(--stickytop, 0px); z-index:3; color:var(--ink-2); letter-spacing:.04em; text-transform:none;
+  padding:5px 8px}
+.itbl th.r,.itbl td.inum,.itbl td.ick{text-align:right}
+.itbl td{vertical-align:middle; padding:4px 8px}
 .itbl td.seq{color:var(--ink-2)}
-.itbl td.imain{white-space:normal; width:100%; min-width:260px; line-height:1.45}
-.itbl .icore{font-weight:650; color:var(--ink); overflow-wrap:anywhere}
-.itbl .isub{font-size:var(--fs-xs); color:var(--ink-2); margin-top:2px; overflow-wrap:anywhere}
-.itbl .imarks{margin-top:6px}
+.itbl td.seq,.itbl td.ittl{width:1%}
+.itbl td.ittl b{font-weight:800; color:var(--ink)}
+.itbl td.ittl .iorg{margin-left:6px}
+.itbl td.icr{white-space:normal; min-width:240px; line-height:1.45; overflow-wrap:anywhere}
+/* 元の動画の画: 48px 角の角丸の枠。ショートの画は左右が黒い帯なので、枠の中で 1.33 倍にして中央を見せる。
+   画が無い・読めない行は空の枠（読めなければ下の error の受け手が画を外す） */
+.itbl td.ithc{width:56px; padding:3px 4px 3px 8px}
+.ithbox{display:block; width:48px; height:48px; border-radius:var(--r-sm); overflow:hidden; background:var(--surface-2)}
+.ithumb{display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.33)}
+.itbl td.ick .imk{padding:0 7px}
 .itbl td.inum{font-size:var(--fs-md); font-weight:700; font-variant-numeric:tabular-nums}
-.itbl td.imodel{white-space:normal; max-width:240px}
-.itbl td.imodel a.ivl{white-space:normal}
 .itbl tbody tr[data-vid]{cursor:pointer}
 .itbl tbody tr.igrp td,.itbl tbody tr.igrp:hover td{background:var(--surface-3); color:var(--ink); font-weight:700;
   padding-top:6px; padding-bottom:6px}
@@ -746,11 +752,9 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   main,footer{max-width:100%}
   .stockcards{display:grid; margin-left:calc(-1 * var(--sp-3)); margin-right:calc(-1 * var(--sp-3));
     border-top:1px solid var(--border)}
-  /* ネタ案のページ（#1856）: 分野のカードは横に送る1列。表は1件ごとに 芯と題材 → 海外・日本・見本の等幅の3列
-     （ラベル左・値右寄せ）。番号と日本・海外の札の列は畳む（見本と同じ） */
-  .igcards{display:flex; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
-  .igcards::-webkit-scrollbar{display:none}
-  .igcard{flex:0 0 auto}
+  /* ネタ案のページ（#1856）: 分野の札は折り返して並べ、区切りの線は出さない。表は1件ごとに 題材（札つき）→ 芯 →
+     海外・日本・見本の等幅の3列（ラベル左・値右寄せ）。元の動画の画・番号・確かめの列は畳む（見本と同じ） */
+  .ichips .isep{display:none}
   .iunit{display:block}
   .itbl table,.itbl tbody{display:block}
   .itbl thead{display:none}
@@ -759,9 +763,10 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
     padding:10px 12px; border-bottom:1px solid var(--border-2)}
   .itbl tbody tr[data-vid]:hover{background:var(--surface-2)}
   .itbl tbody tr[data-vid] td,.itbl tbody tr[data-vid]:hover td{border:0; padding:0; min-width:0; background:transparent}
-  .itbl td.seq,.itbl td.ioc{display:none}
-  .itbl td.imain{grid-column:1 / -1; width:auto}
-  .itbl td.inum,.itbl td.imodel{display:flex; justify-content:space-between; align-items:baseline; gap:6px; max-width:none}
+  .itbl td.seq,.itbl td.ithc,.itbl td.ick{display:none}
+  .itbl td.ittl,.itbl td.icr{grid-column:1 / -1; width:auto; white-space:normal}
+  .itbl td.inum,.itbl td.imodel{display:flex; justify-content:space-between; align-items:baseline; gap:6px; white-space:normal}
+  .itbl td.imodel a.ivl{white-space:normal}
   .ilb{display:inline; font-size:var(--fs-xs); font-weight:400; color:var(--ink-2)}
 }
 /* とても狭い幅では、海外・日本・見本の名前を数字の上に置く（横に並べると隣の列へはみ出すため） */
@@ -3100,10 +3105,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/30 22:06';
+const BUILT_AT = '11/30 22:34';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'ccf54416be0d';
+const BUILT_HASH = '3fde38f32b9c';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4773,18 +4778,39 @@ function ideaPageGroups(rows, f){
 /* 「日本 n・海外 n」（origin の無い行は数えない） */
 const ideaOriginCount = rows => `日本 ${rows.filter(it => ideaOf(it).origin === '日本').length}・海外 ${
     rows.filter(it => ideaOf(it).origin === '海外').length}`;
-/* 表の1行。スマホは CSS で 芯と題材 → 海外・日本・見本の3列（ラベル .ilb は狭い幅でだけ出す） */
+/* 元の動画の画の URL。作り方の見本 → 海外 → 日本の順で、最初に動画の番号（11文字）が取れた YouTube の URL の
+   画（i.ytimg.com の hqdefault）。どれからも取れなければ ''（空の枠） */
+function ideaThumb(d){
+  for (const u of [d.model_video && d.model_video.url, d.views.overseas.url, d.views.jp.url]) {
+    const href = ideaHref(u);
+    let x = null;
+    try { x = href && new URL(href); } catch (_) { x = null; }
+    if (!x) continue;
+    const h = x.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    const id = h === 'youtu.be' ? x.pathname.split('/')[1]
+      : h === 'youtube.com' ? (x.pathname === '/watch' ? x.searchParams.get('v')
+        : (x.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1])
+      : null;
+    if (/^[\w-]{11}$/.test(id || '')) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  }
+  return '';
+}
+/* 表の1行（1件を1行）。題材は「（」より前を太字に、横に日本・海外の札。確かめは確かめが要る所の件数だけ（0件は空）。
+   スマホは CSS で 題材 → 芯 → 海外・日本・見本の3列（ラベル .ilb は狭い幅でだけ出す） */
 function ideaPageRow(it){
-  const d = ideaOf(it);
-  return `<tr data-vid="${it.id}" tabindex="0"><td class="seq">${esc(it.seq)}</td><td class="ioc">${ideaOriginHTML(d)}</td>
-    <td class="imain"><div class="icore">${esc(d.core)}</div>${d.subject ? `<div class="isub">${esc(d.subject)}</div>` : ''}${
-      ideaMarksHTML(d)}</td>
+  const d = ideaOf(it), th = ideaThumb(d), subj = String(d.subject || '').replace(/（[\s\S]*$/, '');
+  return `<tr data-vid="${it.id}" tabindex="0"><td class="ithc"><span class="ithbox">${th
+      ? `<img class="ithumb" src="${esc(th)}" alt="" width="48" height="48" loading="lazy">` : ''}</span></td>
+    <td class="seq">${esc(it.seq)}</td>
+    <td class="ittl">${subj ? `<b>${esc(subj)}</b>` : ''}${ideaOriginHTML(d)}</td>
+    <td class="icr">${esc(d.core)}</td>
     <td class="inum"${d.views.overseas.note ? ` title="${esc(d.views.overseas.note)}"` : ''}><span class="ilb">海外</span>${
       ideaMan(d.views.overseas.count) == null ? '<span class="ivno">なし</span>' : ideaManInner(d.views.overseas)}</td>
     <td class="inum"${d.views.jp.note ? ` title="${esc(d.views.jp.note)}"` : ''}><span class="ilb">日本</span>${
       ideaMan(d.views.jp.count) == null ? '<span class="ivno">なし</span>' : ideaManInner(d.views.jp)}</td>
     <td class="imodel"><span class="ilb">見本</span>${
-      d.model_video ? ideaModelInner(d.model_video) : '<span class="ivno">なし</span>'}</td></tr>`;
+      d.model_video ? ideaModelInner(d.model_video) : '<span class="ivno">なし</span>'}</td>
+    <td class="ick">${d.cautions.length ? `<span class="imk attn">${d.cautions.length}</span>` : ''}</td></tr>`;
 }
 /* ページ全体。all＝その番組のネタ案の全部（loadIdeas）、f＝絞り込み */
 function ideaPageHTML(ch, all, f){
@@ -4793,22 +4819,24 @@ function ideaPageHTML(ch, all, f){
   if (!all.length) return `<div class="ipage">${head}<div class="noitem">ネタ案はありません</div></div>`;
   /* 日本・海外の数は、その番組に origin のある行が1件でもあるときだけ出す（無い番組で「日本 0・海外 0」を並べない） */
   const hasOrigin = all.some(it => ideaOf(it).origin);
-  const ojp = rows => hasOrigin ? `　${ideaOriginCount(rows)}` : '';
-  const cards = ideaGenres(all).map(g => `<button type="button" class="igcard" data-igenre="${esc(g.key)}" aria-pressed="${
-    f.g.includes(g.key)}"><b>${esc(g.label)}</b><span>${g.rows.length}件${ojp(g.rows)}</span></button>`).join('');
+  /* 分野の札: 分野名・件数・「日n・海n」の1行の小さな札。日本だけ／海外だけと絞り込みの件数も同じ行に置く */
+  const onum = rows => { const c = o => rows.filter(it => ideaOf(it).origin === o).length;
+    return hasOrigin ? `<span>日${c('日本')}・海${c('海外')}</span>` : ''; };
+  const chips = ideaGenres(all).map(g => `<button type="button" class="ifchip" data-igenre="${esc(g.key)}" aria-pressed="${
+    f.g.includes(g.key)}">${esc(g.label)} <b>${g.rows.length}</b>${onum(g.rows)}</button>`).join('');
   const groups = ideaPageGroups(all, f);
   const n = groups.reduce((a, g) => a + g.rows.length, 0);
   const on = !!(f.g.length || f.o);
   const pill = o => `<button type="button" class="rgbtn" data-iorigin="${o}" aria-pressed="${f.o === o}">${o}だけ</button>`;
-  const filters = (hasOrigin || on) ? `<div class="ifilters">${hasOrigin ? pill('日本') + pill('海外') : ''}${
-    on ? `<span class="ishown">${n}件を表示</span><button type="button" class="ifclear" data-ifclear>絞り込みを外す</button>` : ''}</div>` : '';
-  const body = groups.map(g => `<tr class="igrp"><td colspan="6">${esc(g.label)}<span class="ign">${g.rows.length}件${
+  const filters = (hasOrigin ? `<span class="isep"></span>${pill('日本')}${pill('海外')}` : '') + (on
+    ? `<span class="ishown">${n}件を表示</span><button type="button" class="ifclear" data-ifclear>絞り込みを外す</button>` : '');
+  const body = groups.map(g => `<tr class="igrp"><td colspan="8">${esc(g.label)}<span class="ign">${g.rows.length}件${
       hasOrigin ? `（${ideaOriginCount(g.rows)}）` : ''}</span></td></tr>${g.rows.map(ideaPageRow).join('')}`).join('')
-    || '<tr class="iempty"><td colspan="6">当てはまるネタ案はありません</td></tr>';
-  return `<div class="ipage">${head}<div class="igcards">${cards}</div>${filters}
+    || '<tr class="iempty"><td colspan="8">当てはまるネタ案はありません</td></tr>';
+  return `<div class="ipage">${head}<div class="ichips">${chips}${filters}</div>
     <p class="iunit">再生数の単位は万回</p>
-    <div class="tblwrap itbl"><table><thead><tr><th>番号</th><th aria-label="日本・海外"></th><th>${
-      esc(ideaCoreLabel({ channel: ch }))}／題材</th><th class="r">海外（万回）</th><th class="r">日本（万回）</th><th>作り方の見本</th></tr></thead>
+    <div class="tblwrap itbl"><table><thead><tr><th aria-label="元の動画"></th><th>番号</th><th>題材</th><th>${
+      esc(ideaCoreLabel({ channel: ch }))}</th><th class="r">海外（万回）</th><th class="r">日本（万回）</th><th>見本</th><th class="r">確かめ</th></tr></thead>
     <tbody>${body}</tbody></table></div></div>`;
 }
 /* 画面を描く。続けて番組を切り替えたときは、後から始めた分だけ描く */
@@ -4830,6 +4858,8 @@ function paintIdeas(){
   const all = store.ideas[state.ch];
   if (all && state.view === 'ideas') $('#view-ideas').innerHTML = ideaPageHTML(state.ch, all, state.ideaF);
 }
+/* 元の動画の画が読めなかったら、画を外して空の枠にする（画の error は泡立たないので capture で受ける） */
+document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('ithumb')) e.target.remove(); }, true);
 
 
 /* ゲートが「いまの版で」承認済みか。approved_*_at は初回承認の時刻で版を知らない（差し戻しで
