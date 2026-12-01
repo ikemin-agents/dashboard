@@ -3115,10 +3115,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '11/30 23:48';
+const BUILT_AT = '12/1 22:29';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'bc6e7f0c4c63';
+const BUILT_HASH = 'ca88ea48dca0';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4673,12 +4673,16 @@ function ideaManInner(s){
 /* 再生数の1つ（数字が無ければ「なし」）。添え書きはツールチップ */
 const ideaCountHTML = (s, cls) => `<span class="${cls}${ideaMan(s.count) == null ? ' no' : ''}"${
     s.note ? ` title="${esc(s.note)}"` : ''}>${ideaManInner(s)}</span>`;
-/* 作り方の見本の中身: ▶ 付きのリンク（文字は note、無ければ「見本」）。http(s) でない URL は字のまま。無ければ「なし」 */
-function ideaModelInner(m){
+/* 作り方の見本の中身: ▶ 付きのリンク（文字は note、無ければ「見本」）。http(s) でない URL は字のまま。無ければ「なし」。
+   short（一覧の表）は note の「（」「。」より前（例「3DCG・長尺」）だけを出し、全文はツールチップ。詳細は全文 */
+function ideaModelInner(m, short){
   if (!m) return 'なし';
-  const href = ideaHref(m.url);
-  return href ? `<a class="ivl" href="${esc(href)}" target="_blank" rel="noopener">${esc(m.note || '見本')}</a>`
-    : esc(m.note || m.url);
+  const href = ideaHref(m.url), full = m.note || '';
+  const head = short ? (full.split(/[（(。]/)[0].trim() || '見本') : '';
+  const label = short ? (head.length > 12 ? head.slice(0, 12) + '…' : head) : (full || '見本');
+  const tip = short && full && full !== label ? ` title="${esc(full)}"` : '';
+  return href ? `<a class="ivl" href="${esc(href)}" target="_blank" rel="noopener"${tip}>${esc(label)}</a>`
+    : `<span${tip}>${esc(short ? label : (full || m.url))}</span>`;
 }
 /* 日本・海外の札（無ければ空） */
 const ideaOriginHTML = d => d.origin ? `<span class="iorg ${d.origin === '日本' ? 'jp' : 'os'}">${esc(d.origin)}</span>` : '';
@@ -4818,7 +4822,7 @@ function ideaPageRow(it){
     <td class="inum"${d.views.jp.note ? ` title="${esc(d.views.jp.note)}"` : ''}><span class="ilb">日本</span>${
       ideaMan(d.views.jp.count) == null ? '<span class="ivno">なし</span>' : ideaManInner(d.views.jp)}</td>
     <td class="imodel"><span class="ilb">見本</span>${
-      d.model_video ? ideaModelInner(d.model_video) : '<span class="ivno">なし</span>'}</td>
+      d.model_video ? ideaModelInner(d.model_video, true) : '<span class="ivno">なし</span>'}</td>
     <td class="ick">${d.cautions.length ? `<span class="imk attn">${d.cautions.length}</span>` : ''}</td></tr>`;
 }
 /* ページ全体。all＝その番組のネタ案の全部（loadIdeas）、f＝絞り込み */
