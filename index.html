@@ -657,6 +657,8 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
 .itbl td.seq,.itbl td.ittl{width:1%}
 .itbl td.ittl b{font-weight:800; color:var(--ink)}
 .itbl td.ittl .iorg{margin-left:6px}
+/* 番号の写し（スマホだけ題材の前に出す。広い幅は番号の列があるので出さない） */
+.iseqm{display:none}
 .itbl td.icr{white-space:normal; min-width:240px; line-height:1.45; overflow-wrap:anywhere}
 /* 元の動画の画: 48px 角の角丸の枠。ショートの画は左右が黒い帯なので、枠の中で 1.33 倍にして中央を見せる。
    画が無い・読めない行は空の枠（読めなければ下の error の受け手が画を外す） */
@@ -755,7 +757,7 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   .stockcards{display:grid; margin-left:calc(-1 * var(--sp-3)); margin-right:calc(-1 * var(--sp-3));
     border-top:1px solid var(--border)}
   /* ネタ案のページ（#1856）: 分野の札は折り返して並べ、区切りの線は出さない。表は1件ごとに 題材（札つき）→ 芯 →
-     海外・日本・見本の等幅の3列（ラベル左・値右寄せ）。元の動画の画・番号・確かめの列は畳む（見本と同じ） */
+     海外・日本・見本の等幅の3列（ラベル左・値右寄せ）。元の動画の画・番号・確かめの列は畳み、番号は題材の前に出す */
   .ichips .isep{display:none}
   .iunit{display:block}
   .itbl table,.itbl tbody{display:block}
@@ -767,6 +769,7 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   .itbl tbody tr[data-vid] td,.itbl tbody tr[data-vid]:hover td{border:0; padding:0; min-width:0; background:transparent}
   .itbl td.seq,.itbl td.ithc,.itbl td.ick{display:none}
   .itbl td.ittl,.itbl td.icr{grid-column:1 / -1; width:auto; white-space:normal}
+  .iseqm{display:inline; margin-right:6px; font-size:var(--fs-xs); font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums}
   .itbl td.inum,.itbl td.imodel{display:flex; justify-content:space-between; align-items:baseline; gap:6px; white-space:normal}
   .itbl td.imodel a.ivl{white-space:normal}
   .ilb{display:inline; font-size:var(--fs-xs); font-weight:400; color:var(--ink-2)}
@@ -3115,10 +3118,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/1 22:29';
+const BUILT_AT = '12/1 22:45';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'ca88ea48dca0';
+const BUILT_HASH = '525493a65d83';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4809,13 +4812,13 @@ function ideaThumb(d){
   return '';
 }
 /* 表の1行（1件を1行）。題材は「（」より前を太字に、横に日本・海外の札。確かめは確かめが要る所の件数だけ（0件は空）。
-   スマホは CSS で 題材 → 芯 → 海外・日本・見本の3列（ラベル .ilb は狭い幅でだけ出す） */
+   スマホは CSS で 番号と題材 → 芯 → 海外・日本・見本の3列（ラベル .ilb と番号の写し .iseqm は狭い幅でだけ出す） */
 function ideaPageRow(it){
   const d = ideaOf(it), th = ideaThumb(d), subj = String(d.subject || '').replace(/（[\s\S]*$/, '');
   return `<tr data-vid="${it.id}" tabindex="0"><td class="ithc"><span class="ithbox">${th
       ? `<img class="ithumb" src="${esc(th)}" alt="" width="48" height="48" loading="lazy" data-izoom data-cap="${esc(it.seq + '　' + subj)}">` : ''}</span></td>
     <td class="seq">${esc(it.seq)}</td>
-    <td class="ittl">${subj ? `<b>${esc(subj)}</b>` : ''}${ideaOriginHTML(d)}</td>
+    <td class="ittl"><span class="iseqm">${esc(it.seq)}</span>${subj ? `<b>${esc(subj)}</b>` : ''}${ideaOriginHTML(d)}</td>
     <td class="icr">${esc(d.core)}</td>
     <td class="inum"${d.views.overseas.note ? ` title="${esc(d.views.overseas.note)}"` : ''}><span class="ilb">海外</span>${
       ideaMan(d.views.overseas.count) == null ? '<span class="ivno">なし</span>' : ideaManInner(d.views.overseas)}</td>
