@@ -580,12 +580,8 @@ td.ttl .flags{margin-left:8px}
    （1188＋main の左右の余白 40＋縦のスクロールバー 17＋表の容器の左右の枠線 2）。
    投稿日の列を足したので最小幅は 1324px、収まらなくなる幅は 1383 未満。
    工程に企画書を足して13列にしたので最小幅は 1370px、収まらなくなる幅は 1429 未満。
-   工程の13列を外して（#1835）最小幅は 760px（.noflow）、収まらなくなる幅は 819 未満 */
-@media (max-width:818.98px){
-  .tblwrap.mtx{overflow-x:auto}
-  .mtx thead tr:first-child th{top:0}
-  .mtx thead tr:nth-child(2) th{top:var(--mtxrow1, 24px)}
-}
+   工程の13列を外して（#1835）最小幅は 760px（.noflow）、収まらなくなる幅は 819 未満。
+   819 未満は横に送らず、641〜818px は1行を2段の格子に組み替え（下の「641〜818px」の @media）、640px 以下はカード */
 .emptyrow td{text-align:center; color:var(--muted); padding:26px; cursor:default}
 .emptyrow:hover td{background:transparent!important}
 /* ── ネタ案の行（#672・ideaMtxRow / ideaMtxHead）──────────────────────────────
@@ -756,8 +752,11 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   main,footer{max-width:100%}
   .stockcards{display:grid; margin-left:calc(-1 * var(--sp-3)); margin-right:calc(-1 * var(--sp-3));
     border-top:1px solid var(--border)}
-  /* ネタ案のページ（#1856）: 分野の札は折り返して並べ、区切りの線は出さない。表は1件ごとに 題材（札つき）→ 芯 →
-     海外・日本・見本の等幅の3列（ラベル左・値右寄せ）。元の動画の画・番号・確かめの列は畳み、番号は題材の前に出す */
+}
+/* ネタ案のページ（#1856）: 分野の札は折り返して並べ、区切りの線は出さない。表は1件ごとに 題材（札つき）→ 芯 →
+   海外・日本・見本の等幅の3列（ラベル左・値右寄せ）。元の動画の画・番号・確かめの列は畳み、番号は題材の前に出す。
+   表の列が入りきらない 818px 以下はこの形（819px 以上は表のまま） */
+@media (max-width:818.98px){
   .ichips .isep{display:none}
   .iunit{display:block}
   .itbl table,.itbl tbody{display:block}
@@ -773,6 +772,12 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   .itbl td.inum,.itbl td.imodel{display:flex; justify-content:space-between; align-items:baseline; gap:6px; white-space:normal}
   .itbl td.imodel a.ivl{white-space:normal}
   .ilb{display:inline; font-size:var(--fs-xs); font-weight:400; color:var(--ink-2)}
+}
+/* 819〜1023px: 表のまま、題材の列を折り返して芯の列を狭め、表を画面の幅に収める（ページを横に送らない） */
+@media (min-width:819px) and (max-width:1023.98px){
+  .itbl td.ittl{white-space:normal; min-width:10em}
+  .itbl td.ittl .iorg{margin-left:0}
+  .itbl td.icr{min-width:180px}
 }
 /* とても狭い幅では、海外・日本・見本の名前を数字の上に置く（横に並べると隣の列へはみ出すため） */
 @media (max-width:400px){
@@ -2528,7 +2533,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
     --sv-vidmax:calc(100vw * 16 / 9);
     grid-template-rows:auto auto minmax(0,var(--sv-vidmax)) auto 0px minmax(8px,1fr) auto auto;
     grid-template-areas:"top" "now" "video" "tabs" "panel" "fill" "msg" "bar";
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+    padding:env(safe-area-inset-top) var(--sa-r) 0 var(--sa-l)}
   .sview.hasbar,body.sheetopen .sview.hasbar{padding-bottom:0}
   /* 素材・台本・指摘の一覧を開いているあいだは、動画を見えている高さの 44% までに縮め、残りを中身に渡す */
   .sview[data-mtab="mat"],.sview[data-mtab="script"],.sview[data-mtab="notes"]{
@@ -2779,7 +2784,10 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview .btn.sm{min-height:44px}
   .sv-lbox img{max-width:100%; max-height:62dvh}
 }
-/* ── iPad の横向き（900〜1199px）: 上のスマホの1画面と同じ仕組みで、真ん中だけを横に2列にする ──
+/* ── 2列の1画面（iPad の横向き 900〜1199px・600〜899px・#564）: 上のスマホの1画面と同じ仕組みで、真ん中だけを横に2列にする ──
+   出すかどうかは JS（svLand）が決めて .sview に data-svland を付ける（600px 未満はスマホの1列。横長の動画は
+   600〜899px の縦長の画面では1列のまま）。ここの規則は :where([data-svland]) で効かせ、詳細度は変えない。
+   600〜899px の縦長と 1023px 以下の横長は、この下の「2列の1画面の縦長・横長」で並びを足す。
    上の帯・いまの工程・下の帯はスマホと同じ。真ん中は左に完成動画、右に素材・台本・指摘をタブで切り替える欄。
    動画の列の幅は「真ん中の高さ × 9/16」。高さは上下の帯の中身で変わるので、JS（svFitVidW）が動画の枠の
    高さを測って --sv-vidw に入れる（列の幅を変えても高さは変わらないので測り直しは1回で止まる）。
@@ -2787,40 +2795,40 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
    ＋ 指摘の入力（段2）は右の欄に出して動画は残す。上と下の帯は隠し、高さは --sv-vh のままなので、
    キーボードで見えている高さが縮んでも「この指摘を足す」「やめる」は隠れない。
    格子の決まりは状態ごと（開いた中身・没の理由・段1・段2）に上で変わるので、ここでは詳細度を上げて1つにする */
-@media (min-width:900px) and (max-width:1199px){
-  body .sview.sview.sview{
+@media (max-width:1199px){
+  body .sview.sview.sview:where([data-svland]){
     grid-template-columns:min(var(--sv-vidw, calc((var(--sv-vh, 100dvh) - 150px) * 9 / 16)), calc(100vw - 372px)) minmax(0,1fr);
     grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
     grid-template-areas:"top top" "now now" "video tabs" "video panel" "msg msg" "bar bar";
     column-gap:12px}
-  .sview .dback-l{display:none}
+  .sview:where([data-svland]) .dback-l{display:none}
   /* 右の欄の頭のタブ（素材・台本・指摘 N）。下の帯があっても出す。開いた中身の頭の「閉じる」の行は出さない */
-  .sview.sview .sv-mtabs{display:flex; padding:8px 12px 8px 0; background:var(--page)}
-  .sview.sview[data-mtab]:has(.dbar) .sv-mshd{display:none}
-  .sview.sview[data-mtab]:has(.dbar) :is(.sv-matcol,.sv-script,.tapbox,.sv-sec.sc){background:var(--page)}
-  .sview .sv-matcol,.sview .tapbox{padding:4px 12px 12px 0}
-  .sview.sview[data-mtab="script"] .sv-script{padding:0 12px 12px 0}
+  .sview.sview:where([data-svland]) .sv-mtabs{display:flex; padding:8px 12px 8px 0; background:var(--page)}
+  .sview.sview:where([data-svland])[data-mtab]:has(.dbar) .sv-mshd{display:none}
+  .sview.sview:where([data-svland])[data-mtab]:has(.dbar) :is(.sv-matcol,.sv-script,.tapbox,.sv-sec.sc){background:var(--page)}
+  .sview:where([data-svland]) .sv-matcol,.sview:where([data-svland]) .tapbox{padding:4px 12px 12px 0}
+  .sview.sview:where([data-svland])[data-mtab="script"] .sv-script{padding:0 12px 12px 0}
   /* 段1（場所を選ぶ）のあいだも右の欄はそのまま。下の帯の代わりの案内は1行に並べる */
-  body.sv-pick1 .sview.sview.sview .sv-mtabs{display:flex}
-  body.sv-pick1 .sview.sview.sview[data-mtab="mat"] .sv-matcol{display:flex}
-  body.sv-pick1 .sview.sview.sview[data-mtab="script"] .sv-script{display:flex}
-  body.sv-pick1 .sview.sview.sview[data-mtab="notes"] :is(.tapbox,.sv-sec.sc){display:flex}
-  body.sv-pick1 .sview.sview .sv-mpick{flex-wrap:nowrap}
-  .sview .sv-mpick .msg{flex:1 1 auto}
-  .sview .sv-mpick .btn{flex:0 0 auto; padding:0 20px}
+  body.sv-pick1 .sview.sview.sview:where([data-svland]) .sv-mtabs{display:flex}
+  body.sv-pick1 .sview.sview.sview:where([data-svland])[data-mtab="mat"] .sv-matcol{display:flex}
+  body.sv-pick1 .sview.sview.sview:where([data-svland])[data-mtab="script"] .sv-script{display:flex}
+  body.sv-pick1 .sview.sview.sview:where([data-svland])[data-mtab="notes"] :is(.tapbox,.sv-sec.sc){display:flex}
+  body.sv-pick1 .sview.sview:where([data-svland]) .sv-mpick{flex-wrap:nowrap}
+  .sview:where([data-svland]) .sv-mpick .msg{flex:1 1 auto}
+  .sview:where([data-svland]) .sv-mpick .btn{flex:0 0 auto; padding:0 20px}
   /* 下の帯: 「…」は出さず、没にするを文字のボタンで左端に。並びは 没にする／＋ 指摘／指摘 N／修正を依頼／承認 */
-  .sview.sview .dbar .sv-mmore{display:none}
-  .sview.sview .dbar .btn.kill{display:flex; order:-1; flex:0 0 auto; width:auto; padding:0 16px}
-  .sview .dbar{gap:8px; padding-left:12px; padding-right:12px}
+  .sview.sview:where([data-svland]) .dbar .sv-mmore{display:none}
+  .sview.sview:where([data-svland]) .dbar .btn.kill{display:flex; order:-1; flex:0 0 auto; width:auto; padding:0 16px}
+  .sview:where([data-svland]) .dbar{gap:8px; padding-left:12px; padding-right:12px}
   /* 没の理由は右の欄の中（タブの行の場所から下いっぱい） */
-  .sview.sview .rjpanel:not([hidden]){grid-area:3 / 2 / 5 / 3; max-height:none; overflow-y:auto;
+  .sview.sview:where([data-svland]) .rjpanel:not([hidden]){grid-area:3 / 2 / 5 / 3; max-height:none; overflow-y:auto;
     padding:12px 12px 12px 0; border-top:none}
   /* 段2「書く」: 動画は残し、入力は右の欄いっぱいに。止めた場面の静止画は左の動画で見えているので出さない */
-  body.sheetopen .sview.sview .sv-screen.final{display:flex}
-  body.sheetopen .sview.sview .tapbox{grid-area:3 / 2 / 5 / 3}
-  .sview .sheet,.sview .sheet.float{grid-template-columns:minmax(0,1fr); column-gap:0;
+  body.sheetopen .sview.sview:where([data-svland]) .sv-screen.final{display:flex}
+  body.sheetopen .sview.sview:where([data-svland]) .tapbox{grid-area:3 / 2 / 5 / 3}
+  .sview:where([data-svland]) .sheet,.sview:where([data-svland]) .sheet.float{grid-template-columns:minmax(0,1fr); column-gap:0;
     grid-template-areas:"at" "nudge" "tog" "in" "acts"; padding:12px 12px calc(10px + env(safe-area-inset-bottom)) 0}
-  .sview .sheet .sv-mthumb{display:none}
+  .sview:where([data-svland]) .sheet .sv-mthumb{display:none}
 }
 /* ── 横長の動画の1画面（1200px 未満・#1624）──────────────────────────────
    映像は 16:9 で低いので、再生の操作は映像に重ねず映像のすぐ下に置き（重ねると絵が隠れる）、その下に台本の帯を出す。
@@ -2849,7 +2857,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
    「指摘 N」から開いていた中身を、開かずに見られる）。「…」の素材を開くと、そこが素材に替わる */
 @media (max-width:899px){
   .sview[data-orient="land"]{--tth:68px;
-    --sv-vidh:calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * 9 / 16);
+    --sv-vidh:calc((100vw - var(--sa-l) - var(--sa-r)) * 9 / 16);
     grid-template-rows:auto auto minmax(0,var(--sv-vidh)) auto auto auto minmax(0,1fr) 0px auto auto;
     grid-template-areas:"top" "now" "video" "ctrls" "script" "tabs" "panel" "fill" "msg" "bar"}
   body.sv-pick1 .sview.sview[data-orient="land"]{
@@ -2859,17 +2867,52 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   body.sheetopen .sview.sview[data-orient="land"]{grid-template-rows:0px 0px 0px 0px 0px 0px minmax(0,1fr) 0px auto 0px}
   .sview[data-orient="land"]:not([data-mtab="mat"]) :where(.tapbox,.sv-sec.sc){display:flex; flex-direction:column}
 }
-/* iPad の横向き（900〜1199px）: PC の並びを縮めた形。左に「映像（16:9）・再生の操作・台本の帯」、右に素材・指摘のタブの欄
+/* 2列の1画面の横長の動画（iPad の横向き 900〜1199px と、600〜899px の横長の画面・data-svland）: PC の並びを縮めた形。
+   左に「映像（16:9）・再生の操作・台本の帯」、右に素材・指摘のタブの欄
    （右の欄の幅は 340〜420px）。映像の高さ = 左の列の幅 × 9/16（右の欄のタブの行 56px とその下に分けて取る） */
-@media (min-width:900px) and (max-width:1199px){
-  body .sview.sview.sview[data-orient="land"]{--tth:76px; --sv-rw:clamp(340px, 36vw, 420px);
-    --sv-vidh:calc((100vw - var(--sv-rw) - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)) * 9 / 16);
+@media (max-width:1199px){
+  body .sview.sview.sview:where([data-svland])[data-orient="land"]{--tth:76px; --sv-rw:clamp(340px, 36vw, 420px);
+    --sv-vidh:calc((100vw - var(--sv-rw) - 12px - var(--sa-l) - var(--sa-r)) * 9 / 16);
     grid-template-columns:minmax(0,1fr) var(--sv-rw);
     grid-template-rows:auto auto 56px minmax(0, calc(var(--sv-vidh) - 56px)) auto auto minmax(0,1fr) auto auto;
     grid-template-areas:"top top" "now now" "video tabs" "video panel" "ctrls panel" "script panel" "fill panel" "msg msg" "bar bar"}
-  .sview.sview[data-orient="land"] .rjpanel:not([hidden]){grid-area:3 / 2 / 8 / 3}
-  body.sheetopen .sview.sview[data-orient="land"] .tapbox{grid-area:3 / 2 / 8 / 3}
-  .sview[data-orient="land"] .sv-script{padding:8px 0 8px 12px}
+  .sview.sview:where([data-svland])[data-orient="land"] .rjpanel:not([hidden]){grid-area:3 / 2 / 8 / 3}
+  body.sheetopen .sview.sview:where([data-svland])[data-orient="land"] .tapbox{grid-area:3 / 2 / 8 / 3}
+  .sview:where([data-svland])[data-orient="land"] .sv-script{padding:8px 0 8px 12px}
+}
+/* ── 2列の1画面の縦長・横長（#564・見本 dashboard/duo-mockup.html）──────────────────────────
+   再生の操作は動画に重ねず、右の列（横長）か動画のすぐ下（縦長）に置く（細い動画に重ねると絵が隠れ、ボタンも入らない） */
+@media (orientation:landscape) and (max-width:1023.98px), (orientation:portrait) and (max-width:899.98px){
+  .sview:where([data-svland]) .sv-ctrls-slot{grid-area:ctrls; align-self:stretch; z-index:auto;
+    background:var(--surface-1); color:var(--ink); border-bottom:1px solid var(--border-2)}
+  .sview:where([data-svland]) .sv-ctrls-slot .cbtn{background:var(--surface-2); color:var(--ink); border-color:var(--border)}
+  .sview:where([data-svland]) .sv-ctrls-slot .cbtn:hover{background:var(--surface-3)}
+  .sview:where([data-svland]) .sv-ctrls-slot .seek .tptrack{background:var(--surface-3)}
+  .sview:where([data-svland]) .sv-ctrls-slot .seek .knob{border-color:var(--surface-1)}
+  .sview:where([data-svland]) .sv-ctrls-slot .ctime{display:block; margin-left:4px; color:var(--ink-2)}
+}
+/* 横長（閉じて横・開いて横など 1023px 以下の横長の画面）: 縦の動画は高さいっぱいを左に置き、
+   右の列に上から 上の帯（← 一覧・番号と題名）・いまの工程・再生の操作・タブ・中身。下の帯は横いっぱい。
+   上の帯を右の列へ移したぶん、動画が高くなる（低い画面で動画が細くならないように） */
+@media (orientation:landscape) and (max-width:1023.98px){
+  body .sview.sview.sview:where([data-svland]):not([data-orient="land"]){
+    grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"video top" "video now" "video ctrls" "video tabs" "video panel" "msg msg" "bar bar"}
+  .sview:where([data-svland]):not([data-orient="land"])>.dtop{padding-left:0}
+  .sview.sview:where([data-svland]):not([data-orient="land"]) .rjpanel:not([hidden]){grid-area:4 / 2 / 6 / 3}
+  body.sheetopen .sview.sview:where([data-svland]):not([data-orient="land"]) .tapbox{grid-area:1 / 2 / 6 / 3}
+}
+/* 縦長（600〜899px の縦長の画面）: 左の列に動画（9:16 の高さ）と、そのすぐ下に再生の操作。右の列にタブと中身。
+   動画の列は左右半分と「右の列に 360px を残す幅」の狭いほう（高さが足りない画面では高さで決める） */
+@media (orientation:portrait) and (max-width:899.98px){
+  body .sview.sview.sview:where([data-svland]):not([data-orient="land"]){
+    --sv-colw:min(calc((100vw - var(--sa-l) - var(--sa-r) - 12px) / 2), calc(100vw - var(--sa-l) - var(--sa-r) - 372px),
+      calc((var(--sv-vh, 100dvh) - 200px) * 9 / 16));
+    grid-template-columns:var(--sv-colw) minmax(0,1fr);
+    grid-template-rows:auto auto 56px minmax(0, calc(var(--sv-colw) * 16 / 9 - 56px)) auto minmax(0,1fr) auto auto;
+    grid-template-areas:"top top" "now now" "video tabs" "video panel" "ctrls panel" "fill panel" "msg msg" "bar bar"}
+  .sview.sview:where([data-svland]):not([data-orient="land"]) .rjpanel:not([hidden]){grid-area:3 / 2 / 7 / 3}
+  body.sheetopen .sview.sview:where([data-svland]):not([data-orient="land"]) .tapbox{grid-area:3 / 2 / 7 / 3}
 }
 
 /* ═══ 動画の一覧の「誰の番か」の見え方（#1835）══════════════════════════════
@@ -2888,6 +2931,8 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 /* まとまりの見出しは無彩色の濃い帯・大きく太い字・件数は字の隣。頭の小さい丸だけ状態の色。まとまりの間に空き */
 #stocktable .mtx tbody tr.secrow td{background:var(--surface-3); border-top:1px solid var(--axis); border-bottom:1px solid var(--axis); padding-top:12px; padding-bottom:12px}
 #stocktable .mtx tbody tr.secrow td .n{margin:0 10px}
+/* 見出しの一言が帯に入りきらない幅では折り返す（1行に入る幅では今までと同じ見え方） */
+#stocktable .mtx tbody tr.secrow td{white-space:normal}
 #stocktable .mtx tbody tr.secgap td{height:24px; padding:0; background:var(--page); border:none; box-shadow:none}
 #stocktable .mtx tbody tr.secgap{cursor:default}
 #stocktable .mtx tbody tr.secrow+tr td{border-top:none}
@@ -2932,6 +2977,104 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 a.btn{text-decoration:none}
 /* ネタ案の行の海外・日本の再生数（工程の列を外したので、あなたが見た回数と投稿日の2列を1マスにして置く） */
 .mtx tbody td.iv{text-align:left; padding-left:14px; padding-right:10px}
+/* ── 641〜818px: 1行を2段の格子にする（表は横に送らない・見本 dashboard/duo-mockup.html）──
+   行の HTML は表のまま。上の段＝番号・タイトル（右端まで。いまの工程・答える所もタイトルのマスの中）、
+   下の段＝ステータス・あなたが見た回数・投稿日・滞留・承認。列幅は colgroup の代わりに格子の列で決める
+   （どの行も同じ格子なので、まとまりが変わっても札・数字・承認のボタンの縦の位置はそろう）。
+   列見出しも同じ2段。最小幅は 68＋160＋80＋76＋52＋100＝536px（投稿日は余りを取り、狭いときだけ日付と時刻の間で折る）。
+   ネタ案の行は、あなたが見た回数と投稿日の2列を1マス（td.iv）にしたまま、下の段の2列ぶんに置く */
+@media (min-width:641px) and (max-width:818.98px){
+  #stocktable .tblwrap.mtx{overflow:visible}
+  #stocktable .mtx table.noflow,#stocktable .mtx table.noflow>thead,#stocktable .mtx table.noflow>tbody{display:block; min-width:0; width:auto}
+  #stocktable .mtx table.noflow>colgroup{display:none}
+  #stocktable .mtx table.noflow>thead{position:sticky; top:var(--stickytop, 0px); z-index:3; background:var(--surface-2);
+    border-bottom:1px solid var(--border); border-radius:var(--r-md) var(--r-md) 0 0}
+  #stocktable .mtx table.noflow>thead th{position:static; border-bottom:none; background:transparent; box-shadow:none;
+    padding-top:6px; padding-bottom:6px}
+  #stocktable .mtx table.noflow>thead>tr,#stocktable .mtx table.noflow tr[data-vid],#stocktable .mtx table.noflow tr.iheadrow{
+    display:grid; grid-template-columns:68px 160px 80px minmax(76px,1fr) 52px var(--okcol-w); align-items:center}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow){border-bottom:1px solid var(--border-2); background:var(--surface-1)}
+  #stocktable .mtx table.noflow tr[data-vid]:hover{background:var(--surface-2)}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow)>td,#stocktable .mtx table.noflow tr:is([data-vid],.iheadrow):hover>td,
+  #stocktable .mtx table.noflow>thead>tr>th{min-width:0; width:auto!important; position:static; border-bottom:none;
+    background:transparent; box-shadow:none}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow):last-child{border-bottom:none}
+  #stocktable .mtx table.noflow tr>:nth-child(1){grid-column:1; grid-row:1; align-self:baseline}
+  #stocktable .mtx table.noflow tr>:nth-child(2){grid-column:2 / -1; grid-row:1; align-self:baseline}
+  #stocktable .mtx table.noflow tr>:nth-child(3){grid-column:2; grid-row:2}
+  #stocktable .mtx table.noflow tr>:nth-child(4){grid-column:3; grid-row:2}
+  #stocktable .mtx table.noflow tr>:nth-child(5){grid-column:4; grid-row:2}
+  #stocktable .mtx table.noflow tr>:nth-child(6){grid-column:5; grid-row:2}
+  #stocktable .mtx table.noflow tr>:nth-child(7){grid-column:6; grid-row:2}
+  /* ネタ案の行と見出しの行: 4つ目のマス（td.iv）が2列ぶん、残りは1つずつ右へ */
+  #stocktable .mtx table.noflow tr:is(.irow,.iheadrow)>td.iv{grid-column:3 / span 2}
+  #stocktable .mtx table.noflow tr:is(.irow,.iheadrow)>:nth-child(5){grid-column:5}
+  #stocktable .mtx table.noflow tr:is(.irow,.iheadrow)>:nth-child(6){grid-column:6}
+  #stocktable .mtx table.noflow>thead>tr>:nth-child(-n+2){padding-bottom:2px}
+  #stocktable .mtx table.noflow>thead>tr>:nth-child(n+3){padding-top:2px}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow)>:nth-child(1){padding-top:11px; padding-bottom:2px}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow)>:nth-child(2){padding-top:10px; padding-bottom:4px}
+  #stocktable .mtx table.noflow tr:is([data-vid],.iheadrow)>:nth-child(n+3){padding-top:2px; padding-bottom:10px}
+  #stocktable .mtx table.noflow tr[data-vid] .stdt{white-space:normal}
+  /* まとまりの見出し・間の空き・空の行は1マスで横いっぱい（承認の列の空のマスは要らない） */
+  #stocktable .mtx table.noflow tr:is(.secrow,.secgap,.emptyrow),#stocktable .mtx table.noflow tr:is(.secrow,.secgap,.emptyrow)>td{display:block; width:auto}
+  #stocktable .mtx table.noflow tr.secrow>td.okcol{display:none}
+}
+/* ── ヘッダ（681〜1023px）: 番組のタブが全部並ぶように、チャンネル共通の画面の札は記号だけにする
+   （開いている共通画面だけ名前を出す・スマホと同じ）。入りきらないときは番組のタブの列を横に送り、
+   選んでいる番組のタブを見える所まで送る（renderShell） */
+@media (min-width:681px) and (max-width:1023.98px){
+  .chrow{gap:var(--sp-2)}
+  .chtab{padding:8px 11px; gap:6px; min-height:44px}
+  .chtab.sys{padding:8px 10px; font-size:var(--fs-md)}
+  .chtab.sys .cdot,.chtab.sys .lbl{display:none}
+  .chtab.sys[aria-selected="true"]{font-size:var(--fs-sm)}
+  .chtab.sys[aria-selected="true"] .lbl{display:inline}
+}
+/* ── 押す所の大きさ（441〜1023px）: 指で押す画面で、44px に届かないボタンの当たりを広げる ──
+   見た目の大きさは変えず、透明な ::after で当たりだけを 44px 四方まで広げる（隣と離れているボタンだけ）。
+   札が折り返して並ぶ分野の札は、上下の当たりが隣の行の札に掛からないよう、札を少し高くして行の間を空ける。
+   390px 前後のスマホと 1024px 以上は今のまま */
+@media (min-width:441px) and (max-width:1023.98px){
+  :is(.iconbtn,.user,.okbtn,.seclink,.ifchip,.ifclear,.rgbtn,.hf,.fl-tab,a.ivl,.chchip,.dback,.sview .sv-ctrls-slot .cbtn){position:relative}
+  :is(.iconbtn,.user,.okbtn,.seclink,.mnav .navbtn,.chtab.sys,.ifchip,.ifclear,.rgbtn,.hf,.fl-tab,a.ivl,.chchip,
+    .dback,.sview .sv-ctrls-slot .cbtn)::after{
+    content:''; position:absolute; top:min(0px, calc((100% - 44px) / 2)); bottom:min(0px, calc((100% - 44px) / 2));
+    left:min(0px, calc((100% - 44px) / 2)); right:min(0px, calc((100% - 44px) / 2))}
+  .ichips{row-gap:10px}
+  .ifchip{min-height:28px}
+  .chitem{min-height:44px}
+  .toolbar input[type="search"]{min-height:44px}
+  /* 番組の選び（名前を押すと番組へ・▾ で候補）は中に2つの押す所があるので、当たりを重ねずに札そのものを 44px にする */
+  .chpick>.chcur{padding-top:12px; padding-bottom:12px}
+  .dsum{min-height:44px}
+}
+/* レビュー画面の2列（data-svland）の、上の帯の「← 一覧」とタブは 44px（1024px 以上の iPad の横向きは今のまま） */
+@media (max-width:1023.98px){
+  .sview:where([data-svland]) .dback{min-height:44px}
+  .sview:where([data-svland]) .sv-mtabs button{min-height:44px}
+}
+@media (orientation:landscape) and (max-width:1023.98px), (orientation:portrait) and (max-width:899.98px){
+  .sview:where([data-svland]) .sv-ctrls-slot{height:auto; padding:4px 8px}
+  .sview:where([data-svland]) .sv-ctrls-slot .cbtn{height:44px}
+}
+/* ── 左右の安全域（画面の角の丸み・カメラの切り欠き・折り畳みの継ぎ目）──
+   安全域が 0 の端末（PC・ふつうのスマホの縦）では見た目は変わらない。値は env() から取り、確かめのときは変数を差し替える */
+:root{--sa-l:env(safe-area-inset-left, 0px); --sa-r:env(safe-area-inset-right, 0px)}
+.topbar{padding-left:var(--sa-l); padding-right:var(--sa-r)}
+main,footer{margin-left:var(--sa-l); margin-right:var(--sa-r)}
+.dbar{padding-left:calc(var(--sp-4) + var(--sa-l)); padding-right:calc(var(--sp-4) + var(--sa-r))}
+@media (max-width:899px){
+  .dbar{padding-left:calc(var(--sp-3) + var(--sa-l)); padding-right:calc(var(--sp-3) + var(--sa-r))}
+  .sheet.float{padding-left:calc(var(--sp-4) + var(--sa-l)); padding-right:calc(var(--sp-4) + var(--sa-r))}
+  .adlg .adbox{padding-left:calc(16px + var(--sa-l)); padding-right:calc(16px + var(--sa-r))}
+  .apv .apvbox{padding-left:calc(16px + var(--sa-l)); padding-right:calc(16px + var(--sa-r))}
+}
+@media (min-width:900px){
+  .apv{padding-left:calc(var(--sp-4) + var(--sa-l)); padding-right:calc(var(--sp-4) + var(--sa-r))}
+}
+.sv-lbox{padding-left:calc(var(--sp-4) + var(--sa-l)); padding-right:calc(var(--sp-4) + var(--sa-r))}
+.azoom{padding-left:calc(12px + var(--sa-l)); padding-right:calc(12px + var(--sa-r))}
 </style>
 </head>
 <body>
@@ -3124,10 +3267,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/3 23:48';
+const BUILT_AT = '12/5 02:25';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'c6718a5b64a9';
+const BUILT_HASH = 'c8e37fb0dca8';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4183,6 +4326,13 @@ function renderShell(){
     const b = sysBox.getBoundingClientRect(), t = sysOn.getBoundingClientRect();
     if (t.right > b.right) sysBox.scrollLeft += Math.ceil(t.right - b.right);
     else if (t.left < b.left) sysBox.scrollLeft -= Math.ceil(b.left - t.left);
+  }
+  /* 番組のタブが入りきらない幅では、選んでいる番組のタブが見える所まで列を送る（名前を切らない） */
+  const chBox = $('#chtabs'), chOn = chBox.querySelector('.chtab[data-ch="' + CSS.escape(state.ch || '') + '"]');
+  if (chOn && chBox.scrollWidth > chBox.clientWidth) {
+    const b = chBox.getBoundingClientRect(), t = chOn.getBoundingClientRect();
+    if (t.right > b.right) chBox.scrollLeft += Math.ceil(t.right - b.right);
+    else if (t.left < b.left) chBox.scrollLeft -= Math.ceil(b.left - t.left);
   }
 
   /* 広い画面は #nav（ヘッダーの下の段）、スマホは #mnav（一番上の行）。同じ中身を両方に描き、CSS で出し分ける */
@@ -6385,9 +6535,16 @@ function tapSaveMemo(){
 }
 const tapMobile = () => window.innerWidth < 900;
 /* シーン素材つきの承認画面を1画面の作り（#552）で出す幅。スマホ（900px 未満）と iPad の横向き（900〜1199px）。
-   iPad の横向きは並びだけが違う（真ん中が「動画｜右の欄」の2列・CSS の 900〜1199px の @media） */
+   600px 以上は並びだけが違う（真ん中が「動画｜右の欄」の2列・.sview の data-svland を CSS が見る）。
+   ただし横長の動画は、600〜899px の縦長の画面では1列のまま（幅いっぱいの映像の下に指摘が並ぶほうが大きく見える・#564） */
 const svOneScreen = () => window.innerWidth < 1200;
-const svLand = () => window.innerWidth >= 900 && window.innerWidth < 1200;
+const svLand = root => {
+  const w = window.innerWidth;
+  if (w < 600 || w >= 1200) return false;
+  if (w >= 900) return true;
+  const r = root || (sv && sv.root);
+  return !(r && r.dataset.orient === 'land') || window.matchMedia('(orientation: landscape)').matches;
+};
 /* 横長の動画（#1624）。骨組みの並びは動画の行の format（videos.format が long）で決め、開いた直後から横長の並びで出す。
    動画の実寸が分かって向きが食い違えば実寸に従う（svFitOrient）。印は .sview の data-orient="land" 1つで、並びは CSS だけが変える */
 const svLongItem = it => !!(it && it.format === 'long');
@@ -7534,7 +7691,7 @@ function svMobileLayout(){
     if (sv) root.classList.toggle('sv-noref', !svHasRef());
     /* iPad の横向きは右の欄を常に出す（既定は指摘のタブ）。動画の列の幅は動画の枠の高さから決める */
     const fin = q('.sv-screen.final');
-    if (svLand()) {
+    if (svLand(root)) {
       root.dataset.svland = '1';
       if (!root.dataset.mtab) svSetTab('notes', root);
       if (fin && window.ResizeObserver && !root._svVidRO) {
@@ -7571,7 +7728,7 @@ function svMobileLayout(){
    列の幅には左右されないので、入れ直しても測り直しは起きない。横向きでなければ外す */
 function svFitVidW(root){
   const fin = root && root.querySelector('.sv-screen.final');
-  if (!root || !fin || !svLand()) { if (root) root.style.removeProperty('--sv-vidw'); return; }
+  if (!root || !fin || !svLand(root)) { if (root) root.style.removeProperty('--sv-vidw'); return; }
   const h = fin.getBoundingClientRect().height;
   if (!(h > 0)) return;
   const w = Math.floor(h * 9 / 16) + 'px';
