@@ -357,11 +357,9 @@ td.dim{color:var(--muted)}
 .rgbtn[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--page); font-weight:650}
 
 .toolbar{display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin:0 0 var(--sp-2)}
-.toolbar input[type="search"],.toolbar select{font-family:inherit; font-size:var(--fs-xs);
-  border:1px solid var(--border); border-radius:var(--r-md); padding:7px 12px;
-  background:var(--surface-1); color:var(--ink); min-width:0}
-.toolbar input[type="search"]{flex:0 1 250px}
-.toolbar select{flex:0 0 auto}
+/* 一覧の上のショート／長尺の切り替え（#1904）。札はネタ案のページのショート／長尺と同じ .rgbtn。件数の札は .chtab の件数と同じ形 */
+.rgbtn .badge{background:var(--warn-tint); color:var(--ink); border:1px solid var(--border);
+  border-radius:var(--r-pill); font-size:var(--fs-2xs); padding:0 6px; font-weight:700; line-height:1.5; flex:0 0 auto}
 .cond{font-size:var(--fs-2xs); color:var(--ink-2); display:inline-flex; align-items:center;
   gap:6px; flex-wrap:wrap}
 .cond b{color:var(--ink); font-weight:680}
@@ -641,7 +639,7 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
 /* ページの上の番組とショート／長尺の選択（#1904）。2つのまとまりの間は区切りの線（分野の札の行と同じ .isep）。
    入りきらない幅ではまとまりごとに折り返し、818px 以下は線を出さない（折り返した行の頭に線が残らないように） */
 .ipick{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 var(--sp-3)}
-.ipick .ipg{display:inline-flex; flex-wrap:wrap; gap:6px}
+.ipg{display:inline-flex; flex-wrap:wrap; gap:6px}
 .ipick .isep{width:1px; height:18px; background:var(--border); margin:0 4px}
 .ipick .rgbtn{white-space:nowrap}
 .ishown{font-size:var(--fs-xs); font-weight:650; color:var(--ink-2); font-variant-numeric:tabular-nums; margin-left:4px}
@@ -1895,12 +1893,11 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .mnav .navbtn{font-size:var(--fs-sm); padding:4px 12px; gap:4px; border:none; border-radius:var(--r-pill); color:var(--ink)}
   .mnav .navbtn[aria-selected="true"]{background:var(--surface-1); box-shadow:var(--shadow-1)}
   .mnav .navbtn .ni{font-size:1rem}
-  /* ショートと長尺に分けた番組（#1899）はタブが4つになる。名前は縮めずに記号を畳み、入りきらなければ列を横に送る */
+  /* タブが入りきらないときは、名前は縮めずに列を横に送る */
   body:not([data-solonav="1"]):not(.detail-open) .brandrow{flex-wrap:nowrap}
   .mnav{flex:0 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
   .mnav::-webkit-scrollbar{display:none}
   .mnav .navbtn{white-space:nowrap; flex:0 0 auto}
-  .mnav[data-split="1"] .navbtn .ni{display:none}
   .user{padding:3px}
   .user #username{display:none}
   footer{padding-bottom:calc(var(--sp-4) + env(safe-area-inset-bottom))}
@@ -1938,7 +1935,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
      iPhone は「文字が16pxより小さい入力欄」に合わせて自動で拡大する。これが
      タップした瞬間に画面がグイッと動く正体なので、スマホでは入力欄だけ16pxにする
      （拡大が起きなければ、戻るときの揺れも起きない）。 */
-  .wbox .wta,.abox .ata,.rjbox .rta,.toolbar input[type="search"],.toolbar select,.fld input{
+  .wbox .wta,.abox .ata,.rjbox .rta,.fld input{
     font-size:16px}
   /* ブラウザが入力欄を見せようとして画面を送るとき、下端のバーのぶん余白を残す */
   .wbox .wta{scroll-margin-bottom:calc(var(--dbar-h) + 52px)}
@@ -3048,10 +3045,9 @@ a.btn{text-decoration:none}
     content:''; position:absolute; top:min(0px, calc((100% - 44px) / 2)); bottom:min(0px, calc((100% - 44px) / 2));
     left:min(0px, calc((100% - 44px) / 2)); right:min(0px, calc((100% - 44px) / 2))}
   .ichips{row-gap:10px}
-  .ipick,.ipick .ipg{row-gap:10px}
+  .ipick,.ipg{row-gap:10px}
   .ifchip{min-height:28px}
   .chitem{min-height:44px}
-  .toolbar input[type="search"]{min-height:44px}
   /* 番組の選び（名前を押すと番組へ・▾ で候補）は中に2つの押す所があるので、当たりを重ねずに札そのものを 44px にする */
   .chpick>.chcur{padding-top:12px; padding-bottom:12px}
   .dsum{min-height:44px}
@@ -3274,10 +3270,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/5 08:52';
+const BUILT_AT = '12/5 11:01';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '320fe5d861f3';
+const BUILT_HASH = '59ec786a070d';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3366,8 +3362,8 @@ const state = {
   /* ネタ案のページ（共通のタブ・#1904）で見ている番組。開くたびに、いま選んでいる番組（検証なら lastCh）から決める（ideaChPick）。
      lastCh＝最後に選んだ普通の番組（検証ではない番組） */
   ideaCh:null, lastCh:null,
-  /* 一覧の絞り込み（#637）。stockQ＝表の上の文字の検索。工程の絞り込みは外した（#1835・没は出さない） */
-  stockQ:'', stockSort:null, stockPage:0, detail:null, open:null,
+  /* 一覧の並べ替えとページ（#637）。文字の検索（#1904）と工程の絞り込み（#1835）は外した・没は出さない */
+  stockSort:null, stockPage:0, detail:null, open:null,
   /* 分析タブ: 推移グラフの期間（日数・0=全部）・動画別の成績の並べ替え・「表で見る」の開閉・
      凡例で消しているチャンネル（{slug:true} が非表示） */
   anaRange:30, anaAxis:null, anaSort:null, anaTbl:{}, anaOff:{},
@@ -3397,7 +3393,7 @@ function loadUI(){
   try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (_) { return {}; }
 }
 /* ── キャッシュの持ち方（#215 Phase 2）──────────────────────────────
-   core    = 表に出している1ページぶん（100件。1ページ目は先頭に答え待ちの動画を足す・loadCore）。文字の検索・並べ替え・ページを
+   core    = 表に出している1ページぶん（100件。1ページ目は先頭に答え待ちの動画を足す・loadCore）。ショート／長尺・並べ替え・ページを
              変えるたびに DB から取り直す（キーが変わったら破棄）
    pending = 承認待ち／【AI】修正中の行（レビュータブと左ナビのバッジ）
    threads = 動画ごとのレビュー記録。詳細を開いた動画のぶんだけ貯める
@@ -3421,7 +3417,7 @@ const clearVideoCaches = () => {
   store.rework = {}; store.looks = {}; store.sbGone = {}; store.ideas = {};
 };
 const resetStockFilters = () => {
-  state.stockQ=''; state.stockSort=null; state.stockPage=0;
+  state.stockSort=null; state.stockPage=0;
   state.ideaF = {g:[], o:null};
 };
 /* 在庫とレビューは1つのタブ（制作）に統合した（オーナー要望）。
@@ -3430,9 +3426,8 @@ const resetStockFilters = () => {
    バッジは従来のレビュータブと同じ「承認待ちの件数」。 */
 const VIEWS = [
   /* バッジ＝「あなたが動く番」の総数（承認待ち ＋ 監督の答え待ち ＋ ネタの仕分け待ち・#314・#1835） */
-  /* split＝長尺の行がある番組では「ショート」「長尺」の2つのタブに分ける（#1899・#1904・renderShell）。
-     分けない番組はこの1つだけなので、ナビは出さない（solonav） */
-  {key:'stock',     icon:'🗂', label:'制作', badge:() => youCount(state.ch), split:true},
+  /* ショート／長尺は一覧の上の切り替えで選ぶ（#1904・stockFmtInner）。番組の中の画面はこの1つだけなので、ナビは出さない（solonav） */
+  {key:'stock',     icon:'🗂', label:'制作', badge:() => youCount(state.ch)},
   /* ネタ案のページ（#1856）。チャンネルタブの右の共通のタブ（#1904）。番組とショート／長尺はページの中で選ぶ（ideaPickHTML）。
      見える人は今までどおり全員（共同運営者は見えるチャンネルだけ） */
   {key:'ideas',     icon:'💡', label:'ネタ案', chIndep:true},
@@ -3564,17 +3559,11 @@ const SORT_DB = {
   days:{col:'status_changed_at', invert:true},
   plays:{col:'views'}, subs:{col:'subscribers_gained'}
 };
-/* LIKE のワイルドカードを打ち消す（seq に _ を含んでいても素直に部分一致する） */
-const likeEsc = s => String(s).toLowerCase().replace(/[\\%_]/g, '\\$&');
-
-/* 絞り込み条件つきのクエリ。条件は全部 DB 側に渡す＝2ページ目以降の動画も
-   検索の対象になる（手元の100件だけを絞ると取りこぼす）。没は混ぜない。
-   工程の絞り込みは外した（#1835・オーナーは一覧で工程を見ない） */
+/* 条件つきのクエリ。条件は全部 DB 側に渡す（手元の100件だけを絞ると取りこぼす）。没は混ぜない。
+   工程の絞り込み（#1835）と文字の検索（#1904）は外した */
 function listQuery(ch, opts){
   let qb = scopeCh(sb.from('v_dashboard_list').select('*', opts), ch);
-  const qs = state.stockQ.trim();
-  if (qs) qb = qb.ilike('search_text', '%' + likeEsc(qs) + '%');
-  /* ショート／長尺のタブ（#1899）。長尺の行が無い番組では絞らない（fmtOf が null） */
+  /* ショート／長尺（#1899）。長尺の行が無い番組では絞らない（fmtOf が null） */
   const f = fmtOf(ch);
   if (f) qb = qb.eq('format', f);
   return qb.neq('stage_key', 'dropped');
@@ -3617,7 +3606,7 @@ function mapRow(r){
   return it;
 }
 
-const coreKey = ch => [ch, fmtOf(ch) || '', state.stockQ.trim(),
+const coreKey = ch => [ch, fmtOf(ch) || '',
   state.stockSort ? state.stockSort.key + ':' + state.stockSort.dir : '', state.stockPage].join('|');
 async function loadCore(ch, retried){
   const key = coreKey(ch);
@@ -3637,11 +3626,9 @@ async function loadCore(ch, retried){
   const byId = new Map(items.map(i => [i.id, i]));
   /* 答え待ちの動画（#1835）は、ページ・並べ替えに関係なく1ページ目の先頭に足し、ほかのページからは外す
      （同じ動画を2回出さない）。まとまりを出す一覧では「あなたの番」のまとまりに入る（sectionOf）。
-     文字の検索中は検索に当たる答え待ちだけ（DB の ilike と同じく search_text に小文字で部分一致）。
-     当たる物は DB の件数（total）に入っているので、件数は DB の数のまま */
-  const qs = state.stockQ.trim().toLowerCase();
+     ショート／長尺に分けた番組では開いている方の形の答え待ちだけ。件数は DB の数のまま（答え待ちも DB の件数に入っている） */
   const fmt = fmtOf(ch);
-  const ask = (await loadAsk(ch, byId)).filter(i => (!qs || String(i.search_text || '').includes(qs)) && fmtHit(i, fmt));
+  const ask = (await loadAsk(ch, byId)).filter(i => fmtHit(i, fmt));
   const askIds = new Set(ask.map(i => i.id));
   const rows = (state.stockPage === 0 ? ask : []).concat(items.filter(i => !askIds.has(i.id)));
   const res = { items: rows, byId, key, page: state.stockPage, from, total };
@@ -4272,21 +4259,12 @@ function chTabList(){
   if (hasPilot()) list.push({ slug: PILOT_CH, name: PILOT_META.name });
   return list;
 }
-/* 番組の中の画面のナビ（#nav・#mnav）の中身。長尺の行がある番組（#1899）は制作を「ショート」「長尺」の2つに分け（data-fmt）、
-   タブごとにそのタブの行だけの「あなたの番」の件数を出す（チャンネルタブは番組の全部のまま）。
-   分けない番組は「制作」1つで、ナビごと出さない（renderShell の solonav。件数はチャンネルタブだけ）。
-   ネタ案は共通のタブ（#1904） */
+/* 番組の中の画面のナビ（#nav・#mnav）の中身。いまは制作1つだけなので、ナビごと出さない（renderShell の solonav）。
+   ショート／長尺は一覧の上の切り替え（stockFmtInner）、ネタ案は共通のタブ（#1904）。件数はチャンネルタブに出す */
 function navTabsHTML(views){
-  const fmtNow = fmtOf(state.ch);
-  const btn = (v, fmt) => {
-    const on = state.view === v.key && (!fmt || fmtNow === fmt);
-    const n = v.badge && fmt ? youCount(state.ch, fmt) : 0;
-    const label = fmt ? (fmt === 'long' ? '長尺' : 'ショート') : v.label;
-    return `<button class="navbtn${v.chIndep ? ' indep' : ''}" role="tab" aria-selected="${on}" data-view="${v.key}"${
-      fmt ? ` data-fmt="${fmt}"` : ''}>
-      <span class="ni" aria-hidden="true">${v.icon}</span>${label}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
-  };
-  return views.flatMap(v => fmtNow && v.split ? [btn(v, 'short'), btn(v, 'long')] : [btn(v, null)]).join('');
+  return views.map(v => `<button class="navbtn${v.chIndep ? ' indep' : ''}" role="tab" aria-selected="${
+    state.view === v.key}" data-view="${v.key}">
+      <span class="ni" aria-hidden="true">${v.icon}</span>${v.label}</button>`).join('');
 }
 function renderShell(){
   /* 見えないビューを選んだ状態が残らないようにする（権限が変わった場合の保険・#208） */
@@ -4300,11 +4278,11 @@ function renderShell(){
      他の番組の承認待ちはタブを切り替えないと見えなかった。件数は loadPendingAll が
      裏で番組ごとに取ってくる（取れる前は空＝バッジなし。取れたら描き直される）。 */
   const stockV = views.find(x => x.key === 'stock');
-  /* ナビ（番組の中の画面の切り替え）を出すのは、番組の制作を見ていて、その番組がショートと長尺に分かれているときだけ（#1904）。
-     共通の画面（ネタ案・分析など）では出さない（ネタ案のショート／長尺はページの中で選ぶので、2か所に並べない） */
-  const soloNav = indepNow || views.filter(x => !x.chIndep).length + (fmtOf(state.ch) ? 1 : 0) <= 1;
+  /* ナビ（番組の中の画面の切り替え）は、番組の中の画面が2つ以上あるときだけ出す。いまは制作1つなので出さない（#1904）。
+     共通の画面（ネタ案・分析など）でも出さない */
+  const soloNav = indepNow || views.filter(x => !x.chIndep).length <= 1;
   /* 件数はチャンネルタブに番組の全部を出す（全部の番組の件数が見える形を崩さない）。
-     ショートと長尺に分けた番組だけ、ナビのタブにそのタブの行の件数を出す（navTabsHTML） */
+     ショートと長尺に分けた番組は、一覧の上の切り替えの札にその形の行の件数を出す（stockFmtInner） */
   const chBadge = slug => {
     if (!stockV) return '';
     const n = youCount(slug);
@@ -4364,7 +4342,9 @@ function renderShell(){
 
   /* 広い画面は #nav（ヘッダーの下の段）、スマホは #mnav（一番上の行）。同じ中身を両方に描き、CSS で出し分ける */
   $('#nav').innerHTML = $('#mnav').innerHTML = navTabsHTML(views);
-  $('#mnav').dataset.split = fmtOf(state.ch) ? '1' : '0';
+  /* 一覧の上のショート／長尺の札の件数（裏で取り直したあとも合わせる・#1904） */
+  const sfmt = $('#stockfmt');
+  if (sfmt && state.view === 'stock') sfmt.innerHTML = stockFmtInner(state.ch);
   /* ナビを出すかは列を送る前に決める（隠れたままだと幅が測れない）。押す先が1つしか無いときと共通の画面では隠す */
   document.body.dataset.solonav = soloNav ? '1' : '0';
   /* スマホの一番上の行に入りきらないときは、選んでいるタブが見える所まで列を送る（.mnav は横に送れる） */
@@ -4633,7 +4613,7 @@ const waitKey = it => isResv(it)
   : [1, tsOf(it[GATE_COLUMN_FIELD.final] || it.status_changed_at)];
 const waitCmp = (a, b) => { const x = waitKey(a), y = waitKey(b);
   return x[0] - y[0] || (x[1] === y[1] ? 0 : (x[1] < y[1] ? -1 : 1)); };
-const sectionsOff = () => !!(state.stockSort || state.stockQ.trim());
+const sectionsOff = () => !!state.stockSort;
 /* 行を出すか。別の画面へ送るまとまり（link）は行を出さない */
 const secOpen = s => !s.link && (!s.fold || !!state.secOpen[s.key]);
 function groupSections(rows){
@@ -5162,19 +5142,30 @@ async function renderStock(){
 
   /* 見出し（「動画の一覧」・番組名と件数）は出さない（#637・オーナー指摘）。番組は上のタブで選んでいて、
      承認待ち・仕分け待ちの件数もタブの数字で分かるため。その分を一覧に回す。
-     絞り込みは表の上の文字の検索だけ（工程の絞り込みは外した・#1835）。並べ替えは今までどおり見出しを押す */
+     表の上は、左にショート／長尺の切り替え（長尺の行がある番組だけ・#1904）、右に件数の1行。文字の検索（#1904）と
+     工程の絞り込み（#1835）は外した。並べ替えは今までどおり見出しを押す */
   el.innerHTML = `
       <div class="toolbar">
-        <input type="search" id="stockq" placeholder="番号・タイトルで探す" aria-label="番号・タイトルで探す" value="${esc(state.stockQ)}">
+        <span class="ipg" id="stockfmt" role="group" aria-label="ショートと長尺">${stockFmtInner(state.ch)}</span>
         <span class="hits" id="stockhits"></span>
       </div>
       <div id="stocktable">${loading()}</div>`;
 
   await refreshStockTable();
 }
+/* 制作の一覧の上のショート／長尺の切り替え（#1904）。長尺の行がある番組だけ出す（無い番組は空）。見た目はネタ案のページの
+   ショート／長尺の札（ideaPickHTML）とそろえ、札ごとにその形の行だけの「あなたの番」の件数（youCount(ch, fmt)）を付ける。
+   件数は裏で取り直したときも renderShell が描き直す */
+function stockFmtInner(ch){
+  const f = fmtOf(ch);
+  if (!f) return '';
+  return [['short', 'ショート'], ['long', '長尺']].map(([k, lb]) => { const n = youCount(ch, k);
+    return `<button type="button" class="rgbtn" data-stockfmt="${k}" aria-pressed="${f === k}">${lb}${
+      n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
+}
 
-/* 続けて絞り込みを変えたとき（文字の検索を続けて打つなど）、後から変えた分の結果だけを描く。
-   答え待ちの動画はページに関係なく1ページ目の先頭に出る。文字の検索中は検索に当たる物だけ（loadCore・#1835） */
+/* 続けて条件を変えたとき（ページ送り・並べ替えを続けて押すなど）、後から変えた分の結果だけを描く。
+   答え待ちの動画はページに関係なく1ページ目の先頭に出る（loadCore・#1835） */
 let stockSeq = 0;
 async function refreshStockTable(){
   if (!$('#stocktable')) return;
@@ -10998,7 +10989,7 @@ const hfOn = (tb, col) => HF_TABLES[tb].f()[col] || hfDef(tb, col);
 /* 窓の上のボタン: 既定の値（def が無ければ全部の値）に全部チェックが付いていれば「すべて外す」、1つでも外れていれば
    「すべて選ぶ」。「すべて選ぶ」は既定に戻す（動画の一覧の工程は没を除く全部＝前のリセットと同じ。素材は全部の値で前と同じ） */
 const hfAllOn = (tb, col) => { const on = hfOn(tb, col); return hfDef(tb, col).every(v => on.includes(v)); };
-/* 開いている窓の本数を、いまの値の一覧に合わせて書き直す（動画の一覧の本数は、ほかの列と文字の検索の条件で変わる） */
+/* 開いている窓の本数を、いまの値の一覧に合わせて書き直す */
 function syncRfPopCounts(){
   const pop = $('#rfpop');
   if (!pop || !rfPop) return;
@@ -11616,12 +11607,18 @@ document.addEventListener('click', e => {
     saveUI(); render(); return;
   }
 
-  /* 画面の切り替え。ナビ（制作のショート／長尺）と、チャンネルタブ右の共通タブ（ネタ案・分析・素材DB・制作フロー）の両方 */
+  /* 制作の一覧の上のショート／長尺の切り替え（#1899・#1904）。番組ごとに覚える。替えたらページと並べ替えは初めから
+     （もう一方の形の行には当たらない） */
+  const sfm = e.target.closest('[data-stockfmt]');
+  if (sfm) {
+    if (sfm.dataset.stockfmt !== (fmtOf(state.ch) || 'short')) {
+      state.fmtBy[state.ch] = sfm.dataset.stockfmt; resetStockFilters(); saveUI(); render();
+    }
+    return;
+  }
+  /* 画面の切り替え。ナビ（番組の中の画面）と、チャンネルタブ右の共通タブ（ネタ案・分析・素材DB・制作フロー）の両方 */
   const navBtn = e.target.closest('.navbtn[data-view], .chtab[data-view]');
   if (navBtn) {
-    /* ショート／長尺のタブ（#1899）を替えたら、ページと絞り込みは初めから（もう一方の形の行には当たらない）。番組ごとに覚える（#1904） */
-    const fmt = navBtn.dataset.fmt;
-    if (fmt && fmt !== (fmtOf(state.ch) || 'short')) { state.fmtBy[state.ch] = fmt; resetStockFilters(); }
     /* ネタ案のページを開くときは、いま選んでいる番組のネタ案から（#1904。開いたまま押し直したときは選び直さない） */
     if (navBtn.dataset.view === 'ideas' && state.view !== 'ideas') openIdeasOf(ideaChPick());
     state.view = navBtn.dataset.view; saveUI(); render(); window.scrollTo({ top: 0 }); return;
@@ -11744,15 +11741,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#logoutbtn')) { signOut(); return; }
   if (!e.target.closest('.usermenu')) { $('#menupop').hidden = true; $('#userbtn')?.setAttribute('aria-expanded', 'false'); }
 });
-/* 検索は DB へ問い合わせるので、打鍵ごとには投げない（打ち終わりを少し待つ） */
-let stockQTimer = null;
 document.addEventListener('input', e => {
-  if (e.target.id === 'stockq') {
-    state.stockQ = e.target.value; state.stockPage = 0;
-    clearTimeout(stockQTimer);
-    stockQTimer = setTimeout(refreshStockTable, 250);
-    return;
-  }
   /* 没の確定ボタンは理由が入るまで押せない（#205） */
   if (e.target.classList && e.target.classList.contains('rta')) {
     const box = e.target.closest('[data-rjbox]');
