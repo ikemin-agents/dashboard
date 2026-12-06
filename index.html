@@ -661,6 +661,10 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
 /* 番号の写し（スマホだけ題材の前に出す。広い幅は番号の列があるので出さない） */
 .iseqm{display:none}
 .itbl td.icr{white-space:normal; min-width:240px; line-height:1.45; overflow-wrap:anywhere}
+/* 見本の欄は折り返し、幅に上限を付ける。表の枠は横に送らないので、長い見本の説明が1行のままだと右端の列が画面の外に出る
+   （1400px の力わざ）。一覧の見本の文字は note の頭だけ（ideaModelInner の short）だが、頭の長い説明でも収まるように */
+.itbl td.imodel{white-space:normal; max-width:10em; overflow-wrap:anywhere; line-height:1.35}
+.itbl td.imodel a.ivl{white-space:normal}
 /* 元の動画の画: 48px 角の角丸の枠。ショートの画は左右が黒い帯なので、枠の中で 1.33 倍にして中央を見せる。
    画が無い・読めない行は空の枠（読めなければ下の error の受け手が画を外す） */
 .itbl td.ithc{width:56px; padding:3px 4px 3px 8px}
@@ -775,6 +779,7 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
   .itbl td.ittl,.itbl td.icr{grid-column:1 / -1; width:auto; white-space:normal}
   .iseqm{display:inline; margin-right:6px; font-size:var(--fs-xs); font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums}
   .itbl td.inum,.itbl td.imodel{display:flex; justify-content:space-between; align-items:baseline; gap:6px; white-space:normal}
+  .itbl td.imodel{max-width:none}   /* 広い幅の見本の欄の上限（上の .itbl td.imodel）を外し、3列の1マスいっぱいに置く */
   .itbl td.imodel a.ivl{white-space:normal}
   .ilb{display:inline; font-size:var(--fs-xs); font-weight:400; color:var(--ink-2)}
 }
@@ -3499,10 +3504,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 23:07';
+const BUILT_AT = '12/6 23:11';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'e4c8fe1a8bfd';
+const BUILT_HASH = '08ac2f29ecd4';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4692,8 +4697,9 @@ const badgeHTML = b => b ? `<span class="sbadge ${b.cls}"${b.tip ? ` title="${es
 const rcAiOnly = it => it._rcSrc === 'ai';
 const rcText  = it => rcAiOnly(it) ? `別AIの点検で${gateName(it._rc, it)}作り直し中`
                                    : `${AI_TAG}${gateName(it._rc, it)}修正対応中`;
-/* 列に出す短い文言（オーナー要望）。長い説明は tip（ツールチップ）に回す */
-const rcShort = it => rcAiOnly(it) ? '作り直し中' : 'AI修正中';
+/* 列に出す短い文言（オーナー要望）。長い説明は tip（ツールチップ）に回す。
+   監督が受ける前（preSup）は一覧の札と同じ言葉（#1862 中2） */
+const rcShort = it => preSup(it) ? PRE_BADGE.text : rcAiOnly(it) ? '作り直し中' : 'AI修正中';
 const rcCls   = it => rcAiOnly(it) ? 'rcai' : 'rc';
 /* 未対応の指摘の内訳（M051）。b=true なら件数を太字にする（吹き出し用）、
    false なら title 属性に入れられる素のテキスト。0件の側は出さない。 */
@@ -4706,11 +4712,13 @@ const openSplit = (it, b) => {
    知りたいときのためにツールチップには今までどおり全文を残す。 */
 const stateBadgeOf = it =>
     it._rv ? {cls:'rv', gl:'●', text:'承認待ち', tip:`${gateName(it._rv, it)}承認待ち（あなたの番）`}
+  : preSup(it) ? Object.assign({}, PRE_BADGE, {tip:preTip(it)})
   : it._rc ? {cls:rcCls(it), gl:'↺', text:rcShort(it), tip:rcText(it)} : null;
 /* ── 一覧のステータス（#1835）: 誰の番かの3つ。承認済みから先（投稿待ち・予約済み・投稿済み）と没・ネタ案は今までの札 ──
    あなたの番＝承認待ち（作業中の記録が無い）・監督の答え待ち（作業の記録の印）・ネタの仕分け待ち。
    監督が受ける前＝差し戻しの記録が未対応（rc_gate）で、作業の記録が無く、承認待ちでもない動画（前の「AI修正中」「作り直し中」）。
-   監督が作業を始めると作業の記録が書かれ、AI の番へ移る。詳細画面の札（stateBadgeOf）は変えない */
+   監督が作業を始めると作業の記録が書かれ、AI の番へ移る。詳細画面の札・帯・工程の欄も同じ判定（youTurn・preSup）で言う（#1862 中2）。
+   常駐画面の制作中の一覧（status-panel の collectors.py）も同じ判定の写しを持つ——変えたら両方直す */
 const YOU_BADGE = {cls:'you', gl:'●', text:'あなたの番'};
 const AI_BADGE  = {cls:'ai',  gl:'●', text:'AI の番'};
 const PRE_BADGE = {cls:'pre', gl:'○', text:'監督が受ける前'};
@@ -4718,6 +4726,17 @@ const youTurn = it => !!it._ask || it.stage === 'triage' || (!!it._rv && !it._wo
 const preSup  = it => !it._work && !it._rv && !!it._rc;
 const youTip  = it => it._ask ? '監督があなたの答えを待っています'
   : it.stage === 'triage' ? 'ネタの仕分け待ち' : `${gateName(it._rv, it)}承認待ち`;
+const preTip  = it => `${gateName(it._rc, it)}の差し戻しを、監督がまだ受けていません`;
+/* 詳細画面の状態の1行（承認の枠を出さないとき・#1862 中2）。誰の番かは一覧の札と同じ判定（youTurn・preSup）。
+   AI の番のうち差し戻しの直しは今までの言葉、ほかは other（いまの工程の1行） */
+function turnStateHTML(it, other){
+  if (youTurn(it)) return `<div class="dstate rv">● あなたの番です（${esc(youTip(it))}）。${it._ask ? answerHTML(it) : ''}</div>`;
+  if (preSup(it))  return `<div class="dstate rc">${PRE_BADGE.gl} ${PRE_BADGE.text}です。${esc(preTip(it))}。</div>`;
+  if (it._rc) return rcAiOnly(it)
+    ? `<div class="dstate rcai">↺ 別AIの点検の指摘で${esc(gateName(it._rc, it))}を作り直しています。あなたの操作は要りません。</div>`
+    : `<div class="dstate rc">↺ あなたの指摘にAIが対応中です（${esc(gateName(it._rc, it))}）。直り次第、新しい版で出し直します。</div>`;
+  return `<div class="dstate">● ${other}</div>`;
+}
 const openBadgeHTML = it => it._open
   ? `<span class="sbadge open" title="未対応の指摘 ${esc(openSplit(it, false) || it._open + '件')}">💬 ${it._open}</span>` : '';
 /* 「この版は何の作り直しか」の札（オーナー要望）。承認するかどうかを決める場面
@@ -5006,7 +5025,7 @@ function stageBadge(it){
   if (it.stage === 'posted')  return {cls:'done', gl:'✓', text:'投稿済み'};
   /* 誰の番か（#1835）: あなたの番（承認待ち・答え待ち・仕分け待ち）／監督が受ける前（差し戻しを監督がまだ受けていない）／AI の番 */
   if (youTurn(it))            return Object.assign({}, YOU_BADGE, {tip: youTip(it)});
-  if (preSup(it))             return Object.assign({}, PRE_BADGE, {tip:`${gateName(it._rc, it)}の差し戻しを、監督がまだ受けていません`});
+  if (preSup(it))             return Object.assign({}, PRE_BADGE, {tip:preTip(it)});
   /* 作業中の記録がある動画（#637）は承認待ちの札より AI の番を出す（sectionOf と同じ） */
   if (it._work)               return Object.assign({}, AI_BADGE, {tip:AI_TAG + workTitle(it._work)});
   if (it.stage === 'idea')    return {cls:'idea', gl:'○', text:'ネタ案'};
@@ -5574,11 +5593,7 @@ function detailHTML(it){
      あなたの指摘の直しなのか、AI審査が基準未達と見て作り直しているのかで、読む人のすることが違う */
   const decide = it._rv
     ? decideHTML(it, it._rv, changeLines(evs))
-    : `<div class="decide">${it._rc
-        ? (rcAiOnly(it)
-            ? `<div class="dstate rcai">↺ 別AIの点検の指摘で${esc(gateName(it._rc, it))}を作り直しています。あなたの操作は要りません。</div>`
-            : `<div class="dstate rc">↺ あなたの指摘にAIが対応中です（${esc(gateName(it._rc, it))}）。直り次第、新しい版で出し直します。</div>`)
-        : `<div class="dstate">● いまは「${esc(curName)}」の工程です。</div>`}</div>`;
+    : `<div class="decide">${turnStateHTML(it, `いまは「${esc(curName)}」の工程です。`)}</div>`;
 
   /* 左列＝いま見るべき素材（承認待ち／AI修正中のゲートのもの）。台本(.md)・絵コンテ(画像)・
      完成(mp4) のどれでも assetsHTML が同じ形で描く。素材が無いゲートでは左列を畳んで1列にする。
@@ -7789,11 +7804,7 @@ function sceneDetailHTML(it, plan){
   const decide = it._rv === gate
     /* 「変更」の欄はこの画面には出さない（内部の言葉が並んで意味が取れない・オーナー指摘）。`changeLines` と旧画面（台本・絵コンテ）はそのまま */
     ? decideHTML(it, gate, [], barFacts, true, true)   /* タップ入力の欄は最初から出す（#637） */
-    : `<div class="decide">${it._rc
-        ? (rcAiOnly(it)
-            ? `<div class="dstate rcai">↺ 別AIの点検の指摘で${esc(gateName(it._rc, it))}を作り直しています。あなたの操作は要りません。</div>`
-            : `<div class="dstate rc">↺ あなたの指摘にAIが対応中です（${esc(gateName(it._rc, it))}）。直り次第、新しい版で出し直します。</div>`)
-        : `<div class="dstate">● いまは「${esc(curName)}」の工程です。ここは見るだけの画面です。</div>`}${apvPubBox(it)}${liveBox}</div>`;
+    : `<div class="decide">${turnStateHTML(it, `いまは「${esc(curName)}」の工程です。ここは見るだけの画面です。`)}${apvPubBox(it)}${liveBox}</div>`;
 
   return `<div class="dview sview${it._rv === gate ? ' hasbar' : ''}"${svLongItem(it) ? ' data-orient="land"' : ''} role="region"
       aria-label="${esc(it.title)} の詳細">
