@@ -16,7 +16,7 @@
   script-src 'self' 'unsafe-inline';
   style-src 'self' 'unsafe-inline';
   connect-src 'self' https://myavyqrzipfrofljmvkp.supabase.co;
-  img-src 'self' data: https://myavyqrzipfrofljmvkp.supabase.co https://i.ytimg.com;
+  img-src 'self' data: blob: https://myavyqrzipfrofljmvkp.supabase.co https://i.ytimg.com;
   media-src blob: https://myavyqrzipfrofljmvkp.supabase.co;
   font-src 'self' data:;
   base-uri 'none';
@@ -879,6 +879,11 @@ a.ivl::before{content:"▶"; display:inline-block; margin-right:3px; font-size:.
 .apv h2{margin:0; font-size:17px; font-weight:700}
 .apv .apvbox>*,.apv .apvbox::before{flex-shrink:0}
 .apv .apvsub{margin-top:-10px; font-size:var(--fs-sm); color:var(--ink-2)}
+/* 長尺の完成: 選んだサムネと型（#1920） */
+.apv .apvthumb{display:grid; grid-template-columns:160px minmax(0,1fr); gap:12px; align-items:center;
+  background:var(--surface-2); border-radius:var(--r-md); padding:8px}
+.apv .apvthumb img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:var(--r-sm)}
+.apv .apvthumb .k{font-size:var(--fs-xs); color:var(--ink-2)}
 .apv .apvsec{display:flex; flex-direction:column; gap:8px}
 .apv .apvlbl{font-size:var(--fs-xs); font-weight:700; color:var(--ink-2)}
 .apv .apvline,.apv .apvpick,.apv .apvnow{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
@@ -2218,6 +2223,55 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow:hidden}
 .sview .sv-sec.sb .rjbox{order:3; margin:0; padding:0; border-top:none}
 .sview .sv-sec.sb .dstate{order:1; margin:0}
+/* ── 長尺の完成: サムネを1枚選ぶ（#1920）。②の頭に型A・B・C を横に3つ。押すと選ぶ（ラジオ） ── */
+.lthpick{order:0; border:1px solid var(--act-line); border-radius:var(--r-md); padding:var(--sp-3);
+  background:var(--surface-1); margin-bottom:var(--sp-3)}
+.lthpick .lthlead{font-size:var(--fs-md); font-weight:700; margin:0 0 2px}
+.lthpick .lthsub{font-size:var(--fs-xs); color:var(--ink-2); margin:0 0 var(--sp-3)}
+.lthgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-2)}
+.lthcard{position:relative; border:2px solid var(--border); border-radius:var(--r-md); background:var(--surface-2);
+  padding:0; cursor:pointer; text-align:left; font-family:inherit; color:inherit; overflow:hidden}
+.lthcard:disabled{cursor:default}
+.lthcard .lthimg{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--surface-3)}
+.lthcard .lthcap{display:flex; align-items:center; justify-content:space-between; gap:4px; padding:4px 6px; font-size:var(--fs-xs)}
+.lthcard .lthcap b{font-size:var(--fs-sm)}
+.lthcard .lthmark{width:18px; height:18px; border-radius:50%; border:2px solid var(--muted); flex:0 0 auto}
+.lthcard[aria-checked="true"]{border-color:var(--act); box-shadow:0 0 0 2px var(--act-soft)}
+.lthcard[aria-checked="true"] .lthmark{border-color:var(--act); background:var(--act); box-shadow:inset 0 0 0 3px var(--surface-1)}
+.lthcard .lthzoom{position:absolute; top:4px; right:4px; font-size:var(--fs-2xs); background:rgba(0,0,0,.55); color:#fff;
+  border-radius:var(--r-pill); padding:2px 8px; cursor:zoom-in}
+.lthcard .lthok{font-size:var(--fs-2xs); font-weight:700; color:var(--sub-ink)}
+.lthstate{margin-top:var(--sp-2); font-size:var(--fs-xs); color:var(--ink-2)}
+.lthstate.need{background:var(--attn); color:var(--attn-ink); border-radius:var(--r-sm); padding:6px 8px}
+.lthstate.ok{color:var(--sub-ink); font-weight:680}
+.lthlb{position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.72); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; padding:var(--sp-4); cursor:zoom-out}
+.lthlb[hidden]{display:none}
+.lthlb img{max-width:min(1280px,100%); max-height:80vh; border-radius:var(--r-md); display:block}
+.lthlb .lthlbcap{color:#fff; font-size:var(--fs-sm)}
+/* スマホと iPad（1画面の格子）: 承認待ちのあいだだけ、動画のすぐ下（タブの行）に3枚を横並びで出す。
+   開いた中身（素材・台本・指摘）を見ているあいだと見るだけの画面では出さない。iPad の横向きは下の帯の上の行 */
+@media (max-width:1199px){
+  .sview .lthpick{grid-area:tabs; margin:4px 8px 6px; padding:8px}
+  .sview .lthpick .lthsub,.sview .lthcard .lthzoom{display:none}
+  .sview .lthgrid{gap:6px}
+  /* 承認待ちは空いているタブの行。開いた中身の頭・指摘の入力・没の理由のあいだは隠す */
+  .sview[data-mtab]:has(.dbar) .lthpick,body.sheetopen .sview .lthpick,body.sv-pick1 .sview .lthpick,
+  .sview:has(.rjpanel:not([hidden])) .lthpick{display:none}
+  /* 承認済み（下の帯が無い）: 長尺は横長の動画なので、縦の動画の並びには足さない */
+  .sview:not([data-orient="land"]):not(:has(.dbar)) .lthpick{display:none}
+  /* 2列の1画面: 左の列の動画・再生の操作・台本の帯の下の空き（fill）。縦の動画の2列は下の帯の上の行 */
+  .sview.sview.sview:where([data-svland])[data-orient="land"] .lthpick{display:block; grid-area:fill; align-self:start;
+    min-height:0; max-height:100%; overflow-y:auto; margin:6px 0 0 12px}
+  .sview.sview.sview:where([data-svland]):not([data-orient="land"]) .lthpick{grid-area:msg; max-width:560px; margin:4px 12px}
+}
+@media (max-width:899px){
+  /* スマホの横長の動画で承認済み: 再生の操作のすぐ下に1行（lth）を足して3枚を出す */
+  .sview[data-orient="land"]:not([data-svland]):not(:has(.dbar)):has(.lthpick){
+    grid-template-rows:auto auto minmax(0,var(--sv-vidh)) auto auto auto auto minmax(0,1fr) 0px auto auto;
+    grid-template-areas:"top" "now" "video" "ctrls" "lth" "script" "tabs" "panel" "fill" "msg" "bar"}
+  .sview[data-orient="land"]:not([data-svland]):not(:has(.dbar)) .lthpick{grid-area:lth}
+}
 .sview .tapbox{flex:1 1 auto; min-height:0; gap:var(--sp-2)}
 .sview .addrow{flex:0 0 auto; display:flex; flex-direction:row; flex-wrap:wrap; gap:var(--sp-2)}
 .sview .addrow .btn{flex:0 0 auto; width:auto; min-height:44px; white-space:nowrap}
@@ -3279,10 +3333,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 00:56';
+const BUILT_AT = '12/6 16:53';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'd6ea864196aa';
+const BUILT_HASH = 'bce9be243e2e';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3791,7 +3845,9 @@ async function loadThread(videoId){
     .eq('video_id', videoId).order('created_at', { ascending: true });
   /* 構造化された指摘（notes）はまだ列が無い DB でも動く——列なしで断られたら抜いて引き直す。
      ここで諦めると詳細画面がまるごと出なくなるので、退避は必ず持たせる（#509 段4） */
-  let { data, error } = await get(RE_COLS + ',notes,publish_at');   /* publish_at＝承認のときに選んだ公開の日時（#1091） */
+  /* thumbnail_sha256＝長尺の完成の承認で選んだサムネの中身の sha256（#1920・120） */
+  let { data, error } = await get(RE_COLS + ',notes,publish_at,thumbnail_sha256');
+  if (error && noSuchColumn(error)) ({ data, error } = await get(RE_COLS + ',notes,publish_at'));   /* publish_at＝承認のときに選んだ公開の日時（#1091） */
   if (error && noSuchColumn(error)) ({ data, error } = await get(RE_COLS + ',notes'));
   if (error && noSuchColumn(error)) ({ data, error } = await get(RE_COLS));
   if (error) throw new Error(error.message || String(error));
@@ -5573,8 +5629,10 @@ async function openDetail(vid, gate, hint){
     if (token !== openSeq) return;
   }
   if (pre) { svNoteMade(pre.madeKey, pre.mat); svPreMade = { id: it.id, key: pre.madeKey }; }
+  lthLoad(it, plan, token);    /* 長尺の完成だけ: サムネの索引と3枚を置き場から読み始め、sha256 を計算する（待たない・#1920） */
   dropLayout();
   dv.innerHTML = detailBodyHTML(it, plan);
+  lthPaint();                  /* 長尺の完成だけ: サムネ3枚を②の頭に出す（読み終わっていなければ読み終わりで出す・#1920） */
   /* スマホの1画面の組み替え・広い画面の高さ固定を、最初の描画で済ませる（#552・#637） */
   if (plan) svRelayout({ repaint: false });
   syncStickyOffsets();         /* タブが隠れてヘッダーが低くなるので測り直す（戻るボタンの貼り付き位置） */
@@ -7627,7 +7685,7 @@ function sceneDetailHTML(it, plan){
       </section>
       <section class="sv-sec sb" data-sv-secb aria-label="私の指摘">
         <div class="sv-sechd">私の指摘<span class="facts" data-sv-ncount>—</span></div>
-        ${decide}
+        ${lthBoxHTML(it, gate)}${decide}
       </section>
       <section class="sv-sec sc" aria-label="前回までの私の指摘">
         <div class="sv-sechd">前回までの私の指摘<span class="facts" data-sv-prevcount>${
@@ -9177,7 +9235,8 @@ function decideHTML(it, gate, changes, barFacts, plain, tapOn){
         aria-expanded="false" aria-controls="${rid}">${esc(w.reject)}</button>
       <button class="btn soft" data-act="comment" data-key="${esc(key)}">${esc(w.comment)}</button>
       <button class="btn primary" data-act="approve-quick" data-key="${esc(key)}"
-        data-label="${esc(w.approve(gname))}" data-donelabel="${esc(w.approved)}">${esc(w.approve(gname))}</button>
+        data-label="${esc(w.approve(gname))}" data-donelabel="${esc(w.approved)}"${
+        lthOn(it, gate) ? ` disabled>${LTH_NEED}` : `>${esc(w.approve(gname))}`}</button>
     </div></div>`;
 }
 
@@ -9463,22 +9522,32 @@ async function submitComment(box, key){
 /* 動画の id から行を引く（承認ポイントの呼び名を決めるため・#569）。一覧の索引に無ければ開いている動画 */
 const itemOfVid = vid => store.byId.get(Number(vid))
   || (curItem && curItem.id === Number(vid) ? curItem : null);
-async function approveNow(vid, gate, note, rev, publishAt, info){
+async function approveNow(vid, gate, note, rev, publishAt, info, thumb){
   const gname = gateName(gate, itemOfVid(vid));
   const pilot = isPilotItem(store.byId.get(Number(vid)));
   /* 見ていた提出物の版（押した時点の値）を添える。裏で新しい版が提出されていたら DB が P0003 で断る（073・#502）。
      完成の承認で公開の日時を選んでいれば p_publish_at も渡す（#1091・107）。選んでいなければ渡さない（今までの呼び出しのまま） */
   const args = { p_video_id: Number(vid), p_gate: gate, p_note: note || null, p_expected_revision: rev };
   if (publishAt) args.p_publish_at = publishAt;
+  if (thumb) args.p_thumbnail_sha256 = thumb.sha256;   /* 長尺の完成で選んだサムネ（#1920）。確認の窓で固定した組から読む */
   const { data, error } = await sb.rpc('approve_gate', args);
   outboxDrop(vid, gate);                          /* 返事が来たので控えは要らない（通っても断られても） */
+  /* 長尺の完成（#1920）: 送った組が今の画面の回でなければ、今のボタン・選択・帯には触らない（スレッドの読み直しだけ） */
+  const cur = lthCurrent({ thumb });
   if (error) {
-    markApproved(vid, gate, false);              /* ボタンを押せる状態に戻す */
+    if (cur) markApproved(vid, gate, false);     /* ボタンを押せる状態に戻す */
     toast(rpcErrText(error, 'approve'));
     /* 古い版を見ていた: **その場で取り直して描き直す**（#506 高1）。版の記憶だけ捨てて画面を
        そのままにすると、もう一度押したとき版が空で送られ、DB の照合を素通りして
        見ていない新しい版に承認が付く */
-    if (error.code === 'P0003') await refreshAfterWrite(false);
+    if (error.code === 'P0003' && cur) await refreshAfterWrite(false);   /* 別の回の返事なら今の画面を開き直さない（#1920） */
+    return;
+  }
+  /* 既に承認済みの版へ別のサムネを送った（または選択の無い承認がある）: 関数は何も書かずに前の値を返す。成功にしない（#1920） */
+  if (thumb && data && data.already_approved && data.thumbnail_sha256 !== thumb.sha256) {
+    if (cur) markApproved(vid, gate, true);
+    lthAfterApprove(vid, cur);
+    toast(lthAlreadyText(data.thumbnail_sha256));
     return;
   }
   /* ⚠️ ここで画面を作り直さない（オーナー指定）。一覧を描き直すと
@@ -9498,11 +9567,12 @@ async function approveNow(vid, gate, note, rev, publishAt, info){
   if (!(data && data.already_approved) && p && Array.isArray(p.rv)) {
     p.rv = p.rv.filter(r => !(r.item && r.item.id === Number(vid) && r.gate === gate));
   }
-  markApproved(vid, gate, true);
+  if (cur) markApproved(vid, gate, true);
+  if (thumb) lthAfterApprove(vid, cur);
   renderShell();
   loadPendingAll(true);
   const revTxt = data && data.target_revision ? `第${data.target_revision}版の` : '';
-  if (info && !(data && data.already_approved)) { apvDone(vid, info, data); toast(`承認しました。${info.label} に予約します`); return; }
+  if (info && cur && !(data && data.already_approved)) { apvDone(vid, info, data); toast(`承認しました。${info.label} に予約します`); return; }
   toast((data && data.already_approved) ? `${revTxt}${gname}は既に承認済みです` : `${revTxt}${gname}を承認しました`);
 }
 /* 承認した動画のボタンを、画面を作り直さずにその場で書き換える（表の行・スマホのカード・詳細） */
@@ -9510,7 +9580,9 @@ function markApproved(vid, gate, done){
   document.querySelectorAll(`[data-act="approve-quick"][data-key="${vid}|${gate}"]`).forEach(b => {
     b.disabled = done;
     b.textContent = done ? (b.dataset.donelabel || '承認済み') : (b.dataset.label || '承認');
+    b.dataset.done = done ? '1' : '';
   });
+  if (!done) lthSync();            /* 長尺の完成はサムネを選ぶまで押せないまま（#1920） */
 }
 function quickApprove(key, btn){
   const [vidS, gate] = String(key).split('|');
@@ -9543,7 +9615,7 @@ function quickApprove(key, btn){
 }
 /* 承認を送る（確認のあと）。publishAt＝完成の承認で選んだ公開の日時（UTC の ISO）・info＝承認したあとに出す文・
    shownRev＝確認に出した版（確認を出す承認だけ。出していなければ undefined） */
-function quickApproveGo(key, btn, publishAt, info, shownRev){
+function quickApproveGo(key, btn, publishAt, info, shownRev, thumb){
   const [vidS, gate] = String(key).split('|');
   const w = actWords(store.byId.get(Number(vidS)));
   const rev = submittedRevOf(vidS, gate);
@@ -9562,8 +9634,178 @@ function quickApproveGo(key, btn, publishAt, info, shownRev){
   if (btn) { btn.disabled = true; btn.textContent = w.approved; }
   const oit = store.byId.get(Number(vidS)) || curItem || {};
   outboxPut({ vid: Number(vidS), gate, note, rev, uid: state.user && state.user.id,
-              seq: oit.seq || null, ch: oit.channel || null, publishAt: publishAt || null, at: Date.now() });
-  approveNow(vidS, gate, note, rev, publishAt, info);
+              seq: oit.seq || null, ch: oit.channel || null, publishAt: publishAt || null,
+              thumbKey: thumb ? thumb.key : null, thumbSha: thumb ? thumb.sha256 : null, at: Date.now() });
+  approveNow(vidS, gate, note, rev, publishAt, info, thumb);
+}
+
+/* ── 長尺の完成: サムネを1枚選ぶ（#1920）──────────────────────────────
+   提出の入口が置き場に上げた型A・B・C の3枚と索引（thumbnails_v{NN}.json・型 → 名前と sha256）を読み、②の頭に並べる。
+   画像は署名URLで直に出さない: download でバイト列（Blob）を取り、その sha256 を計算し、同じ Blob の URL を <img> に入れる
+   （表示した画と承認に入る値が同じバイト列から来る）。選べるのは、索引があり、3枚とも読めて表示が済み、計算した値が
+   索引と同じときだけ。1枚でも外れたら3枚とも選べず、承認のボタンも押せない（出し直しを待つ）。
+   承認のあとは「承認したサムネ」を出す。どの1枚かは投稿の処理と同じ規則:
+   いまの版の人の完成の承認の thumbnail_sha256 が全部同じで NULL を含まないときだけ */
+const LTH_KEYS = ['A', 'B', 'C'];
+const LTH_NEED = 'サムネを選んでから承認';
+let lth = null;        /* 開いている長尺の完成の画面: { vid, rev, it, items:[{ key, file, want, sha, url, shown }], err, pick } */
+const lthOn = (it, gate) => svLongItem(it) && gate === 'final';
+const lthReady = () => !!lth && !lth.err && lth.items.length === 3
+  && lth.items.every(x => x.sha && x.sha === x.want && x.shown);
+async function lthSha(blob){
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+  return 'sha256:' + Array.from(d, b => b.toString(16).padStart(2, '0')).join('');
+}
+function lthBoxHTML(it, gate){
+  if (!lthOn(it, gate)) return '';
+  const pend = it._rv === gate;
+  return `<div class="lthpick" data-lthpick data-lthvid="${esc(it.id)}" role="radiogroup" aria-labelledby="lth-lead">
+      <p class="lthlead" id="lth-lead">${pend ? 'サムネを1枚選ぶ' : 'サムネ'}</p>
+      ${pend ? '<p class="lthsub">選んだ1枚だけを YouTube に登録します。選ぶまで承認できません。</p>' : ''}
+      <div class="lthgrid">${LTH_KEYS.map(k => `<button class="lthcard" type="button" role="radio" aria-checked="false"
+        data-lthk="${k}" disabled><img class="lthimg" alt="型${k} のサムネ"><span class="lthzoom" data-lthzoom hidden>大きく</span>
+        <span class="lthcap"><b>型${k}</b><span class="lthok" data-lthok hidden>承認したサムネ</span><span class="lthmark" aria-hidden="true"></span></span>
+        </button>`).join('')}</div>
+      <div class="lthstate need" data-lthstate>サムネを読み込み中…</div></div>`;
+}
+/* 読むのは手元の組（me）。読み終わった時点で同じ回の詳細画面（token）を開いているときだけ lth に入れる。
+   別の動画を開いていたらこの回の結果と画像の URL を捨て、今の組には触らない */
+async function lthLoad(it, plan, token){
+  /* 確認の窓が出している画像の URL は窓を閉じるまで捨てない（閉じるときに apvClose が捨てる） */
+  const drop = g => g && g.items.forEach(x => x.url && !(apv && apv.thumb && apv.thumb.blobUrl === x.url)
+    && URL.revokeObjectURL(x.url));
+  if (!plan || !lthOn(it, plan.gate)) { if (token === openSeq) { drop(lth); lth = null; } return; }
+  const rev = submittedRevOf(it.id, 'final');
+  const me = { vid: it.id, rev, it, items: [], err: null, pick: null, done: false, token };
+  const base = assetPath(it.channel, it.seq, plan.dir);
+  const get = async name => {
+    const { data, error } = await sb.storage.from(ASSET_BUCKET).download(`${base}/${name}`);
+    if (error || !data) throw new Error(name);
+    return data;
+  };
+  try {
+    const idx = JSON.parse(await (await get(`thumbnails_v${String(rev || 1).padStart(2, '0')}.json`)).text());
+    const items = idx && Array.isArray(idx.items) ? idx.items : [];
+    if (LTH_KEYS.some(k => items.filter(x => x && x.key === k).length !== 1)) throw new Error('index');
+    me.items = LTH_KEYS.map(k => { const x = items.find(y => y.key === k);
+      return { key: k, file: String(x.file || ''), want: String(x.sha256 || ''), sha: null, url: null, shown: false }; });
+  } catch (_) {
+    me.err = 'サムネの索引（型A・B・C）が置き場に無い。完成をサムネ3枚と一緒に出し直すのを待ってください';
+  }
+  await Promise.all(me.items.map(async x => {
+    try {
+      if (!/^thumbnail_v\d{2}_[ABC]\.(jpg|jpeg|png)$/.test(x.file)) return;
+      const blob = await get(x.file);
+      x.sha = await lthSha(blob);
+      x.url = URL.createObjectURL(blob);
+    } catch (_) { /* 読めない型は下の文で知らせる */ }
+  }));
+  if (token !== openSeq) { drop(me); return; }
+  if (lth !== me) drop(lth);
+  lth = me;
+  lthPaint();
+}
+/* 承認したサムネ（投稿の処理と同じ規則）: { none } 承認なし／{ sha } 1つに決まる／{ bad } 選択の無い承認か食い違い */
+function lthApproved(){
+  const evs = threadOf(lth.vid).filter(e => e.gate === 'final' && e.kind === 'approve' && !isAiAuthor(e.author)
+    && (e.revision == null ? 1 : Number(e.revision)) === Number(lth.rev));
+  if (!evs.length) return { none: true };
+  const set = new Set(evs.map(e => e.thumbnail_sha256 || null));
+  return set.size === 1 && !set.has(null) ? { sha: [...set][0] } : { bad: true };
+}
+const lthKeyOf = sha => ((lth && lth.items.find(x => x.sha && x.sha === sha)) || {}).key;
+const lthAlreadyText = sha => sha && lthKeyOf(sha)
+  ? `この版は既に型${lthKeyOf(sha)}で承認済みです（選び直すには完成の出し直しが要ります）`
+  : `この版は既に${sha ? '別のサムネ' : '選択の無い承認'}で承認済みです（選び直すには完成の出し直しが要ります）`;
+function lthPaint(){
+  const root = document.querySelector('#view-detail [data-lthpick]');
+  /* 前に開いた動画・前の回の組は出さない（読み終わるまで「読み込み中」のまま） */
+  if (!root || !lth || lth.token !== openSeq || root.dataset.lthvid !== String(lth.vid)) return;
+  /* done＝この画面で承認を送り終えた（承認済みの版）。選ぶのをやめ、承認の値の1枚を出す */
+  const pend = lth.it._rv === 'final' && !lth.done, ready = lthReady(), ap = lthApproved();
+  for (const x of lth.items) {
+    const card = root.querySelector(`[data-lthk="${x.key}"]`), img = card && card.querySelector('img');
+    if (!card) continue;
+    if (x.url && img && !img.getAttribute('src')) {
+      img.onload = () => { x.shown = true; lthPaint(); };
+      img.onerror = () => { x.shown = false; lthPaint(); };
+      img.src = x.url;
+    }
+    card.disabled = !(pend && ready);
+    card.setAttribute('aria-checked', String(pend ? !!(lth.pick && lth.pick.key === x.key) : !!(ap.sha && ap.sha === x.sha)));
+    card.querySelector('[data-lthzoom]').hidden = !x.shown;
+    card.querySelector('[data-lthok]').hidden = !(ap.sha && ap.sha === x.sha);
+  }
+  const bad = lth.items.find(x => x.url && x.sha !== x.want) || lth.items.find(x => !x.url);
+  const msg = lth.err ? lth.err
+    : bad ? (bad.url ? `型${bad.key} の画が提出のあとに替わっている（出し直しを待ってください）` : `型${bad.key} の画を読めない`)
+    : !ready ? 'サムネを読み込み中…'
+    : !pend ? (ap.sha && lthKeyOf(ap.sha) ? `型${lthKeyOf(ap.sha)} を承認しました`
+              : ap.sha ? '選択の無い承認（承認したサムネが置き場の3枚のどれとも合わない）。出し直しが要る'
+              : ap.bad ? '承認にサムネの選択が無い（または食い違う）。このままでは投稿の処理が止まる。出し直しが要る' : '')
+    : lth.pick ? `型${lth.pick.key} を登録します` : 'まだ選んでいません';
+  const st = root.querySelector('[data-lthstate]');
+  st.className = 'lthstate ' + (ready && (pend ? lth.pick : ap.sha && lthKeyOf(ap.sha)) ? 'ok' : 'need');
+  setText(st, msg);
+  st.hidden = !msg;
+  if (!root._lthOn) {
+    root._lthOn = true;
+    root.addEventListener('click', ev => {
+      const card = ev.target.closest('[data-lthk]'), x = card && lth && lth.items.find(i => i.key === card.dataset.lthk);
+      if (!x) return;
+      if (ev.target.closest('[data-lthzoom]')) { lthZoom(x); return; }
+      if (card.disabled || !lthReady()) return;
+      lth.pick = { vid: lth.vid, rev: lth.rev, token: lth.token, key: x.key, sha256: x.sha, blobUrl: x.url };
+      lthPaint();
+    });
+  }
+  lthSync();
+}
+/* 下端の承認のボタン: 3枚がそろい、1枚を選んだときだけ押せる（承認済みにしたボタンは触らない） */
+function lthSync(){
+  if (!lth || lth.it._rv !== 'final' || lth.done) return;
+  const ok = lthReady() && !!lth.pick;
+  document.querySelectorAll(`#view-detail [data-act="approve-quick"][data-key="${lth.vid}|final"]`).forEach(b => {
+    if (b.dataset.done === '1') return;
+    b.disabled = !ok;
+    setText(b, ok ? (b.dataset.label || '承認') : LTH_NEED);
+  });
+}
+/* 承認を送り終えたら（通った・既に承認済みだった）、スレッドを読み直す。選択を外して承認の値の1枚を出すのは、
+   送った回の組（thumb の vid・版・世代）が今の組と同じときだけ（遅れて届いた前の版の返事で、今の版の選択を消さない） */
+function lthAfterApprove(vid, same){
+  if (same) { lth.done = true; lth.pick = null; }
+  delete store.threads[Number(vid)];
+  if (same) lthPaint();
+  loadThread(Number(vid)).then(() => lthPaint(), () => {});
+}
+/* 組が今の画面の回の組か（世代・動画・版が今の組と同じで、承認を送り終えていない） */
+const lthSameTurn = th => !!(th && lth && th.token === openSeq && lth.token === th.token
+  && Number(lth.vid) === Number(th.vid) && lth.rev === th.rev && !lth.done);
+/* 非同期の返事（承認の送信・予約の情報の取得）が今の画面の物か。返事で今の状態（ボタン・確認の窓・選択）に
+   触る前に必ずここで照らす。call＝確認の窓の呼び出しの番号（今の apv の物か）・thumb＝その呼び出しの組（今の組と同じ回か）。
+   組の無い承認（ショート・台本など）は今までどおり */
+function lthCurrent({ call, thumb }){
+  if (call !== undefined && !(apv && apv.call === call)) return false;
+  return !thumb || lthSameTurn(thumb);
+}
+/* 確認の窓のために残した画像の URL を、今の組も今の確認の窓も使っていなければ捨てる */
+function lthFreeUrl(th){
+  if (th && th.blobUrl && !(lth && lth.items.some(x => x.url === th.blobUrl))
+      && !(apv && apv.thumb && apv.thumb.blobUrl === th.blobUrl)) URL.revokeObjectURL(th.blobUrl);
+}
+function lthZoom(x){
+  let lb = document.querySelector('[data-lthlb]');
+  if (!lb) {
+    lb = document.createElement('div');
+    lb.className = 'lthlb'; lb.dataset.lthlb = '1';
+    lb.innerHTML = '<img alt=""><div class="lthlbcap"></div>';
+    lb.addEventListener('click', () => { lb.hidden = true; });
+    document.body.appendChild(lb);
+  }
+  lb.querySelector('img').src = x.url;
+  setText(lb.querySelector('.lthlbcap'), `型${x.key}（押すと閉じる）`);
+  lb.hidden = false;
 }
 
 /* ── 完成の承認の確認（公開の日時を選ぶ・#1091）──────────────────────────────
@@ -9684,7 +9926,8 @@ async function apvLoad(it){
   } catch (_) { /* 読めなければ予約済みの一覧だけで決める */ }
   return { hhmm, booked, err, chName: chMeta(it.channel).name };
 }
-let apv = null;        /* 開いている確認（{ key, btn, it, rev, warns, data, def, sel, from }） */
+let apv = null;        /* 開いている確認（{ key, btn, it, rev, warns, data, def, sel, from, thumb, call }） */
+let apvCalls = 0;      /* 確認の窓を開いた回数（call。待ったあとの返事がどの呼び出しの物か照らす・#1920） */
 async function apvOpen(key, btn, warns){
   if (apv) return;
   const vidS = String(key).split('|')[0];
@@ -9692,10 +9935,31 @@ async function apvOpen(key, btn, warns){
   /* 承認した直後の一覧の取り直しの最中は、動画の情報（番組）が手元に無い。番組が分からないまま確認を出すと
      日時の部分の無い確認になり、日時なしで承認できてしまうので、確認を出さずに止める */
   if (!it || !it.channel) { toast('一覧を読み直しています。少し待ってから押し直してください'); return; }
-  apv = { key, btn, it, rev: submittedRevOf(vidS, 'final'), warns: warns || [], data: null };
+  const rev = submittedRevOf(vidS, 'final');
+  /* 長尺の完成（#1920）: 選んだサムネの組をここで写して固定する。表示・送信・控えは全部この写しから読む。
+     組が無い・別の動画や版の組なら開かない（詳細の画面で選び直してもらう） */
+  let thumb = null;
+  if (svLongItem(it)) {
+    const p = lth && lth.pick;
+    if (!p || p.vid !== it.id || p.rev !== rev || !lthReady() || lth.token !== openSeq || lth.done) {
+      toast('詳細の画面でサムネを1枚選んでから承認してください（選んだあとに版が変わったときは開き直す）');
+      return;
+    }
+    thumb = Object.assign({}, p);
+  }
+  const call = ++apvCalls;
+  apv = { key, btn, it, rev, warns: warns || [], data: null, thumb, call };
   let data = null;
   try { data = await apvLoad(it); } catch (_) { data = null; }
-  if (!apv || apv.key !== key) return;
+  /* 待つ間に止められた・次の確認が始まった: この呼び出しの物でない apv には触らない */
+  if (!lthCurrent({ call })) { lthFreeUrl(thumb); return; }
+  /* 待つ間に別の画面を開いた・版が変わった（#1920）: 選んだ組が今の画面の回の組でなければ窓を出さない */
+  if (!lthCurrent({ call, thumb }) || (thumb && submittedRevOf(vidS, 'final') !== thumb.rev)) {
+    apv = null;
+    lthFreeUrl(thumb);
+    toast('画面が変わりました。詳細の画面でサムネを選び直してから承認してください');
+    return;
+  }
   if (data) {
     const now = new Date();
     apv.from = apvFirstDay(data.hhmm, now);
@@ -9714,7 +9978,9 @@ function apvHTML(){
   const { it, data, rev } = apv;
   const gname = gateName('final', it), w = actWords(it);
   const head = `${esc(it.seq || '')} ${esc(it.title || '')}${rev ? `・第${esc(rev)}版` : ''}`;
-  const warns = apv.warns.map(s => `<div class="apvwarn">${esc(s)}</div>`).join('');
+  const warns = apv.warns.map(s => `<div class="apvwarn">${esc(s)}</div>`).join('') + (apv.thumb
+    ? `<div class="apvthumb"><img src="${esc(apv.thumb.blobUrl)}" alt="選んだサムネ（型${esc(apv.thumb.key)}）"><div>
+        <div class="k">登録するサムネ</div><b>型${esc(apv.thumb.key)}</b></div></div>` : '');
   const acts = ok => `<div class="apvacts"><button type="button" class="btn" data-apv="cancel">やめる</button>
       <button type="button" class="btn primary" data-apv="ok">${ok}</button></div>`;
   const open = `<div class="apvbox" role="dialog" aria-modal="true" aria-labelledby="apv-title">
@@ -9773,15 +10039,16 @@ function apvSetInputs(){
   root.querySelector('[data-apvin="time"]').value = apv.sel.time;
 }
 function apvClose(){
-  const root = $('#apv'), btn = apv && apv.btn;
+  const root = $('#apv'), btn = apv && apv.btn, th = apv && apv.thumb;
   apv = null;
+  lthFreeUrl(th);      /* 窓のために残した画像の URL は、今の組がもう持っていなければここで捨てる */
   root.hidden = true;
   root.innerHTML = '';
   if (btn && btn.isConnected) btn.focus();
 }
 function apvConfirm(){
   if (!apv) return;
-  const { key, btn, data, sel, def, rev } = apv;
+  const { key, btn, data, sel, def, rev, thumb } = apv;
   let publishAt = null, info = null;
   if (data) {
     publishAt = apvIso(sel.date, sel.time);
@@ -9790,7 +10057,7 @@ function apvConfirm(){
              isDefault: sel.date === def.date && sel.time === def.time };
   }
   apvClose();
-  quickApproveGo(key, btn, publishAt, info, rev);
+  quickApproveGo(key, btn, publishAt, info, rev, thumb);
 }
 /* 承認したあとの右の列（予約投稿）。o: { approvedAt, author, at（選んだ日時の ISO）, info（承認した直後だけ） } */
 function apvPubBoxHTML(it, o){
@@ -11414,10 +11681,13 @@ async function replayApproveOutbox(){
     if (e.uid !== state.user.id || !(Date.now() - e.at < OUTBOX_TTL_MS)) { outboxDrop(e.vid, e.gate); continue; }
     const args = { p_video_id: e.vid, p_gate: e.gate, p_note: e.note || null, p_expected_revision: e.rev };
     if (e.publishAt) args.p_publish_at = e.publishAt;     /* 完成の承認で選んだ公開の日時（#1091）。過ぎていれば進行係が直近にする */
+    if (e.thumbSha) args.p_thumbnail_sha256 = e.thumbSha;  /* 長尺の完成で選んだサムネ（#1920） */
     const { data, error } = await sb.rpc('approve_gate', args);
     outboxDrop(e.vid, e.gate);
     const who = e.seq || `#${e.vid}`, gname = gateName(e.gate, { seq: e.seq, channel: e.ch });
     if (error) msgs.push(`前回押した ${who} の${gname}は記録できませんでした: ${rpcErrText(error, 'approve')}`);
+    else if (e.thumbSha && data && data.already_approved && data.thumbnail_sha256 !== e.thumbSha)
+      msgs.push(`前回押した ${who} の${gname}: ${lthAlreadyText(data.thumbnail_sha256)}`);
     else if (!(data && data.already_approved)) msgs.push(`前回押した ${who} の${gname}の承認を記録しました`);
   }
   if (msgs.length) toast(msgs.join(' ／ '));
