@@ -3060,8 +3060,8 @@ a.btn{text-decoration:none}
   #stocktable .mtx table.noflow>colgroup>col:nth-child(5){width:112px!important}
   #stocktable .mtx table.noflow{min-width:0}
   main{padding-top:var(--sp-2)}
-  /* 番組のタブは名前の代わりに動画の番号の頭2文字（アイコン＋BZ） */
-  .chtab .chfull{display:none}
+  /* 番組のタブは色の印と動画の番号の頭2文字だけ（アイコンと名前は出さない） */
+  .chtab .chfull,.chtab .chicon{display:none}
   .chtab .chcode{display:inline}
 }
 /* ヘッダの「制作ダッシュボード」と右の「最終読込」の間に 300px ほど空きがある幅（900px 以上）だけ、上の1行をヘッダへ重ねる */
@@ -3504,10 +3504,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 23:11';
+const BUILT_AT = '12/6 23:19';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '08ac2f29ecd4';
+const BUILT_HASH = 'a3a08cd62a24';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4528,7 +4528,7 @@ function renderShell(){
   /* 検証用の動画があるときだけ、チャンネルの並びの最後に「検証」を足す（#523）。
      1本も見えない閲覧者には出さない（押しても空の画面しか出ないため） */
   const chList = chTabList();
-  /* 番組の名前は、低い横長の画面（Duo の開いて横など）では動画の番号の頭2文字（BZ・DT…）に替える（CSS の .chcode） */
+  /* 番組の名前は、低い横長の画面（Duo の開いて横など）ではアイコンを外し、動画の番号の頭2文字（BZ・DT…）に替える（CSS の .chcode・.chicon） */
   const chCode = slug => Object.keys(SEQ_CH).find(k => SEQ_CH[k] === slug);
   const chLabelHTML = (slug, name) => { const k = chCode(slug);
     return k ? `<span class="chfull">${esc(name)}</span><span class="chcode">${k}</span>` : esc(name); };
@@ -4536,7 +4536,7 @@ function renderShell(){
     const m = chMeta(c.slug), on = state.ch === c.slug;
     return `<button class="chtab" role="tab" aria-selected="${on && !indepNow}" data-ch="${esc(c.slug)}" aria-label="${esc(c.name)}"
        style="--chac:${m.accent}" title="${esc(c.name)}${indepNow ? 'の制作へ戻る' : ''}">
-      <span class="cdot" style="background:${m.accent}"></span>${m.icon} ${chLabelHTML(c.slug, c.name)}${chBadge(c.slug)}</button>`;
+      <span class="cdot" style="background:${m.accent}"></span><span class="chicon">${m.icon} </span>${chLabelHTML(c.slug, c.name)}${chBadge(c.slug)}</button>`;
   }).join('') || `<span class="chtab" aria-hidden="true">チャンネルなし</span>`;
 
   /* スマホ用: いま見ているチャンネルだけを出し、押すと他が開く（オーナー要望）。
