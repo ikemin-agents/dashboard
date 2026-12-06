@@ -2972,6 +2972,15 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
     grid-template-areas:"video top" "video now" "video ctrls" "video tabs" "video panel" "video msg" "video bar"}
   .sview:where([data-svland]):not([data-orient="land"])>.dtop{padding-left:0}
   .sview:where([data-svland]):not([data-orient="land"]) .dbar{padding-left:0}
+  /* ＋ 指摘の入力（段2）: キーボードが出ると見えている高さが 200px ほどになるので、場面・フレーム送り・
+     「全体へのメモとして書く」を1段に並べ、入力欄の右に「この指摘を足す」「やめる」を縦に置く（入力欄が潰れないように） */
+  .sview:where([data-svland]):not([data-orient="land"]) .sheet{grid-template-columns:auto auto minmax(0,1fr) 168px;
+    grid-template-rows:auto minmax(0,1fr); grid-template-areas:"at nudge tog tog" "in in in acts";
+    column-gap:10px; padding:8px 12px 8px 0; align-items:center}
+  .sview:where([data-svland]):not([data-orient="land"]) .sheet :is(.at,.atnudge){margin:0}
+  .sview:where([data-svland]):not([data-orient="land"]) .sheet .noteinput{margin:8px 0 0}
+  .sview:where([data-svland]):not([data-orient="land"]) .sheet .sacts{flex-direction:column; align-self:stretch; margin:8px 0 0}
+  .sview:where([data-svland]):not([data-orient="land"]) .sheet .sacts .btn{flex:1 1 0; width:100%; height:auto; min-height:44px}
   .sview.sview:where([data-svland]):not([data-orient="land"]) .rjpanel:not([hidden]){grid-area:4 / 2 / 6 / 3}
   body.sheetopen .sview.sview:where([data-svland]):not([data-orient="land"]) .tapbox{grid-area:1 / 2 / 6 / 3}
 }
@@ -3504,10 +3513,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 23:19';
+const BUILT_AT = '12/6 23:23';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'a3a08cd62a24';
+const BUILT_HASH = '52562d1bfa97';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
