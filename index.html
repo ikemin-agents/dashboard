@@ -3459,7 +3459,7 @@ const PILOT_META = {icon:'🧪', name:'検証'};
    見分けられなかったので、青系は並びの最後へ回した（#604 A10） */
 const ACCENTS = ['var(--s1)','var(--s2)','var(--good)','var(--warn)','var(--stg5)'];
 const TINTS   = ['var(--s1-tint)','var(--s2-tint)','var(--good-tint)','var(--warn-tint)','var(--stage-bg)'];
-/* チャンネル別の承認ゲート（DB に列が無いため UI 側の定義。既定は3ゲート） */
+/* human_gates 列が無い旧DB向けの承認ゲートの既定（正本は DB の channels.human_gates。channelMeta の注記） */
 const CH_GATES = {'buzz-zatsugaku':['final'], 'dental':['final']};
 /* 承認ポイントの呼び名は工程の並び（SV_STEPS）の名前から取る（#637）。02・03 の storyboard は開始フレームを
    見る承認だったので「静止画」 */
@@ -3513,10 +3513,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 23:23';
+const BUILT_AT = '12/6 23:38';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '52562d1bfa97';
+const BUILT_HASH = '11caf8b71e2b';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
