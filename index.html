@@ -2958,13 +2958,14 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview:where([data-svland]) .sv-ctrls-slot .ctime{display:block; margin-left:4px; color:var(--ink-2)}
 }
 /* 横長（閉じて横・開いて横など 1023px 以下の横長の画面）: 縦の動画は高さいっぱいを左に置き、
-   右の列に上から 上の帯（← 一覧・番号と題名）・いまの工程・再生の操作・タブ・中身。下の帯は横いっぱい。
-   上の帯を右の列へ移したぶん、動画が高くなる（低い画面で動画が細くならないように） */
+   右の列に上から 上の帯（← 一覧・番号と題名）・いまの工程・再生の操作・タブ・中身・下の帯。
+   上下の帯を右の列へ移したぶん、動画が画面の高さいっぱいになる（低い画面で動画が細くならないように） */
 @media (orientation:landscape) and (max-width:1023.98px){
   body .sview.sview.sview:where([data-svland]):not([data-orient="land"]){
     grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
-    grid-template-areas:"video top" "video now" "video ctrls" "video tabs" "video panel" "msg msg" "bar bar"}
+    grid-template-areas:"video top" "video now" "video ctrls" "video tabs" "video panel" "video msg" "video bar"}
   .sview:where([data-svland]):not([data-orient="land"])>.dtop{padding-left:0}
+  .sview:where([data-svland]):not([data-orient="land"]) .dbar{padding-left:0}
   .sview.sview:where([data-svland]):not([data-orient="land"]) .rjpanel:not([hidden]){grid-area:4 / 2 / 6 / 3}
   body.sheetopen .sview.sview:where([data-svland]):not([data-orient="land"]) .tapbox{grid-area:1 / 2 / 6 / 3}
 }
@@ -3467,10 +3468,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 21:40';
+const BUILT_AT = '12/6 21:56';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'fdfeec93cce3';
+const BUILT_HASH = '4827b2dea7eb';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -6426,12 +6427,7 @@ function armVideoBar(el){
   });
   paintVol();
   v.addEventListener('timeupdate', paint);
-  /* iPhone・iPad の Safari は preload="metadata" では最初のコマを描かず、再生するまで動画が黒いままになる。
-     先頭のすぐ後ろ（0.001秒）へ送ると、そのコマを読んで描く（ほかの時刻へ送った後なら何もしない） */
-  v.addEventListener('loadedmetadata', () => {
-    if (v.paused && !v.currentTime) { try { v.currentTime = 0.001; } catch (_) {} }
-    paint(); ctl.onmeta && ctl.onmeta();
-  });
+  v.addEventListener('loadedmetadata', () => { paint(); ctl.onmeta && ctl.onmeta(); });
 
   const seekAt = e => {
     const r = seek.getBoundingClientRect();
