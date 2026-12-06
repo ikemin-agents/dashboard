@@ -3467,10 +3467,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 18:05';
+const BUILT_AT = '12/6 21:40';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '24be9303bfeb';
+const BUILT_HASH = 'fdfeec93cce3';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -6426,7 +6426,12 @@ function armVideoBar(el){
   });
   paintVol();
   v.addEventListener('timeupdate', paint);
-  v.addEventListener('loadedmetadata', () => { paint(); ctl.onmeta && ctl.onmeta(); });
+  /* iPhone・iPad の Safari は preload="metadata" では最初のコマを描かず、再生するまで動画が黒いままになる。
+     先頭のすぐ後ろ（0.001秒）へ送ると、そのコマを読んで描く（ほかの時刻へ送った後なら何もしない） */
+  v.addEventListener('loadedmetadata', () => {
+    if (v.paused && !v.currentTime) { try { v.currentTime = 0.001; } catch (_) {} }
+    paint(); ctl.onmeta && ctl.onmeta();
+  });
 
   const seekAt = e => {
     const r = seek.getBoundingClientRect();
