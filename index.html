@@ -3044,6 +3044,26 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 a.btn{text-decoration:none}
 /* ネタ案の行の海外・日本の再生数（工程の列を外したので、あなたが見た回数と投稿日の2列を1マスにして置く） */
 .mtx tbody td.iv{text-align:left; padding-left:14px; padding-right:10px}
+/* ── 低い横長の画面（Duo の開いて横など。819〜1199px・高さ 700px 以下）: 1画面に多くの行を出す ──
+   決まった幅の列を詰めてタイトルの列を 280px より広くし、「いまの工程」を縦4段でなく2段（札と残り／棒と機械）に収める。
+   行とまとまりの見出しの上下の余白も詰める */
+@media (orientation:landscape) and (min-width:819px) and (max-width:1199.98px) and (max-height:700px){
+  #stocktable .mtx table.noflow>colgroup>col:nth-child(1){width:64px!important}
+  #stocktable .mtx table.noflow>colgroup>col:nth-child(3){width:140px!important}
+  #stocktable .mtx table.noflow>colgroup>col:nth-child(5){width:112px!important}
+  #stocktable .mtx table.noflow>colgroup>col:nth-child(6){width:48px!important}
+  #stocktable .mtx table.noflow{min-width:0}
+  #stocktable .mtx tbody tr[data-vid]>td{padding-top:6px; padding-bottom:6px}
+  #stocktable .mtx tbody tr.secrow td{padding-top:6px; padding-bottom:6px}
+  #stocktable .mtx tbody tr.secgap td{height:12px}
+  #stocktable .mtx td.ttl .wknow{margin-top:4px; padding:5px 8px; row-gap:3px; grid-template-columns:minmax(0,1fr) auto auto}
+  /* 札は2段目の機械と時刻の上まで使う（機械と時刻の幅で札が「…」で切れないように） */
+  #stocktable .mtx td.ttl .wknow>.wk-pill{grid-column:1 / 3}
+  #stocktable .mtx td.ttl .wknow>.wk-t1{grid-column:3}
+  #stocktable .mtx td.ttl .wknow>.wk-l2{grid-column:1}
+  #stocktable .mtx td.ttl .wknow>.wk-t2{grid-column:2 / 4}
+  #stocktable .mtx td.ttl .ansline{margin-top:4px}
+}
 /* ── 641〜818px: 1行を2段の格子にする（表は横に送らない・見本 dashboard/duo-mockup.html）──
    行の HTML は表のまま。上の段＝番号・タイトル（右端まで。いまの工程・答える所もタイトルのマスの中）、
    下の段＝ステータス・あなたが見た回数・投稿日・滞留・承認。列幅は colgroup の代わりに格子の列で決める
@@ -3468,10 +3488,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 21:56';
+const BUILT_AT = '12/6 22:05';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '4827b2dea7eb';
+const BUILT_HASH = '83084c241c1f';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
