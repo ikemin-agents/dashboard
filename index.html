@@ -3499,10 +3499,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/6 23:02';
+const BUILT_AT = '12/6 23:07';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '1bd10a86a52e';
+const BUILT_HASH = 'e4c8fe1a8bfd';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4945,7 +4945,9 @@ const mcolsNow = () => window.matchMedia(LOWLAND_MQ).matches ? MCOLS.filter(k =>
 
 function colTH(k){
   const c = MCOL[k], w = c.w ? ` style="width:${c.w}"` : '';
-  const text = c.brk ? c.brk.split('|').map(esc).join('<wbr>') : esc(c.label || '');   /* brk の | で折ってよい */
+  /* brk の | で折ってよい。低い横長の画面は見出しを1行にするため「あなたが見た回数」を「見た回数」にする */
+  const text = k === 'looks' && window.matchMedia(LOWLAND_MQ).matches ? '見た回数'
+    : c.brk ? c.brk.split('|').map(esc).join('<wbr>') : esc(c.label || '');
   if (!c.sort) return `<th class="${(c.thx || '').trim()}"${w}>${text}</th>`;
   const s = state.stockSort, on = s && s.key === k;
   const lb = SORT_LABEL[k] + (on ? `<span class="ar">${s.dir === 'asc' ? '▲' : '▼'}</span>` : '');
