@@ -3517,10 +3517,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/8 21:08';
+const BUILT_AT = '12/9 01:12';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'ae5e0614bc9e';
+const BUILT_HASH = 'fbd84b41d2df';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -5169,9 +5169,9 @@ function ideaModelInner(m, short){
 }
 /* 日本・海外の札（無ければ空） */
 const ideaOriginHTML = d => d.origin ? `<span class="iorg ${d.origin === '日本' ? 'jp' : 'os'}">${esc(d.origin)}</span>` : '';
-/* 芯の見出し。芯に入れる物は番組で違うので、見出しも番組で替える: 力わざは「逆説の芯」、からくりは「題の案」、
+/* 芯の見出し。芯に入れる物は番組で違うので、見出しも番組で替える: 力わざは「意外な1文」、からくりは「題の案」、
    雑学・歯科はネタ案を入れるコマンドの --hook と同じ1文なので「フック」。どれでもない番組は「芯」 */
-const IDEA_CORE_LABEL = {'rikiwaza':'逆説の芯', 'karakuri':'題の案', 'buzz-zatsugaku':'フック', 'dental':'フック'};
+const IDEA_CORE_LABEL = {'rikiwaza':'意外な1文', 'karakuri':'題の案', 'buzz-zatsugaku':'フック', 'dental':'フック'};
 const ideaCoreLabel = it => (it && IDEA_CORE_LABEL[it.channel]) || '芯';
 /* 調べた日（動画の行を作った時刻）: 10/4(日) の形（零詰めなし・JST）。読めなければ空 */
 function ideaDay(iso){
