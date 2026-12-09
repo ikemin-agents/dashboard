@@ -3312,6 +3312,36 @@ details.lchmore summary{cursor:pointer; font-size:var(--fs-sm); font-weight:700}
   .sview>.dtop>.lchbar{margin:4px -10px 0 -8px}
   .sview[data-lchsel]>.lchpane{padding:var(--sp-3) var(--sp-3) calc(var(--dbar-h) + env(safe-area-inset-bottom) + var(--sp-3))}
 }
+@media (orientation:landscape) and (min-width:819px) and (max-width:1199.98px) and (max-height:700px){
+  /* 低い横長の画面（Duo の開いて横など。条件は LOWLAND_MQ と同じ）の章の画面: ショートの2列の1画面と同じく、送らない1画面にする。
+     サイトのヘッダは覆い、上の帯は「← 一覧・番号・章のタブ」の1行（タブは1段）。
+     左に確認の動画を残りの高さいっぱい（16:9 のまま。幅は右の列 300px を残すまで）、右の列は中だけ縦に送る。下端の帯は格子の最後の行 */
+  body #view-detail .dview[data-lchsel]{position:fixed; left:0; right:0; top:var(--sv-vtop, 0px); height:var(--sv-vh, 100dvh); z-index:45;
+    margin:0; max-width:none; animation:none; background:var(--page); overflow:hidden; display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) var(--sa-r) 0 var(--sa-l)}
+  body #view-detail .dview[data-lchsel]>.dtop{position:static; flex:0 0 auto; flex-wrap:nowrap; height:auto; min-height:0; margin:0;
+    border-radius:0; border-width:0 0 1px; padding:6px 10px; gap:8px}
+  #view-detail .dview[data-lchsel]>.dtop .dback{min-height:36px; padding:4px 12px}
+  #view-detail .dview[data-lchsel]>.dtop :is(.ttl,.tags){display:none}   /* 題名は数文字しか入らないので出さない（番号で分かる） */
+  #view-detail .dview[data-lchsel]>.dtop>.lchbar{margin-left:auto}
+  #view-detail .dview[data-lchsel]>.dtop>.lchbar{flex:0 1 auto; order:0; margin:0; border-top:0}
+  #view-detail .dview[data-lchsel] .lchtabs{padding:0; gap:4px}
+  #view-detail .dview[data-lchsel] .lchtab{flex-direction:row; align-items:center; gap:6px; min-width:0; min-height:36px;
+    padding:4px 10px; border-bottom:1px solid var(--border); border-radius:var(--r-md)}
+  #view-detail .dview[data-lchsel] .lchtab[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--act)}
+  #view-detail .dview[data-lchsel] .lchtab.fin{margin-left:0}
+  #view-detail .dview[data-lchsel] .lchsep{margin:4px 2px}
+  #view-detail .dview[data-lchsel] .lchwarn{display:none}
+  body #view-detail .dview[data-lchsel]>.lchpane{flex:1 1 auto; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; padding:0}
+  #view-detail .dview[data-lchsel] .lchwrap{grid-template-columns:minmax(0,1fr) 300px; gap:10px; align-items:stretch; min-height:0;
+    padding:8px 10px 8px 12px}
+  #view-detail .dview[data-lchsel] .lchsec:not(.lchside){padding:0; border:0; background:none; container-type:size; min-height:0;
+    display:grid; place-items:center}
+  #view-detail .dview[data-lchsel] .lchsechd{display:none}
+  #view-detail .dview[data-lchsel] .lchvid{width:min(100cqw, 100cqh * 16 / 9); max-height:none; margin:0}
+  #view-detail .dview[data-lchsel] .lchside{min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:10px 12px}
+  #view-detail .dview[data-lchsel] .lchbot{position:static; padding-top:6px; padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}
 @media (max-width:760px){
   .lchwrap{grid-template-columns:minmax(0,1fr); gap:var(--sp-3)}
   .lchsec{padding:var(--sp-3)}
@@ -3517,10 +3547,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/9 01:12';
+const BUILT_AT = '12/10 00:14';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'fbd84b41d2df';
+const BUILT_HASH = 'ae1c794f1019';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -10286,8 +10316,7 @@ function lchPaintSide(pane, it, x){
   const d = lchDraft(it.id, x), n = lchCount(d);
   let h = '';
   if (x.st === 'wait') {
-    h += `<div class="lchstate s-wait"><b>${esc(x.c)} の第${x.k}回の提出を見て、承認か修正を依頼を選んでください</b><span class="sub">章の承認は「この章をこれで固める」記録です。公開を決めるのは今までどおり完成の承認です。</span></div>`;
-    h += `<div class="lchkv">提出 ${esc(lchWhen(x.subAt))}<span data-lchlen>${pane._dur ? '・長さ ' + lchMS(pane._dur) : ''}</span></div>`;
+    h +=`<div class="lchkv">提出 ${esc(lchWhen(x.subAt))}<span data-lchlen>${pane._dur ? '・長さ ' + lchMS(pane._dur) : ''}</span></div>`;
     const pr = lch.revs.filter(r => r.chapter === x.c && Number(r.chapter_revision) === x.k - 1).pop();
     if (pr && pr.kind === 'request_changes') h += `<div><div class="lchh4">前回（第${x.k - 1}回）の差し戻しの指摘<span class="lchkv">直ったかを見る</span></div>${
       lchItemsHTML(pr.notes, pr.body)}</div>`;
