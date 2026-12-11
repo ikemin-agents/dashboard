@@ -2954,11 +2954,13 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 }
 @media (orientation:landscape) and (min-width:819px) and (max-width:1199.98px) and (max-height:700px){
   /* 完成（横長の動画の2列の1画面）: 左に 映像（残りの高さいっぱい）・再生の操作・シーンの帯、
-     右に 素材と指摘のタブ・中身・サムネの3枚・知らせ・下の帯（没にする・＋ 指摘・指摘 N・修正を依頼・承認を2段） */
+     右に 今の作業の1行・素材と指摘のタブ・中身・サムネの3枚・知らせ・下の帯（没にする・＋ 指摘・指摘 N・修正を依頼・承認を2段）。
+     今の作業の1行は右の列の頭に置く（全幅の行にすると、その高さのぶん映像が縮む） */
   body .sview.sview.sview:where([data-svland])[data-orient="land"]{--sv-rw:320px;
     grid-template-columns:minmax(0,1fr) var(--sv-rw);
     grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto;
-    grid-template-areas:"top top" "now now" "video tabs" "video panel" "video fill" "video msg" "ctrls bar" "script bar"}
+    grid-template-areas:"top top" "video now" "video tabs" "video panel" "video fill" "video msg" "ctrls bar" "script bar"}
+  .sview.sview.sview:where([data-svland])[data-orient="land"] .sv-worknow{padding:6px 8px 0 0; border-bottom:0}
   .sview.sview:where([data-svland])[data-orient="land"] .rjpanel:not([hidden]){grid-area:3 / 2 / 6 / 3}
   body.sheetopen .sview.sview:where([data-svland])[data-orient="land"] .tapbox{grid-area:3 / 2 / 6 / 3}
   .sview.sview.sview:where([data-svland])[data-orient="land"] .lthpick{margin:6px 8px 0 0}
@@ -3530,10 +3532,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/11 01:20';
+const BUILT_AT = '12/11 23:25';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'e0e36aa1d75d';
+const BUILT_HASH = 'f8bc8983af00';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
