@@ -2933,8 +2933,8 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
 /* 2列の1画面の横長の動画（iPad の横向き 900〜1199px と、600〜899px の横長の画面・data-svland）: PC の並びを縮めた形。
    左に「映像（16:9）・再生の操作・台本の帯」、右に素材・指摘のタブの欄
    （右の欄の幅は 340〜420px）。映像の高さ = 左の列の幅 × 9/16（右の欄のタブの行 56px とその下に分けて取る）。
-   台本の帯は縮み絵を出さず、「S1 0:00 指摘3」の文字の札（高さ 44px）を横に並べる1行にする（縮み絵の帯は高さ 150px ほど
-   取り、低い画面では映像が左の列の幅いっぱいに出なかった）。見出しの行も出さない。押す・横に送る・強調は今までの帯のまま */
+   台本の帯（シーンの番号の札「S1 0:00 指摘3」の1行）は出さない。上の帯の章のタブ（C01…）と見分けにくいため。
+   指摘に付くシーンは今までどおり再生位置から決まる */
 @media (max-width:1199px){
   body .sview.sview.sview:where([data-svland])[data-orient="land"]{--sv-rw:clamp(340px, 36vw, 420px);
     --sv-vidh:calc((100vw - var(--sv-rw) - 12px - var(--sa-l) - var(--sa-r)) * 9 / 16);
@@ -2943,6 +2943,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
     grid-template-areas:"top top" "now now" "video tabs" "video panel" "ctrls panel" "script panel" "fill panel" "msg msg" "bar bar"}
   .sview.sview:where([data-svland])[data-orient="land"] .rjpanel:not([hidden]){grid-area:3 / 2 / 8 / 3}
   body.sheetopen .sview.sview:where([data-svland])[data-orient="land"] .tapbox{grid-area:3 / 2 / 8 / 3}
+  .sview.sview.sview:where([data-svland])[data-orient="land"] .sv-script{display:none!important}
   .sview:where([data-svland])[data-orient="land"] .sv-script{padding:6px 0 6px 12px}
   .sview:where([data-svland])[data-orient="land"] .sv-script>.shd{display:none}
   .sview:where([data-svland])[data-orient="land"] .sv-scriptlist{height:44px; scrollbar-width:none}
@@ -2953,7 +2954,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview:where([data-svland])[data-orient="land"] .sv-sline .stm{font-size:var(--fs-sm); color:var(--ink-2)}
 }
 @media (orientation:landscape) and (min-width:819px) and (max-width:1199.98px) and (max-height:700px){
-  /* 完成（横長の動画の2列の1画面）: 左に 映像（残りの高さいっぱい）・再生の操作・シーンの帯、
+  /* 完成（横長の動画の2列の1画面）: 左に 映像（残りの高さいっぱい）・再生の操作、
      右に 今の作業の1行・素材と指摘のタブ・中身・サムネの3枚・知らせ・下の帯（没にする・＋ 指摘・指摘 N・修正を依頼・承認を2段）。
      今の作業の1行は右の列の頭に置く（全幅の行にすると、その高さのぶん映像が縮む） */
   body .sview.sview.sview:where([data-svland])[data-orient="land"]{--sv-rw:320px;
@@ -3532,10 +3533,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/11 23:25';
+const BUILT_AT = '12/12 00:01';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'f8bc8983af00';
+const BUILT_HASH = '3ca121777dd0';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
