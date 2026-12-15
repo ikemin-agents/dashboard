@@ -3505,10 +3505,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/13 14:39';
+const BUILT_AT = '12/16 00:21';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '056049f35b3f';
+const BUILT_HASH = 'e9f4edc303e2';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -7814,7 +7814,7 @@ function sceneDetailHTML(it, plan){
   const sub = latestSub(evs);
   /* 長尺の章（#1911）: 同じ画面の作りで、動画は章の最新の提出の確認の動画。版の札は章と提出の回、指摘は章のもの */
   const x = (plan && plan.chap) || null;
-  const ver = x ? `${x.c} 第${x.k}回` : subRevLabel(sub);
+  const ver = x ? `${lchLabel(x.c)} 第${x.k}回` : subRevLabel(sub);
   const notes = x ? lchSplit(x) : svSplitNotes(it, svPrevNotes(it, evs, gate), gate);
   const prev = notes.prev;
   /* 承認待ちでないとき、左の動画の版に付いた指摘を状態の1行の下に出す入れ物（行は svBuildLive が入れる）。
@@ -10118,12 +10118,18 @@ function lthZoom(x){
    読むのは章ごとの今の状態（v_chapter_status）と章への返事（chapter_reviews）。書くのは approve_chapter と
    request_chapter_changes だけ（表へは書かない）。「完成も直す」は今の完成の差し戻し（request_changes）を使う。
    章の承認は公開の判定に効かない。format が long でない動画は何も読まず、何も出さない。
-   ・章の並びは章の番号の順。提出の無い間の番号は「未提出」。最後の提出より後ろの章は、配置の記録を画面へ渡す形が決まるまで出せない
+   ・並びは再生の順（#2112）。章の提出の道具が置き場へ上げる chapters/order.json（長尺の入力の sequence）の順に、章と型の区間
+     （オープニング・終わり）を並べ、まだ提出の無い物は「未提出」。索引が無い動画は章の番号の順（間の番号は「未提出」・型の区間は後ろ）
+   ・型の区間も章と同じ表・関数で提出・承認・差し戻しをする（識別は opening・ending。画面の名前は lchLabel）
    ・完成の承認の画面は、開くたびと承認を押す直前（確認の窓）に読み直す。押す直前に変わっていたら窓で知らせる（止めない）
    ・非同期の返事は lthCurrent の1か所で照らす（chap＝その呼び出しの組。今の画面の回で、同じ種類の最後の呼び出しのときだけ画面に触る） */
 const LCH_ST = { '承認済み': 'ok', '承認待ち': 'wait', '差し戻し中': 'fix' };
 const LCH_STN = { ok: '承認済み', wait: '承認待ち', fix: '差し戻し中', none: '未提出' };
 const LCH_FIN = 'FIN';
+/* 型の区間（長尺の型のオープニング・終わり・#2112）の識別と画面の名前。識別の正本は 00-config/storage-layout.json の chapter.sections.ids */
+const LCH_SEC = { opening: 'オープニング', ending: '終わり' };
+const lchLabel = c => LCH_SEC[c] || c;
+const lchIdOk = c => /^C\d{2}$/.test(c) || Object.prototype.hasOwnProperty.call(LCH_SEC, c);
 let lch = null;            /* 開いている長尺の章: { vid, token, at, rows:[{ c, k, st, path, subAt, by, decAt, body, notes }], revs, err } */
 /* 読む・書くの呼び出しの番号（最後の呼び出しの返事だけが画面に触る）。書くは動画と画面の回ごと（古い動画・古い回の後続の送信が、今の画面の返事を古い物にしない） */
 const lchN = { read: 0, write: {} };
@@ -10160,7 +10166,7 @@ function lchDraftDrop(g){
 }
 const lchFinRev = it => submittedRevOf(it.id, 'final');
 const LCH_BODY_MAX = 4000;   /* 完成の差し戻しの本文の上限（request_changes と同じ。超えたら切らずに送らない） */
-const lchAlsoHead = c => `${c} の章の差し戻しと同じ指摘`;
+const lchAlsoHead = c => `${lchLabel(c)} の章の差し戻しと同じ指摘`;
 const lchAlsoBody = (c, text) => `${lchAlsoHead(c)}（時刻は章の頭から）\n${text}`;
 /* 組: 押した時点・確認の窓を開いた時点の 動画・章・提出の番号 K・完成の版・画面の回。送る値も返事の照らしもここからだけ読む */
 const lchGroup = (it, x) => ({ vid: Number(it.id), c: x.c, k: x.k, path: x.path, token: openSeq, fin: lchFinRev(it), fs: lchFinSt(it) });
@@ -10199,24 +10205,39 @@ function lchPub(it){
   const e = newestFirst(threadOf(it.id).filter(x => x.gate === 'final' && x.kind === 'approve' && !isAiAuthor(x.author)))[0];
   return e && e.publish_at ? apvAt(e.publish_at) : '';
 }
-async function lchFetch(vid){
-  const [st, revs] = await Promise.all([
+/* 再生の順（#2112）: 置き場の chapters/order.json の並び。無い・読めなければ null（番号の順に戻す） */
+async function lchOrder(it){
+  try {
+    const { data, error } = await sb.storage.from(ASSET_BUCKET).download(`${assetPath(it.channel, it.seq, 'chapters')}/order.json`);
+    if (error || !data) return null;
+    const o = JSON.parse(await data.text());
+    const ids = Array.isArray(o && o.order) ? [...new Set(o.order.map(String).filter(lchIdOk))] : [];
+    return ids.length ? ids : null;
+  } catch (_) { return null; }
+}
+async function lchFetch(it){
+  const vid = it.id;
+  const [st, revs, order] = await Promise.all([
     q(sb.from('v_chapter_status')
       .select('chapter,chapter_revision,video_path,submitted_at,status,decided_by,decided_at,change_body,change_notes')
       .eq('video_id', Number(vid))),
     q(sb.from('chapter_reviews').select('id,chapter,chapter_revision,kind,body,notes,author,created_at')
       .eq('video_id', Number(vid)).in('kind', ['approve', 'request_changes'])
-      .order('created_at', { ascending: true }).order('id', { ascending: true }))]);
+      .order('created_at', { ascending: true }).order('id', { ascending: true })),
+    lchOrder(it)]);
   const got = st.map(r => ({ c: String(r.chapter), k: Number(r.chapter_revision), st: LCH_ST[r.status] || 'wait',
     path: String(r.video_path || ''), subAt: r.submitted_at, by: r.decided_by, decAt: r.decided_at,
     body: r.change_body || '', notes: r.change_notes || null }))
-    .filter(r => /^C\d{2}$/.test(r.c) && r.k > 0).sort((a, b) => (a.c < b.c ? -1 : 1));
-  const rows = [], max = got.length ? Number(got[got.length - 1].c.slice(1)) : 0;
-  for (let n = 1; n <= max; n++) {
-    const c = 'C' + String(n).padStart(2, '0');
-    rows.push(got.find(r => r.c === c) || { c, k: 0, st: 'none' });
+    .filter(r => lchIdOk(r.c) && r.k > 0);
+  const row = c => got.find(r => r.c === c) || { c, k: 0, st: 'none' };
+  let ids;
+  if (order) ids = order.concat(got.map(r => r.c).filter(c => !order.includes(c)).sort());
+  else {
+    const max = Math.max(0, ...got.filter(r => /^C/.test(r.c)).map(r => Number(r.c.slice(1))));
+    ids = Array.from({ length: max }, (_, i) => 'C' + String(i + 1).padStart(2, '0'))
+      .concat(Object.keys(LCH_SEC).filter(c => got.some(r => r.c === c)));
   }
-  return { rows, revs };
+  return { rows: ids.map(row), revs };
 }
 /* 開いた回（token）の章を読む。返事は今の画面の回の最後の読みのときだけ入れて描く */
 async function lchLoad(it, token){
@@ -10225,7 +10246,7 @@ async function lchLoad(it, token){
   else if (token === openSeq) lch = null;
   const snap = { kind: 'read', n: ++lchN.read, token, vid: it.id };
   let got = null;
-  try { got = await lchFetch(it.id); } catch (_) { got = null; }
+  try { got = await lchFetch(it); } catch (_) { got = null; }
   if (!lthCurrent({ chap: snap })) return null;
   const prev = lch && lch.vid === it.id ? lch : null;
   lch = got ? { vid: it.id, token, at: new Date(), rows: got.rows, revs: got.revs, err: false }
@@ -10265,7 +10286,7 @@ function lchPaint(){
   if (view.classList.contains('sview') && (switched || thSw || dtop.offsetHeight !== before)) svRelayout({ repaint: false });
 }
 function lchTabsHTML(it, sel, thOn){
-  const fs = lchFinSt(it), fixes = lch.rows.filter(r => r.st === 'fix').map(r => r.c).join('・');
+  const fs = lchFinSt(it), fixes = lch.rows.filter(r => r.st === 'fix').map(r => lchLabel(r.c)).join('・');
   const warn = sel === LCH_FIN && fs === 'wait' && fixes
     ? `差し戻し中の章があります（${fixes}）。この完成を承認すると、${fixes} の直しを待たずに公開されます。` : '';
   const tg = thOn ? lthTabTag() : null;
@@ -10274,7 +10295,7 @@ function lchTabsHTML(it, sel, thOn){
       lch.rows.length ? '<span class="lchsep" aria-hidden="true"></span>' : ''}` : '';
   return `<div class="lchtabs" role="tablist" aria-label="サムネと章と完成">${th}${lch.rows.map(r =>
       `<button type="button" role="tab" class="lchtab" data-lchtab="${esc(r.c)}"${lchGA(it)} aria-selected="${sel === r.c}"${
-        r.k ? '' : ' disabled'}><span class="lcid">${esc(r.c)}</span>${lchTag(r.st)}</button>`).join('')}
+        r.k ? '' : ' disabled'}><span class="lcid">${esc(lchLabel(r.c))}</span>${lchTag(r.st)}</button>`).join('')}
       <span class="lchsep" aria-hidden="true"></span>
       <button type="button" role="tab" class="lchtab fin" data-lchtab="${LCH_FIN}"${lchGA(it)} aria-selected="${sel === LCH_FIN}">
         <span class="lcid">完成</span>${lchTag(fs)}</button></div>
@@ -10301,13 +10322,13 @@ function lchFinBox(view, it, sel){
   if (hd) hd.insertAdjacentHTML('afterend', html); else host.insertAdjacentHTML('afterbegin', html);
 }
 function lchFinHTML(it){
-  const fixes = lch.rows.filter(r => r.st === 'fix').map(r => r.c).join('・');
+  const fixes = lch.rows.filter(r => r.st === 'fix').map(r => lchLabel(r.c)).join('・');
   const warn = lchFinSt(it) === 'wait' && fixes ? `<div class="lchwarnbox"><b>差し戻し中の章があります（${esc(fixes)}）</b>この完成を承認すると、${
     esc(fixes)} の直しを待たずに公開されます。止めるなら、下の「修正を依頼」で完成も直してください。</div>` : '';
   const card = r => {
-    if (!r.k) return `<div class="lchcard"><div class="top"><span class="lcid">${esc(r.c)}</span>${lchTag('none')}</div></div>`;
+    if (!r.k) return `<div class="lchcard"><div class="top"><span class="lcid">${esc(lchLabel(r.c))}</span>${lchTag('none')}</div></div>`;
     const who = r.st === 'wait' ? '提出 ' + lchWhen(r.subAt) : (r.st === 'fix' ? '差し戻し ' : '承認 ') + lchWho(r);
-    return `<div class="lchcard${r.st === 'fix' ? ' isfix' : ''}"><div class="top"><span class="lcid">${esc(r.c)}</span>${lchTag(r.st)}
+    return `<div class="lchcard${r.st === 'fix' ? ' isfix' : ''}"><div class="top"><span class="lcid">${esc(lchLabel(r.c))}</span>${lchTag(r.st)}
       <span class="lchkv">第${r.k}回の提出</span><span class="who">${esc(who)}</span></div>${
       r.st === 'fix' ? lchItemsHTML(r.notes, r.body) : ''}<div class="match">完成の中身と最新の章の提出の対応は確かめていません。</div></div>`;
   };
@@ -10369,9 +10390,9 @@ function lchPaintHead(view, it, x){
 }
 function lchHeadHTML(it, x){
   const h = x.st === 'wait' ? `<div class="lchkv">提出 ${esc(lchWhen(x.subAt))}</div>`
-    : x.st === 'fix' ? `<div class="lchstate s-fix"><b>↺ ${esc(x.c)} の第${x.k}回を差し戻しました</b><span class="sub">${
+    : x.st === 'fix' ? `<div class="lchstate s-fix"><b>↺ ${esc(lchLabel(x.c))} の第${x.k}回を差し戻しました</b><span class="sub">${
         esc(lchWho(x))}。AI が直して、第${x.k + 1}回の提出で出し直します。</span></div>${lchFinNotice(it, x)}`
-    : `<div class="lchstate s-ok"><b>✓ ${esc(x.c)} の第${x.k}回の提出を承認済みです</b><span class="sub">${esc(lchWho(x))}</span></div>`;
+    : `<div class="lchstate s-ok"><b>✓ ${esc(lchLabel(x.c))} の第${x.k}回の提出を承認済みです</b><span class="sub">${esc(lchWho(x))}</span></div>`;
   return h + (lch.err ? '<div class="lchkv">章の状態を読み直せませんでした（前に読んだ状態のまま）</div>' : '');
 }
 function lchLogHTML(x){
@@ -10433,14 +10454,14 @@ function lchFinNotice(it, x){
   if (fs === 'ok') return `<div class="lchwarnbox"><b>完成${v}は承認済みです</b>章だけの差し戻しでは公開は止まりません${
     pub ? `（${esc(pub)} に公開の予定）` : ''}。止めるなら「完成も直す」を押してください。<br><button class="btn soft sm" type="button" data-lchact="alsofix"${ga}>完成も直す（公開を止める）</button></div>`;
   if (fs === 'wait') return `<div class="lchwarnbox"><b>完成${v}は承認待ちのままです</b>完成を承認すると、${
-    esc(x.c)} の直しを待たずに公開されます。<br><button class="btn soft sm" type="button" data-lchact="alsofix"${ga}>完成も直す</button></div>`;
+    esc(lchLabel(x.c))} の直しを待たずに公開されます。<br><button class="btn soft sm" type="button" data-lchact="alsofix"${ga}>完成も直す</button></div>`;
   return '';
 }
 /* 下の帯の章のボタン。見た目と件数の書き換えは完成の下の帯と同じボタン（data-act）を使い、押したときは章の受け手（lchInit）が受ける */
 function lchBotHTML(x, ga){
   const fix = `<button class="btn soft" type="button" data-act="comment" data-lchact="fix"${ga}>修正を依頼</button>`;
   if (x.st === 'wait') return `${fix}
-      <button class="btn primary" type="button" data-act="approve-quick" data-lchact="approve"${ga}>${esc(x.c)} を承認</button>`;
+      <button class="btn primary" type="button" data-act="approve-quick" data-lchact="approve"${ga}>${esc(lchLabel(x.c))} を承認</button>`;
   if (x.st === 'fix') return `<button class="btn primary" type="button" data-act="approve-quick" data-lchact="approve"${ga}>差し戻しをやめて承認</button>`;
   return `${fix}
       <button class="btn lchdone" type="button" disabled>承認済み</button>`;
@@ -10462,14 +10483,14 @@ function lchFail(r, act){
   lchLoad(curItem, openSeq);
 }
 async function lchApprove(g, n){
-  if (n && !window.confirm(`指摘が ${n} 件残っています。送らずに「${g.c} を承認」にしますか`)) return;
+  if (n && !window.confirm(`指摘が ${n} 件残っています。送らずに「${lchLabel(g.c)} を承認」にしますか`)) return;
   if (!lchGroupLive(g)) { lchStale(); return; }
   lchBusy(true);
   const r = await lchWrite('approve_chapter', { p_video_id: g.vid, p_chapter: g.c, p_chapter_revision: g.k }, g);
   if (r.error) { lchFail(r, 'approve'); return; }
   lchDraftDrop(g);
   if (!r.cur) return;
-  toast(r.data && r.data.unchanged ? `${g.c} は既に承認済みです` : `${g.c} を承認しました`);
+  toast(r.data && r.data.unchanged ? `${lchLabel(g.c)} は既に承認済みです` : `${lchLabel(g.c)} を承認しました`);
   lchLoad(curItem, openSeq);
 }
 /* 章の差し戻しの指摘を、完成の差し戻しの本文に入れる文にする（時刻は章の頭から。場所を指した指摘は印を添える） */
@@ -10490,11 +10511,11 @@ async function lchAlsoFinal(g, body, chapDone){
     p_expected_revision: g.fin }, g);
   if (!r.cur) return;
   if (r.error) {
-    toast(`${chapDone ? g.c + ' には修正を依頼しました。' : ''}完成への修正の依頼は送れませんでした：${rpcErrText(r.error, 'comment')}`);
+    toast(`${chapDone ? lchLabel(g.c) + ' には修正を依頼しました。' : ''}完成への修正の依頼は送れませんでした：${rpcErrText(r.error, 'comment')}`);
     lchLoad(curItem, openSeq);
     return;
   }
-  toast(chapDone ? `${g.c} と完成に修正を依頼しました` : '完成にも修正を依頼しました');
+  toast(chapDone ? `${lchLabel(g.c)} と完成に修正を依頼しました` : '完成にも修正を依頼しました');
   /* 読み直しを待つ間に別の動画へ移っていたら、その画面を開き直さない */
   await refreshAfterWrite(false, () => g.token === openSeq && Number(state.detail) === g.vid);
 }
@@ -10514,7 +10535,7 @@ function lchDlgRoot(){
   });
   root.addEventListener('change', e => {
     if (!lchDlg || !e.target.matches('[data-lchalso]')) return;
-    setText(root.querySelector('[data-lchdlg="go"]'), e.target.checked ? `${lchDlg.c} と完成に修正を依頼` : '修正を依頼');
+    setText(root.querySelector('[data-lchdlg="go"]'), e.target.checked ? `${lchLabel(lchDlg.c)} と完成に修正を依頼` : '修正を依頼');
   });
   return root;
 }
@@ -10536,14 +10557,14 @@ function lchOpenFix(it, x, btn){
   const v = `第${g.fin}版`, pub = lchPub(it);
   const noRev = '<div class="lchkv">完成の版を確かめられないので、ここでは完成は直せません。完成のタブで「修正を依頼」してください。</div>';
   const opt = g.fs === 'wait' ? (g.fin == null ? noRev : `<label class="lchopt"><input type="checkbox" data-lchalso><b>完成も直す</b><span>完成（${v}・承認待ち）にも、この指摘で修正を依頼します。選ばなければ完成は承認待ちのまま残り、完成を承認すると ${
-      esc(x.c)} の直しを待たずに公開されます。</span></label>`)
+      esc(lchLabel(x.c))} の直しを待たずに公開されます。</span></label>`)
     : g.fs === 'ok' ? `<div class="lchwarnbox"><b>完成（${v}）は承認済みです</b>章だけ差し戻しても、公開は止まりません${
       pub ? `（${esc(pub)} に公開の予定）` : ''}。</div><label class="lchopt"><input type="checkbox" data-lchalso><b>完成も直す</b><span>公開を止めるなら選んでください。完成にも、この指摘で修正を依頼します。</span></label>`
     : '';
   const root = lchDlgRoot();
   lchDlg = Object.assign(g, { btn });   /* 窓を開いた時点の組（完成の版もここで固定する） */
   root.innerHTML = `<div class="apvbox" role="dialog" aria-modal="true" aria-labelledby="lch-dlg-t">
-      <h2 id="lch-dlg-t">${esc(x.c)} の第${x.k}回の提出に修正を依頼しますか？</h2>
+      <h2 id="lch-dlg-t">${esc(lchLabel(x.c))} の第${x.k}回の提出に修正を依頼しますか？</h2>
       <p class="lchp">指摘 ${n}件${memo ? 'と全体へのメモ' : ''}を送ります。AI が直して、第${x.k + 1}回の提出で出し直します。</p>${opt}
       <div class="apvacts"><button type="button" class="btn" data-lchdlg="cancel">やめる</button>
         <button type="button" class="btn soft" data-lchdlg="go">修正を依頼</button></div></div>`;
@@ -10566,7 +10587,7 @@ async function lchSendFix(also){
   lchDraftDrop(g);
   if (also) { await lchAlsoFinal(g, body, true); return; }
   if (!r.cur) return;
-  toast(r.data && r.data.unchanged ? `${g.c} には同じ指摘を送ってあります` : `${g.c} に修正を依頼しました`);
+  toast(r.data && r.data.unchanged ? `${lchLabel(g.c)} には同じ指摘を送ってあります` : `${lchLabel(g.c)} に修正を依頼しました`);
   lchLoad(curItem, openSeq);
 }
 /* 完成の承認の確認の窓: 押す直前に章の状態を読み直す。画面に出していた状態と比べ、変わっていたら窓で知らせる（承認は止めない） */
@@ -10575,12 +10596,12 @@ async function lchApvRead(it){
   const shown = lch && lch.vid === it.id ? lch.rows : null, token = openSeq;
   const snap = { kind: 'read', n: ++lchN.read, token, vid: it.id };
   let got;
-  try { got = await lchFetch(it.id); } catch (_) { return { err: true }; }
+  try { got = await lchFetch(it); } catch (_) { return { err: true }; }
   if (!got.rows.length) return null;
   const was = c => (shown || []).find(s => s.c === c);
   const changed = shown ? got.rows.filter(r => { const o = was(r.c); return !o || o.k !== r.k || o.st !== r.st; })
     .map(r => { const o = was(r.c) || { k: 0, st: 'none' };
-      return `${r.c} ${LCH_STN[o.st]} → ${LCH_STN[r.st]}${o.k !== r.k && o.k && r.k ? `（第${o.k}回 → 第${r.k}回の提出）` : ''}`; }) : [];
+      return `${lchLabel(r.c)} ${LCH_STN[o.st]} → ${LCH_STN[r.st]}${o.k !== r.k && o.k && r.k ? `（第${o.k}回 → 第${r.k}回の提出）` : ''}`; }) : [];
   const res = { at: new Date(), rows: got.rows, changed };
   if (lthCurrent({ chap: snap })) { lch = { vid: it.id, token, at: res.at, rows: got.rows, revs: got.revs, err: false }; lchPaint(); }
   return res;
@@ -10589,7 +10610,7 @@ function lchApvHTML(c, rev){
   if (!c) return '';
   if (c.err) return '<div class="apvwarn">章の状態を読み直せませんでした。承認する前に、章のタブで今の状態を確かめてください</div>';
   const g = { fix: [], wait: [], ok: [], none: [] };
-  c.rows.forEach(r => g[r.st].push(r.c));
+  c.rows.forEach(r => g[r.st].push(lchLabel(r.c)));
   const rows = ['fix', 'wait', 'ok', 'none'].filter(k => g[k].length)
     .map(k => `<div class="lchsum">${lchTag(k)}<span>${esc(g[k].join('・'))}</span></div>`).join('');
   return `<div class="lchapv"><p class="lchp">押す直前に章の状態を読み直しました（${esc(fmtTime(c.at))}）。</p>${rows}${
