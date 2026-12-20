@@ -3375,21 +3375,17 @@ const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 /* ══ 定義 ═══════════════════════════════════════════════════════ */
-/* 検証だけの番組（experiment）の絵は検証タブ（PILOT_META）と同じにする（#604 A10） */
-const CH_ICON = {'buzz-zatsugaku':'🌏', 'dental':'🦷', 'rikiwaza':'🏗', 'experiment':'🧪', 'karakuri':'⚙️'};
-/* 番組の短い呼び名（番組の登録簿の display_label と同じ言葉・同じ順・#572）。共用素材の一覧の番組の列と
-   絞り込みに使う。ここに無い番組は DB の名前で出す */
-const CH_SHORT = {'buzz-zatsugaku':'雑学', 'dental':'歯科', 'rikiwaza':'力わざ', 'experiment':'検証', 'karakuri':'からくり'};
-/* 動画の番号の頭2文字 → 番組（各番組の config.json の episode_prefix の写し・#572）。共用素材の一覧の番組の列と絞り込みに使う。
-   ここに無い頭は、頭の2文字をそのまま番組の値と呼び名にする（黙って消さない） */
-const SEQ_CH = {'BZ':'buzz-zatsugaku', 'DT':'dental', 'RW':'rikiwaza', 'XP':'experiment', 'KR':'karakuri'};
-/* 検証だけを持つ番組（#551・05-experiment）。動画は 9000番台だけなので、自分のタブは常に空になる。
-   **タブには出さず、検証タブの集め先にだけ入れる**（store.pilotChannels）。登録簿にある番組だけを書く */
-const PILOT_ONLY_CH = new Set(['experiment']);
-/* 進行係を通らない番組（登録簿の dispatcher_mode が storage_only・#569）。登録簿にある番組だけを書く
-   （test_channel_registry.py が登録簿と突き合わせる）。この番組の動画と検証用の動画は、手元の提出の
-   入口から出し、**レビュー素材の置き場が動画ごとに1つ**になる（下の offDispatcherItem） */
-const STORAGE_ONLY_CH = new Set(['buzz-zatsugaku', 'dental', 'rikiwaza', 'experiment', 'karakuri']);
+/* 番組ごとの値は DB の番組の表（channels）の行から読む（#2127）。**番組の名前をこの画面に直に書かない**。
+   行は loadBootstrap が store.chRows に slug → 行で持つ。列: icon＝タブの絵（検証だけの番組は検証タブと同じ絵）／
+   display_label＝短い呼び名／episode_prefix＝動画の番号の頭2文字／pilot_only＝検証だけの番組／
+   dispatcher_mode＝storage_only なら進行係を通らない番組／idea_core_label＝ネタ案の芯の欄の見出し */
+const chRow = slug => (store.chRows && store.chRows[slug]) || {};
+/* 検証だけを持つ番組（#551）。動画は 9000番台だけなので、自分のタブは常に空になる。
+   **タブには出さず、検証タブの集め先にだけ入れる**（store.pilotChannels） */
+const isPilotOnlyCh = slug => chRow(slug).pilot_only === true;
+/* 進行係を通らない番組（#569）。この番組の動画と検証用の動画は、手元の提出の入口から出し、
+   **レビュー素材の置き場が動画ごとに1つ**になる（下の offDispatcherItem） */
+const isStorageOnlyCh = slug => chRow(slug).dispatcher_mode === 'storage_only';
 /* ── 検証用の動画（試作・検証）の見分け方 ──────────────────────────────
    番号の数字部が 9000 以上なら本編ではない。**見分け方はこの1か所だけ**（チャンネルの
    振り分けもここを通す）。検証用は各番組のタブ・在庫の数・
@@ -3410,7 +3406,7 @@ const isPilotSeq = seq => {
        完成動画が出来たら主画面の欄に出る。旧い置き場（storyboard/）は新しい置き場が空のときだけ読む
      ・仮組み＋静止画（storyboard）の承認待ちが、そのあとの完成の動きに追い越されたら数えない
      ・承認ポイントの呼び名（storyboard は「仮組み＋静止画」） */
-const offDispatcherItem = it => !!it && (isPilotSeq(it.seq) || STORAGE_ONLY_CH.has(it.channel));
+const offDispatcherItem = it => !!it && (isPilotSeq(it.seq) || isStorageOnlyCh(it.channel));
 const ONE_DIR = 'final';
 /* 読みに行く順番（Storage のフォルダ名）。**全番組で同じ**（オーナー決定）——
    動画の置き場1つ → 空なら旧い置き場。台本の承認ポイントだけは文章なので script/ のまま。
@@ -3423,8 +3419,6 @@ const PILOT_META = {icon:'🧪', name:'検証'};
    見分けられなかったので、青系は並びの最後へ回した（#604 A10） */
 const ACCENTS = ['var(--s1)','var(--s2)','var(--good)','var(--warn)','var(--stg5)'];
 const TINTS   = ['var(--s1-tint)','var(--s2-tint)','var(--good-tint)','var(--warn-tint)','var(--stage-bg)'];
-/* human_gates 列が無い旧DB向けの承認ゲートの既定（正本は DB の channels.human_gates。channelMeta の注記） */
-const CH_GATES = {'buzz-zatsugaku':['final'], 'dental':['final']};
 /* 承認ポイントの呼び名は工程の並び（SV_STEPS）の名前から取る（#637）。02・03 の storyboard は開始フレームを
    見る承認だったので「静止画」 */
 const GATE_LABEL = {script:'台本', storyboard:'静止画', final:'完成'};
@@ -3477,10 +3471,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/18 00:49';
+const BUILT_AT = '12/20 18:00';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '16f30ffc5ee7';
+const BUILT_HASH = '284e2b074afd';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3611,7 +3605,7 @@ function loadUI(){
 const store = { channels:[], accounts:[], byId:new Map(), core:{}, pending:{},
                 threads:{}, rework:{}, looks:{}, rvRev:{}, sbGone:{}, analytics:{}, assets:{},
                 /* 共用素材の一覧（#574）。開いたときに取る（⟳ で取り直す）。chNames は番組の名前 */
-                prodAssets:null, chNames:{},
+                prodAssets:null, chNames:{}, chRows:{}, chOrder:[],
                 /* 制作フローの図（#695）。開いたときに flow.json を取る（⟳ で取り直す） */
                 flow:null,
                 /* 検証用の動画が1本でもあるか（#523）。loadPilotFlag が入れる */
@@ -3664,39 +3658,43 @@ const chMeta = slug => {
              name: PILOT_META.name, gates: ['script', 'storyboard', 'final'] };
   }
   /* 検証だけの番組はタブの並びに無いので、色は検証タブと同じ固定の札にする（並びの色をずらさない） */
-  if (PILOT_ONLY_CH.has(slug)) {
+  if (isPilotOnlyCh(slug)) {
     const row = (store.pilotChannels || []).find(c => c.slug === slug) || {};
-    return { icon: CH_ICON[slug] || PILOT_META.icon, accent: 'var(--axis)', tint: 'var(--surface-2)',
+    return { icon: chRow(slug).icon || PILOT_META.icon, accent: 'var(--axis)', tint: 'var(--surface-2)',
              name: row.name || slug,
              gates: (Array.isArray(row.human_gates) && row.human_gates.length) ? row.human_gates
                   : ['storyboard', 'final'] };
   }
   const i = store.channels.findIndex(c => c.slug === slug);
   /* 人間の承認が要るゲートは DB（channels.human_gates・059・#385）が正本。
-     正本は各チャンネルの pipeline.json で、DB とはスクリプトが突き合わせる。
-     CH_GATES は human_gates 列が無い旧DB向けの既定だけ。 */
+     正本は各チャンネルの pipeline.json で、DB とはスクリプトが突き合わせる。 */
   const dbGates = (store.channels[i] || {}).human_gates;
-  return { icon: CH_ICON[slug] || '🎬', accent: ACCENTS[i % ACCENTS.length] || 'var(--s1)',
+  return { icon: chRow(slug).icon || '🎬', accent: ACCENTS[i % ACCENTS.length] || 'var(--s1)',
            tint: TINTS[i % TINTS.length] || 'var(--surface-2)',
            name: (store.channels[i] || {}).name || slug,
            gates: (Array.isArray(dbGates) && dbGates.length) ? dbGates
-                : (CH_GATES[slug] || ['script','storyboard','final']) };
+                : ['script','storyboard','final'] };
 };
 
 /* ══ データ取得 ═════════════════════════════════════════════════ */
 async function loadBootstrap(){
   const [chs, accs] = await Promise.all([
-    q(sb.from('channels').select('slug,name,project_dir,publish_time_jst,status,human_gates').order('slug')),
+    q(sb.from('channels').select('slug,name,project_dir,publish_time_jst,status,human_gates,'
+      + 'icon,display_label,episode_prefix,pilot_only,dispatcher_mode,idea_core_label').order('slug')),
     q(sb.from('accounts').select('slug,channel,platform,handle,url,is_primary,kpi_media_key,status'))
   ]);
   store.accounts = accs;
   /* 番組の名前（YouTube の口がまだ無い番組の名前も引けるように全部持つ） */
   store.chNames = Object.fromEntries(chs.map(c => [c.slug, c.name || c.slug]));
+  /* 番組ごとの値（chRow が引く）と、短い呼び名のある番組の並び（番組のフォルダの順＝登録簿の順。共用素材の一覧） */
+  store.chRows = Object.fromEntries(chs.map(c => [c.slug, c]));
+  store.chOrder = chs.filter(c => c.display_label)
+    .sort((a, b) => String(a.project_dir || '') < String(b.project_dir || '') ? -1 : 1).map(c => c.slug);
   /* 動画チャンネル＝YouTube アカウントを持つ稼働中チャンネル */
   const videoChs = chs.filter(c => c.status !== 'closed'
     && accs.some(a => a.channel === c.slug && a.platform === 'youtube'));
   /* タブに並べる番組と、検証タブが集める番組は別（検証だけの番組はタブに出さない・#551） */
-  store.channels = videoChs.filter(c => !PILOT_ONLY_CH.has(c.slug));
+  store.channels = videoChs.filter(c => !isPilotOnlyCh(c.slug));
   store.pilotChannels = videoChs;
   /* 前回開いていたチャンネル・タブを復元する。許可外・廃止済みなら黙って既定へ落とす */
   /* 検証用の動画が1本でもあるかだけを先に確かめる（タブを出すかどうかの判定に使う） */
@@ -4502,7 +4500,7 @@ function renderShell(){
      1本も見えない閲覧者には出さない（押しても空の画面しか出ないため） */
   const chList = chTabList();
   /* 番組の名前は、低い横長の画面（Duo の開いて横など）ではアイコンを外し、動画の番号の頭2文字（BZ・DT…）に替える（CSS の .chcode・.chicon） */
-  const chCode = slug => Object.keys(SEQ_CH).find(k => SEQ_CH[k] === slug);
+  const chCode = slug => chRow(slug).episode_prefix;
   const chLabelHTML = (slug, name) => { const k = chCode(slug);
     return k ? `<span class="chfull">${esc(name)}</span><span class="chcode">${k}</span>` : esc(name); };
   $('#chtabs').innerHTML = chList.map(c => {
@@ -5129,10 +5127,9 @@ function ideaModelInner(m, short){
 }
 /* 日本・海外の札（無ければ空） */
 const ideaOriginHTML = d => d.origin ? `<span class="iorg ${d.origin === '日本' ? 'jp' : 'os'}">${esc(d.origin)}</span>` : '';
-/* 芯の見出し。芯に入れる物は番組で違うので、見出しも番組で替える: 力わざは「意外な1文」、からくりは「題の案」、
-   雑学・歯科はネタ案を入れるコマンドの --hook と同じ1文なので「フック」。どれでもない番組は「芯」 */
-const IDEA_CORE_LABEL = {'rikiwaza':'意外な1文', 'karakuri':'題の案', 'buzz-zatsugaku':'フック', 'dental':'フック'};
-const ideaCoreLabel = it => (it && IDEA_CORE_LABEL[it.channel]) || '芯';
+/* 芯の見出し。芯に入れる物は番組で違うので、見出しも番組で替える（番組の表の idea_core_label。力わざは「意外な1文」、
+   からくりは「題の案」、雑学・歯科はネタ案を入れるコマンドの --hook と同じ1文なので「フック」）。無い番組は「芯」 */
+const ideaCoreLabel = it => (it && chRow(it.channel).idea_core_label) || '芯';
 /* 調べた日（動画の行を作った時刻）: 10/4(日) の形（零詰めなし・JST）。読めなければ空 */
 function ideaDay(iso){
   if (!iso) return '';
@@ -5958,7 +5955,7 @@ function initialRoute(){
   const r = parseHash();
   if (!r) return null;
   /* 検証だけの番組（#551）はタブを持たないので、検証タブを開いてからその番組の動画を引く */
-  const pilotOnly = PILOT_ONLY_CH.has(r.ch);
+  const pilotOnly = isPilotOnlyCh(r.ch);
   const known = pilotOnly ? pilotSlugs().includes(r.ch) : store.channels.some(c => c.slug === r.ch);
   if (!known) { history.replaceState({}, '', BASE_URL()); return null; }
   state.ch = pilotOnly ? PILOT_CH : r.ch;
@@ -12005,10 +12002,9 @@ const ASSET_KINDS = ['材質', '部品', '景色', '動きの型', '見せ方', 
 const AKIND_ALL = '*', AKIND_DEF = '見せ方';
 let assetKindPick = AKIND_DEF;
 const chName = slug => store.chNames[slug] || slug;
-/* 番組の短い呼び名と並び順（登録簿の順。無い番組は後ろ） */
-const chShort = slug => CH_SHORT[slug] || chName(slug);
-const CH_RANK = Object.keys(CH_SHORT);
-const chRank = slug => { const i = CH_RANK.indexOf(slug); return i < 0 ? CH_RANK.length : i; };
+/* 番組の短い呼び名（番組の表の display_label。無い番組は DB の名前）と並び順（store.chOrder＝登録簿の順。無い番組は後ろ） */
+const chShort = slug => chRow(slug).display_label || chName(slug);
+const chRank = slug => { const o = store.chOrder || [], i = o.indexOf(slug); return i < 0 ? o.length : i; };
 const byChRank = (a, b) => chRank(a) - chRank(b) || String(a).localeCompare(String(b));
 
 /* 押して絞り込む列（#572）。キーは state.assetsF のキー、値はボタンの言葉。種類の札の行の右に並べる。
@@ -12226,7 +12222,9 @@ function assetLooksHTML(looks, urls){
 }
 /* 使った動画の番号（重なりなし・番号の順）と、その番組（番号の頭2文字から・登録簿の順） */
 const usedSeqs = r => [...new Set(usedOf(r).map(u => String(u.seq)))].sort((a, b) => a.localeCompare(b));
-const seqCh = seq => { const p = String(seq || '').slice(0, 2).toUpperCase(); return SEQ_CH[p] || p; };
+/* 番号の頭2文字 → 番組（番組の表の episode_prefix）。無い頭は、頭の2文字をそのまま番組の値と呼び名にする（黙って消さない） */
+const seqCh = seq => { const p = String(seq || '').slice(0, 2).toUpperCase();
+  const c = Object.values(store.chRows || {}).find(r => r.episode_prefix === p); return c ? c.slug : p; };
 const usedChs = r => [...new Set(usedSeqs(r).map(seqCh))].sort(byChRank);
 /* 絞り込みの列ごとの行の値。使った動画が無い素材は、番組・使った動画とも ''（窓では「なし」） */
 function assetVals(r, col){
