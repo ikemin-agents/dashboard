@@ -219,7 +219,7 @@ body{background:var(--page); color:var(--ink); font-size:15px; line-height:var(-
 .chrow{display:flex; align-items:flex-end; gap:var(--sp-3); margin-top:var(--sp-3)}
 .chtabs{display:flex; gap:var(--sp-1); overflow-x:auto; scrollbar-width:none; min-width:0}
 .systabs{display:flex; gap:var(--sp-1); margin-left:auto; flex:0 0 auto}
-/* 共通画面（分析・素材DB・制作フロー）は上の行にだけ出す（下のナビ側は常に隠す） */
+/* 共通画面（ネタ案・分析・素材DB）は上の行にだけ出す（下のナビ側は常に隠す） */
 .navbtn.indep{display:none}
 .chtab.sys .lbl{margin-left:4px}
 .chtabs::-webkit-scrollbar{display:none}
@@ -232,7 +232,7 @@ body{background:var(--page); color:var(--ink); font-size:15px; line-height:var(-
 .chtab .chcode{display:none}
 .chtab[aria-selected="true"]{background:var(--surface-2); color:var(--ink); font-weight:650;
   border-color:var(--border-2); box-shadow:inset 0 2px 0 0 var(--chac)}
-/* チャンネル共通の画面（分析・素材DB・制作フロー）を見ている間は「いまチャンネルは効いていない」
+/* チャンネル共通の画面（ネタ案・分析・素材DB）を見ている間は「いまチャンネルは効いていない」
    ことを薄さで示す。ただし押せなくはしない（オーナー指摘: グレーアウトして
    元に戻れない）。押したらそのチャンネルの制作へ戻る＝ここが戻り道になる。 */
 /* ── チャンネル切替（スマホ）──────────────────────────────────────────
@@ -1807,62 +1807,6 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   color:var(--muted); font-size:var(--fs-2xs); border-top:1px solid var(--border-2);
   letter-spacing:.02em; line-height:1.7}
 
-/* ═══ 制作フロー（#695）══════════════════════════════════════════
-   横に工程（1列＝1つの係の仕事）・縦に項目。左の項目名と上の工程は貼り付け、表の箱の中で縦横に送る
-   （箱の高さを画面に合わせるので、ページを送らなくても見出しが残る）。色は既存の変数で、明暗どちらにも対応 */
-.fl-meta{display:flex; flex-wrap:wrap; gap:2px 14px; color:var(--muted); font-size:var(--fs-xs); margin:-10px 0 var(--sp-3)}
-.fl-tabs{display:flex; gap:var(--sp-2); margin:0 0 var(--sp-3); overflow-x:auto; scrollbar-width:none}
-.fl-tabs::-webkit-scrollbar{display:none}
-.fl-tab{flex:0 0 auto; font-family:inherit; font-size:var(--fs-sm); padding:5px 13px; border:1px solid var(--border);
-  border-radius:var(--r-pill); background:var(--surface-1); color:var(--ink-2); white-space:nowrap}
-.fl-tab[aria-selected="true"]{background:var(--ink); color:var(--page); border-color:var(--ink); font-weight:650}
-.fl-tab[disabled]{cursor:default; color:var(--muted)}
-.fl-later{margin-left:7px; font-size:var(--fs-2xs); border:1px solid var(--border); border-radius:var(--r-pill); padding:0 6px}
-.fl-wrap{overflow:auto; max-height:calc(100vh - 160px); min-height:320px;
-  border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface-1); box-shadow:var(--shadow-1)}
-/* 表の既定（1行に収める・見出しは大文字・行の地を変える）はこの表では外す */
-.fl-tbl{border-collapse:separate; border-spacing:0; width:max-content; font-size:var(--fs-xs); line-height:1.55}
-.fl-tbl th,.fl-tbl td{padding:8px 10px; border-bottom:1px solid var(--grid); border-right:1px solid var(--grid);
-  vertical-align:top; text-align:left; white-space:normal; width:184px; min-width:184px; max-width:184px;
-  overflow-wrap:anywhere}
-.fl-tbl tbody tr:last-child td,.fl-tbl tbody tr:last-child th{border-bottom:none}
-.fl-tbl tbody tr:hover td{background:transparent}
-.fl-tbl td.fl-span,.fl-tbl tbody tr:hover td.fl-span{width:auto; max-width:none; background:var(--stage-bg)}
-.fl-tbl thead th{position:sticky; top:0; z-index:2; background:var(--surface-3); color:var(--ink-2); font-weight:400;
-  font-size:var(--fs-xs); letter-spacing:normal; text-transform:none; padding:8px 10px; border-bottom:1px solid var(--grid)}
-.fl-tbl .fl-row{position:sticky; left:0; z-index:1; background:var(--surface-2); width:112px; min-width:112px; max-width:112px;
-  color:var(--ink-2); font-weight:700; font-size:var(--fs-2xs); letter-spacing:.04em}
-.fl-tbl thead .fl-row{z-index:3; background:var(--surface-3)}
-.fl-tbl thead th.fl-gate{background:var(--attn); color:var(--attn-ink)}
-.fl-tbl td.fl-gate,.fl-tbl tbody tr:hover td.fl-gate{background:color-mix(in srgb, var(--attn) 45%, transparent)}
-.fl-stage{display:block; font-size:var(--fs-2xs); color:var(--muted); margin-bottom:2px}
-.fl-tbl thead th.fl-gate .fl-stage{color:inherit}
-.fl-step{display:block; font-size:var(--fs-sm); font-weight:700; color:var(--ink)}
-.fl-tbl thead th.fl-gate .fl-step{color:var(--attn-ink)}
-.fl-ln{margin:0 0 3px}
-.fl-ln:last-child{margin-bottom:0}
-.fl-name{font-weight:700}
-.fl-id{color:var(--muted); font-family:ui-monospace,Consolas,monospace; font-size:var(--fs-2xs)}
-.fl-note,.fl-lab{color:var(--muted)}
-.fl-none{color:var(--muted)}
-.fl-tbl code,.fl-notes code{font-family:ui-monospace,Consolas,monospace; font-size:.92em; background:var(--surface-2);
-  border-radius:4px; padding:0 3px}
-.fl-b{display:inline-block; font-size:var(--fs-2xs); font-weight:700; line-height:1.6; padding:0 8px; margin:0 3px 0 2px;
-  border-radius:var(--r-pill); white-space:nowrap; vertical-align:1px}
-.fl-ln .fl-b:first-child{margin-left:0}
-.fl-b.fable, .fl-b.opus{background:var(--s1-tint); color:var(--s1-ink)}
-.fl-b.sonnet{background:var(--good-tint); color:var(--good-text)}
-.fl-b.human{background:var(--attn); color:var(--attn-ink)}
-.fl-b.main{background:var(--act-soft); color:var(--sub-ink)}
-.fl-b.tool{background:var(--surface-3); color:var(--ink-2)}
-.fl-notes{margin:var(--sp-3) 0 0; padding-left:18px; color:var(--ink-2); font-size:var(--fs-xs); line-height:1.7}
-.fl-notes li{margin:0 0 4px}
-.fl-foot{margin:var(--sp-2) 0 0; color:var(--muted); font-size:var(--fs-xs)}
-@media (max-width:680px){
-  .fl-tbl th,.fl-tbl td{width:156px; min-width:156px; max-width:156px; padding:7px 8px}
-  .fl-tbl .fl-row{width:92px; min-width:92px; max-width:92px}
-}
-
 @media (max-width:980px){
   .kpis{grid-template-columns:repeat(2,1fr)}
 }
@@ -1876,7 +1820,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   /* チャンネルは「いま見ているものだけ」を出し、押して切り替える（オーナー要望） */
   .chtabs{display:none}
   .chpickwrap{display:block}
-  /* 狭い画面でも共通画面（分析・素材DB・制作フロー）はチャンネルタブの右に置く（オーナー指定）。
+  /* 狭い画面でも共通画面（ネタ案・分析・素材DB）はチャンネルタブの右に置く（オーナー指定）。
      チャンネル名の場所を残すため、この2つは記号だけにして文字を畳む（読み上げと長押しの
      ためのラベルは title / aria-label に残す）。チャンネル側は詰めて横スクロールで逃がす */
   .chtab{padding:8px 10px; gap:5px}
@@ -3146,8 +3090,8 @@ a.btn{text-decoration:none}
    札が折り返して並ぶ分野の札は、上下の当たりが隣の行の札に掛からないよう、札を少し高くして行の間を空ける。
    390px 前後のスマホと 1024px 以上は今のまま */
 @media (min-width:441px) and (max-width:1023.98px){
-  :is(.iconbtn,.user,.okbtn,.seclink,.ifchip,.ifclear,.rgbtn,.hf,.fl-tab,a.ivl,.chchip,.dback,.sview .sv-ctrls-slot .cbtn){position:relative}
-  :is(.iconbtn,.user,.okbtn,.seclink,.mnav .navbtn,.chtab.sys,.ifchip,.ifclear,.rgbtn,.hf,.fl-tab,a.ivl,.chchip,
+  :is(.iconbtn,.user,.okbtn,.seclink,.ifchip,.ifclear,.rgbtn,.hf,a.ivl,.chchip,.dback,.sview .sv-ctrls-slot .cbtn){position:relative}
+  :is(.iconbtn,.user,.okbtn,.seclink,.mnav .navbtn,.chtab.sys,.ifchip,.ifclear,.rgbtn,.hf,a.ivl,.chchip,
     .dback,.sview .sv-ctrls-slot .cbtn)::after{
     content:''; position:absolute; top:min(0px, calc((100% - 44px) / 2)); bottom:min(0px, calc((100% - 44px) / 2));
     left:min(0px, calc((100% - 44px) / 2)); right:min(0px, calc((100% - 44px) / 2))}
@@ -3326,7 +3270,7 @@ details.lchmore summary{cursor:pointer; font-size:var(--fs-sm); font-weight:700}
         </div>
       </span>
     </div>
-    <!-- チャンネルタブの右に、チャンネルに依存しない画面（分析・素材DB・制作フロー）を並べる。
+    <!-- チャンネルタブの右に、チャンネルに依存しない画面（ネタ案・分析・素材DB）を並べる。
          別の入れ物にしてあるのは、チャンネル横断の画面を開いている間 .chtabs は
          「選べない（＝関係ない）」ものとして沈むため。同じ入れ物だと自分自身も押せなくなる。 -->
     <div class="chrow">
@@ -3345,7 +3289,6 @@ details.lchmore summary{cursor:pointer; font-size:var(--fs-sm); font-weight:700}
   <section class="view" id="view-ideas"></section>
   <section class="view" id="view-analytics"></section>
   <section class="view" id="view-assets"></section>
-  <section class="view" id="view-flow"></section>
   <!-- 共用素材の一覧のカードを押して開く中身の窓（中身は openAdlg が描く） -->
   <div class="adlg" id="adlg" hidden></div>
   <!-- 中身の窓の画を押して開く、画だけの拡大（中身は openAzoom が描く） -->
@@ -3471,10 +3414,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/20 18:00';
+const BUILT_AT = '12/20 22:12';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '284e2b074afd';
+const BUILT_HASH = '91650eafd28f';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3606,8 +3549,6 @@ const store = { channels:[], accounts:[], byId:new Map(), core:{}, pending:{},
                 threads:{}, rework:{}, looks:{}, rvRev:{}, sbGone:{}, analytics:{}, assets:{},
                 /* 共用素材の一覧（#574）。開いたときに取る（⟳ で取り直す）。chNames は番組の名前 */
                 prodAssets:null, chNames:{}, chRows:{}, chOrder:[],
-                /* 制作フローの図（#695）。開いたときに flow.json を取る（⟳ で取り直す） */
-                flow:null,
                 /* 検証用の動画が1本でもあるか（#523）。loadPilotFlag が入れる */
                 pilot:{has:false},
                 /* ネタ案のページ（#1856）。番組ごとの、ネタ案のまとまりに入る行の全部（loadIdeas。⟳・書き込みで取り直す） */
@@ -3638,10 +3579,7 @@ const VIEWS = [
   /* 共用素材の一覧。読むだけ。
      AI の残量・請求・gen-farm・制作の詰まりは PC のステータス画面で見る。
      素材は番組で閲覧を分けない表なので、全チャンネル可の人にだけ出す（共同運営者は制作と分析のまま） */
-  {key:'assets',    icon:'🧱', label:'素材DB', chIndep:true, fullOnly:true},
-  /* 制作フロー（#695）。Blender 制作の全体の構成（動画ごとの状態ではない）。中身は公開のときに道具が正本から作る
-     flow.json を読むだけ。全番組を見られる人にだけ出す。名前は縮めない（スマホでは札の列を横に送る） */
-  {key:'flow',      icon:'🧭', label:'制作フロー', chIndep:true, fullOnly:true}
+  {key:'assets',    icon:'🧱', label:'素材DB', chIndep:true, fullOnly:true}
 ];
 /* ── 権限（#208）─────────────────────────────────────────────────
    state.me は dashboard_me() RPC の戻り値（{display_name, channels, full_access}）。
@@ -4529,7 +4467,7 @@ function renderShell(){
       }).join('')}</div>` : ''}</details>`;
   })();
 
-  /* チャンネルに依存しない画面（ネタ案・分析・素材DB・制作フロー）はチャンネルタブの右へ（オーナー要望・#1904）。
+  /* チャンネルに依存しない画面（ネタ案・分析・素材DB）はチャンネルタブの右へ（オーナー要望・#1904）。
      ナビ（#nav・スマホは一番上の行の #mnav）はそのチャンネルの制作（ショート／長尺）だけにして、2つの軸を混ぜない。
      スマホではこの札は記号だけにして文字を畳む（CSS）。 */
   $('#systabs').innerHTML = views.filter(v => v.chIndep).map(v =>
@@ -4595,8 +4533,8 @@ function renderShell(){
    比べる」ことで気づけるようにする。違っていればバナーを出して再読込を促す。 */
 /* 起動時の1回だけでは、画面を開いたまま何時間も置いたときに気づけない（#523）。
    5分おき・タブが前面に戻ったとき・詳細を開くときにも確かめる。
-   比べるのは公開時刻でなく**画面ファイルの中身の印**（BUILT_HASH）。公開は係の定義や手順書を直しただけでも
-   走る（制作フローの図を作り直すため）ので、時刻で比べると画面が変わっていなくても帯が出てしまう。
+   比べるのは公開時刻でなく**画面ファイルの中身の印**（BUILT_HASH）。公開は画面の部品に隠れる範囲の正本を直しただけでも
+   走る（その写しを作り直すため）ので、時刻で比べると画面が変わっていなくても帯が出てしまう。
    中身が同じなら黙る。公開された側に印が無い（古い公開の道具）ときだけ時刻で比べる。
    ⚠️ **勝手に読み込み直さない**——指摘を書いている最中に画面が作り直されると手が止まる。
    知らせるだけにして、書きかけが残ることを文言に添える（下書きは端末に控えてある）。 */
@@ -7360,7 +7298,7 @@ async function submitTapChanges(box, key){
 /* 動画と同じフォルダに置かれるシーンの素材表。内部ファイルなので素材の一覧には出さない */
 const RE_MATERIALS = /^materials_v(\d+)\.json$/i;
 /* 工程の並び（#570・オーナー決定）。**全番組で同じ13個**を同じ順に並べ、使わない工程は
-   一覧の印で斜線にする（並びは崩さない）。制作フロー図（dashboard/tools/build_flow.py）も承認ポイントの名前をここから読む。
+   一覧の印で斜線にする（並びは崩さない）。
      name    … 工程の名前（用語集にある言葉は正式名で書く）
      gate    … 承認ポイント（◆ を付ける）
      offOnly … 進行係を通らない動画だけが使う（02・03 の本編では「この番組では なし」）
@@ -12472,89 +12410,6 @@ async function replayApproveOutbox(){
   if (msgs.length) toast(msgs.join(' ／ '));
 }
 
-/* ══ 制作フロー（#695）═══════════════════════════════════════════
-   作り方（作業場の構成）ごとの制作の全体の構成（横に工程・縦に項目）を札で切り替える。中身は公開のときに道具が正本
-   （係の定義・監督の手順書・番組の工程表）から作る flow.json を読むだけで、この画面に表を書かない。形の正本は README の
-   「制作フローの札」。flows の1つ＝札1つ。1マス＝行の並び、1行＝文字のかけら（k: name 太字・id 識別子・note 薄字・
-   label 見出し・badge 札）。字の中の `…` は等幅 */
-const FLOW_URL = 'flow.json';
-const FLOW_TONES = ['fable', 'opus', 'sonnet', 'main', 'human', 'tool'];
-let flowKey = null;   /* 選んでいる札（flows の key）。無ければ最初の札 */
-async function loadFlow(){
-  if (store.flow) return store.flow;
-  const res = await fetch(FLOW_URL + '?_=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) throw new Error(res.status === 404 ? '制作フローの図がまだありません（公開のときに作ります）'
-                                                  : `制作フローの図を読めません（${res.status}）`);
-  const f = await res.json();
-  /* 形を確かめる（札ごとに、列の数と、各行のマスの数・まとめたマスの幅の合計が合わない図は描かない） */
-  const okFlow = g => {
-    const n = g && Array.isArray(g.cols) ? g.cols.length : 0;
-    return n > 0 && g.key && Array.isArray(g.rows) && g.rows.every(r =>
-      r.spans ? r.spans.reduce((a, s) => a + (s.n | 0), 0) === n : Array.isArray(r.cells) && r.cells.length === n);
-  };
-  const ok = f && f.v === 2 && Array.isArray(f.flows) && f.flows.length > 0 && f.flows.every(okFlow);
-  if (!ok) throw new Error('制作フローの図の形が違います');
-  store.flow = f;
-  return f;
-}
-const flowText = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
-function flowSpan(s){
-  const t = flowText(s && s.t);
-  if (s.k === 'badge') return `<span class="fl-b ${FLOW_TONES.includes(s.tone) ? s.tone : 'tool'}">${t}</span>`;
-  if (s.k === 'name') return `<b class="fl-name">${t}</b>`;
-  if (s.k === 'id') return `<span class="fl-id">${t}</span>`;
-  if (s.k === 'note') return `<span class="fl-note">${t}</span>`;
-  if (s.k === 'label') return `<span class="fl-lab">${t}</span>`;
-  return t;
-}
-const flowLines = lines => (lines && lines.length)
-  ? lines.map(ln => `<div class="fl-ln">${(ln || []).map(flowSpan).join('')}</div>`).join('')
-  : '<span class="fl-none">—</span>';
-function flowHTML(all){
-  const f = all.flows.find(g => g.key === flowKey) || all.flows[0];
-  const tabs = all.flows.map(g =>
-    `<button type="button" class="fl-tab" role="tab" data-flow="${esc(g.key)}" aria-selected="${g === f ? 'true' : 'false'}">${flowText(g.label)}</button>`).join('')
-    + (all.later || []).map(t =>
-    `<button type="button" class="fl-tab" disabled aria-disabled="true">${flowText(t)}<span class="fl-later">後で</span></button>`).join('');
-  const head = `<tr><th class="fl-row" scope="col">工程 →</th>${f.cols.map(c =>
-    `<th scope="col"${c.gate ? ' class="fl-gate"' : ''}>${c.stage && c.stage !== c.name ? `<span class="fl-stage">${flowText(c.stage)}</span>` : ''}`
-    + `<span class="fl-step">${c.gate ? '◆ ' : ''}${flowText(c.name)}</span></th>`).join('')}</tr>`;
-  const body = f.rows.map(r => `<tr><th class="fl-row" scope="row">${flowText(r.label)}</th>${r.spans
-    ? r.spans.map(s => `<td${s.n > 1 ? ` colspan="${s.n}" class="fl-span"` : ''}>${flowLines(s.lines)}</td>`).join('')
-    : r.cells.map((lines, i) => `<td${f.cols[i].gate ? ' class="fl-gate"' : ''}>${flowLines(lines)}</td>`).join('')}</tr>`).join('');
-  const notes = (f.notes || []).map(ln => `<li>${ln.map(flowSpan).join(' ')}</li>`).join('');
-  return `
-    <div class="pagehead"><div class="eyebrow">制作フロー</div><h1>🧭 ${flowText(f.title)}</h1></div>
-    <div class="fl-meta"><span>${flowText((f.programs || []).join('・'))}</span>
-      <span>係の定義 ${f.agents | 0}本・監督の手順書・番組の工程表から描く</span>
-      <span>描いた時刻 ${flowText(all.built_at)}</span></div>
-    <div class="fl-tabs" role="tablist" aria-label="作り方">${tabs}</div>
-    <div class="fl-wrap"><table class="fl-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>
-    ${notes ? `<ul class="fl-notes">${notes}</ul>` : ''}
-    <p class="fl-foot">この画面は人が書きません。係の定義・監督の手順書・番組の工程表を、ダッシュボードを公開するたびに読んで描きます。</p>`;
-}
-async function renderFlow(){
-  const el = $('#view-flow');
-  if (!store.flow) el.innerHTML = loading();
-  let f;
-  try { f = await loadFlow(); } catch (e) { el.innerHTML = errBox(e.message); return; }
-  const paint = () => {
-    el.innerHTML = flowHTML(f);
-    el.querySelectorAll('.fl-tab[data-flow]').forEach(b => b.addEventListener('click', () => { flowKey = b.dataset.flow; paint(); }));
-    fitFlow();
-  };
-  paint();
-}
-/* 表の箱の高さを、ページを送らずに画面の下端まで届く高さにする。ページを送ると箱の見出しが上の帯の下に隠れるため
-   （箱の中で縦横に送れば、上の工程と左の項目名は残る）。開いたときと画面の大きさが変わったときに合わせる */
-function fitFlow(){
-  const w = document.querySelector('#view-flow.active .fl-wrap');
-  if (!w) return;
-  const top = w.getBoundingClientRect().top + window.scrollY;
-  w.style.maxHeight = Math.max(320, Math.floor(window.innerHeight - top - 16)) + 'px';
-}
-window.addEventListener('resize', () => { if (state.view === 'flow') fitFlow(); });
-
 /* ══ 描画オーケストレーション ═══════════════════════════════════ */
 /* 進捗マトリクスのページスクロール用: サイトヘッダー(.topbar＝トップバー＋ナビ)の実高さと
    マトリクス2段ヘッダーの1段目高さを実測し CSS 変数へ反映（sticky thead の top オフセット・#204）。 */
@@ -12574,7 +12429,6 @@ async function render(){
     else if (state.view === 'ideas')     await renderIdeas();
     else if (state.view === 'analytics') await renderAnalytics();
     else if (state.view === 'assets')    await renderAssets();
-    else if (state.view === 'flow')      await renderFlow();
     state.lastSync = new Date().toISOString();
   } catch (e) {
     $('#view-' + state.view).innerHTML = errBox(e.message);
@@ -12588,7 +12442,6 @@ async function render(){
 
 async function reloadAll(){
   clearVideoCaches(); store.analytics = {}; store.assets = {}; store.prodAssets = null;
-  store.flow = null;
   state.busy = true; renderShell();
   try { await loadBootstrap(); } catch (e) { toast('再読み込みに失敗: ' + e.message); }
   await render();
@@ -12659,7 +12512,7 @@ document.addEventListener('click', e => {
     state.ch = chBtn.dataset.ch; state.open = null; closeDetail(); resetStockFilters();
     /* ショート／長尺は番組ごとの覚え（fmtBy）のまま＝その番組で前に開いていた方が開く（#1904） */
     if (state.ch !== PILOT_CH) state.lastCh = state.ch;
-    /* チャンネル共通の画面（ネタ案・分析・素材DB・制作フロー）から押したときは、そのチャンネルの制作へ戻す。
+    /* チャンネル共通の画面（ネタ案・分析・素材DB）から押したときは、そのチャンネルの制作へ戻す。
        戻り道が無いと「押しても何も起きない」ように見える（オーナー指摘） */
     const cur = VIEWS.find(v => v.key === state.view);
     if (cur && cur.chIndep) state.view = 'stock';
@@ -12675,7 +12528,7 @@ document.addEventListener('click', e => {
     }
     return;
   }
-  /* 画面の切り替え。ナビ（番組の中の画面）と、チャンネルタブ右の共通タブ（ネタ案・分析・素材DB・制作フロー）の両方 */
+  /* 画面の切り替え。ナビ（番組の中の画面）と、チャンネルタブ右の共通タブ（ネタ案・分析・素材DB）の両方 */
   const navBtn = e.target.closest('.navbtn[data-view], .chtab[data-view]');
   if (navBtn) {
     /* ネタ案のページを開くときは、いま選んでいる番組のネタ案から（#1904。開いたまま押し直したときは選び直さない） */
@@ -12907,7 +12760,6 @@ $('#loginform').addEventListener('submit', async ev => {
 async function signOut(){
   await sb.auth.signOut();
   clearVideoCaches(); store.analytics = {}; store.assets = {}; store.prodAssets = null;
-  store.flow = null;
   store.channels = []; store.pilotChannels = []; store.accounts = [];
   state.user = null; state.me = null; state.ch = null; state.view = 'stock'; state.stockPage = 0;
   showLogin();
