@@ -3437,10 +3437,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/24 00:25';
+const BUILT_AT = '12/24 00:32';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '8f8ec797c466';
+const BUILT_HASH = 'b8b438e7bc9a';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3869,20 +3869,21 @@ async function loadPending(ch, force){
   }
   /* ネタの仕分け待ち（#314）はゲートを持たないので上の展開に乗らない。左ナビのバッジは
      「あなたが動く番」の総数を出したいので、別に1本だけ数える（件数だけ・行は引かない）。 */
-  /* 長尺の行（没は除く）が1つでもあるか（#1899）。あれば制作のタブとネタ案のページをショートと長尺に分け、仕分け待ちも長尺の数を別に引く。
-     引けなければ分けない（今までの見え方） */
+  /* ショートと長尺の行（没は除く）が両方あるか（#1899）。あれば制作のタブとネタ案のページをショートと長尺に分け、仕分け待ちも長尺の数を別に引く。
+     長尺しか無い番組は分けない（分けると最初に空のショートが開く）。引けなければ分けない */
   const headN = () => scopeCh(sb.from('v_dashboard_list').select('id', { count: 'exact', head: true }), ch);
-  const [{ count: triageN }, { count: longN }, { count: triageLongN }] = await Promise.all([
+  const [{ count: triageN }, { count: longN }, { count: triageLongN }, { count: shortN }] = await Promise.all([
     headN().eq('stage_key', 'triage'),
     headN().eq('format', 'long').neq('stage_key', 'dropped'),
-    headN().eq('stage_key', 'triage').eq('format', 'long')]);
+    headN().eq('stage_key', 'triage').eq('format', 'long'),
+    headN().neq('format', 'long').neq('stage_key', 'dropped')]);
   /* 監督の答え待ち（#1835）も「あなたの番」なので数える。作業の記録がある動画なので上の承認待ちとは重ならない。
      仕分け待ちの答え待ちは一覧で仕分けのまとまりに入り、上の仕分けの件数に入っているので数えない（sectionOf と同じ） */
   const ask = (await loadAsk(ch, null)).filter(it => it.stage !== 'triage');
 
   const byAt = (a, b) => new Date(a.at) - new Date(b.at);
   store.pending[ch] = { rv: rv.sort(byAt), rc: rc.sort(byAt), triage: triageN || 0, ask: ask.length,
-                        hasLong: (longN || 0) > 0, triageLong: triageLongN || 0, askLong: ask.filter(isLongRow).length };
+                        hasLong: (longN || 0) > 0 && (shortN || 0) > 0, triageLong: triageLongN || 0, askLong: ask.filter(isLongRow).length };
   return store.pending[ch];
 }
 /* 件数は fmt（'short' / 'long'）を渡すとそのタブの行だけ、渡さなければ番組の全部（チャンネルタブ・#1899） */
@@ -3898,7 +3899,7 @@ const pendingCount = (ch, fmt) => new Set(pendingList(ch, fmt).map(r => r.item &
    一覧の「あなたの番」の2つのまとまり（承認待ち・答え待ち／ネタの仕分け）の件数の和と同じ数え方 */
 const youCount = (ch, fmt) => pendingCount(ch, fmt) + askCount(ch, fmt) + triageCount(ch, fmt);
 /* ── ショートと長尺のタブ（#1899）────────────────────────────────────
-   videos.format が 'long' の行（没は除く）が1つでもある番組だけ、制作のタブとネタ案のページをショートと長尺に分ける（hasLong は
+   ショートと長尺（videos.format が 'long'）の行（没は除く）が両方ある番組だけ、制作のタブとネタ案のページをショートと長尺に分ける（hasLong は
    loadPending が数える。取れる前・取れなかったときは分けない）。fmtOf＝その番組でいま開いているタブの形（分けない番組は null） */
 const hasLong = ch => !!(((store.pending || {})[ch] || {}).hasLong);
 const fmtOf = ch => hasLong(ch) ? ((state.fmtBy || {})[ch] === 'long' ? 'long' : 'short') : null;
