@@ -3437,10 +3437,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/24 00:16';
+const BUILT_AT = '12/24 00:25';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '4ce8c5ef200d';
+const BUILT_HASH = '8f8ec797c466';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -6149,7 +6149,7 @@ function paintZones(el){
    操作バーは画面の下半分のタップを吸ってしまい、「気になる場所を指す」ができないため。
    ⚠️ crossorigin はサムネイルの切り出し（canvas）に要るが、これを付けたせいで動画が
    読めなくなる取りこぼしがありうるので、armTap 側に「外して読み直す」退避を置いてある。 */
-const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];   /* 再生の速さの選択肢 */
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3];   /* 再生の速さの選択肢 */
 function videoBlockHTML(f, tapMode){
   if (!f.url) return `<div class="asset">${assetHead(f)}
     <div class="afiles">この動画の署名URLを取得できませんでした</div></div>`;
