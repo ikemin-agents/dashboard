@@ -1344,6 +1344,14 @@ tr.dropped td{color:var(--muted)}
 /* 押してある間（Shorts の重ね表示・音量の枠が開いている・消音中）の見た目 */
 .cbtn[aria-pressed="true"],.cbtn[aria-expanded="true"]{background:var(--act-soft); color:var(--sub-ink);
   border-color:var(--act-line); box-shadow:inset 0 0 0 1px var(--act-line)}
+/* 再生の速さ: 見えるのは札の字だけで、上に透明な select を重ねて端末の選ぶ画面を開く
+   （字を 16px にしておくと、iPhone が押したときに画面を拡大しない） */
+.crate{position:relative; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  box-sizing:border-box; font-variant-numeric:tabular-nums}
+.crate select{position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; font-size:16px}
+.crate select option{color:#0b0b0b; background:#fff}
+.crate:focus-within{outline:2px solid var(--act); outline-offset:1px}
+.crate.on{font-weight:700; box-shadow:inset 0 0 0 1px currentColor}
 /* 音量: 🔊 を押すとその上に小さな枠が開き、縦のつまみ（上が 100）と消音の切り替えが出る。
    もう一度押す・枠の外を押す・Esc で閉じる。画面の外に出そうなら JS が左右にずらす（--dx）・下に開く（.down） */
 .cvolwrap{position:relative; display:inline-flex; flex:0 0 auto}
@@ -2609,6 +2617,9 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   /* いまの位置／全体の長さ。重ねた帯の上なので白で出す */
   .sview .sv-ctrls-slot .ctime{display:block; margin-left:6px; color:#fff; white-space:nowrap}
 
+  /* 幅 380px 以下は、速さの札が入るぶん再生の棒を短くする */
+  @media (max-width:380px){ .sview .sv-ctrls-slot .seek{min-width:36px} }
+
   /* ── タブ（素材・台本・指摘）。もう一度押すと閉じる。出すのは下の帯が無い見るだけの画面だけ ── */
   .sview .sv-mtabs{grid-area:tabs; display:flex; gap:6px; padding:4px 8px 6px;
     border-bottom:1px solid var(--border-2)}
@@ -3426,10 +3437,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/24 00:09';
+const BUILT_AT = '12/24 00:16';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'a3c98a3e948d';
+const BUILT_HASH = '4ce8c5ef200d';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -6138,6 +6149,7 @@ function paintZones(el){
    操作バーは画面の下半分のタップを吸ってしまい、「気になる場所を指す」ができないため。
    ⚠️ crossorigin はサムネイルの切り出し（canvas）に要るが、これを付けたせいで動画が
    読めなくなる取りこぼしがありうるので、armTap 側に「外して読み直す」退避を置いてある。 */
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];   /* 再生の速さの選択肢 */
 function videoBlockHTML(f, tapMode){
   if (!f.url) return `<div class="asset">${assetHead(f)}
     <div class="afiles">この動画の署名URLを取得できませんでした</div></div>`;
@@ -6166,6 +6178,8 @@ function videoBlockHTML(f, tapMode){
         <div class="knob" data-knob style="left:0"></div>
       </div>
       <span class="ctime" data-ctime>0:00.0 / 0:00.0</span>
+      <span class="cbtn crate" data-crate><span data-ratelb aria-hidden="true">1×</span><select data-rate
+        aria-label="再生の速さ">${RATES.map(r => `<option value="${r}">${r}×</option>`).join('')}</select></span>
       <span class="cvolwrap" data-cvolwrap>
         <button class="cbtn" type="button" data-cbtn="mute" aria-label="音量" aria-haspopup="dialog"
                 aria-expanded="false">🔊</button>
@@ -6418,6 +6432,25 @@ function armVideoBar(el){
   });
   $$('[data-cbtn="back"]').addEventListener('click', () => { v.currentTime = Math.max(0, v.currentTime - 0.5); });
   $$('[data-cbtn="fwd"]').addEventListener('click', () => { v.currentTime = Math.min(dur(), v.currentTime + 0.5); });
+  /* 再生の速さ。選んだ速さはこの端末に覚えておき、次に開いた動画にも効かせる。
+     defaultPlaybackRate にも入れるのは、動画を読み直すと playbackRate がその値に戻るため */
+  const rate = $$('[data-rate]'), rateLb = $$('[data-ratelb]'), rateBox = $$('[data-crate]');
+  if (rate) {
+    const setRate = x => {
+      v.defaultPlaybackRate = v.playbackRate = x;
+      rate.value = String(x);
+      rateLb.textContent = x + '×';
+      rateBox.classList.toggle('on', x !== 1);
+    };
+    let x0 = 1;
+    try { x0 = Number(localStorage.getItem('dash.rate')); } catch (_) {}
+    setRate(RATES.includes(x0) ? x0 : 1);
+    rate.addEventListener('change', () => {
+      setRate(Number(rate.value));
+      try { localStorage.setItem('dash.rate', rate.value); } catch (_) {}
+      rate.blur();   /* 続けてスペースキーで再生／一時停止できるように */
+    });
+  }
   /* 音量。🔊 を押すとその上に小さな枠が開き、縦のつまみ（0〜100）と消音の切り替えが出る。
      もう一度押す・枠の外を押す・Esc で閉じる。決めた音量はこの端末に覚えておき、次に開いた動画にも効かせる。
      iPhone・iPad は端末の音量ボタンだけが効く作りなので、つまみを動かしても変わらない */
@@ -8522,6 +8555,7 @@ function svApplyRef(){
 function svLinkRef(){
   if (!sv || !sv.refSrc || !sv.refLoadOK || !sv.ctl) return;
   const v = sv.ctl.video, rv = sv.refvid;
+  if (rv.playbackRate !== v.playbackRate) rv.playbackRate = v.playbackRate;
   const d = (rv.duration && isFinite(rv.duration)) ? rv.duration : 0;
   const s = svSceneByN(sv.curN);
   if (!d || !s) return;
@@ -9229,7 +9263,7 @@ async function armScene(node, files, pre){
 
   /* 完成動画が親。参照動画は再生・停止・シークに付いていく */
   const v = ctl.video;
-  for (const ev of ['play', 'pause', 'seeked', 'timeupdate']) v.addEventListener(ev, svLinkRef);
+  for (const ev of ['play', 'pause', 'seeked', 'timeupdate', 'ratechange']) v.addEventListener(ev, svLinkRef);
   v.addEventListener('timeupdate', () => {
     sv.manual = false;
     svSyncScene();
