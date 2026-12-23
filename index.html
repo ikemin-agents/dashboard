@@ -256,6 +256,15 @@ body{background:var(--page); color:var(--ink); font-size:15px; line-height:var(-
   border-radius:var(--r-sm); padding:10px 12px; white-space:nowrap}
 .chitem:hover,.chitem:focus-visible{background:var(--surface-2)}
 .chitem .cdot{width:9px; height:9px; border-radius:3px; flex:0 0 auto}
+/* 「ほかの番組」（#2156）: 休みの番組（channels.status が paused）と検証を入れる。どの幅でも出す。
+   形は .chpick を借り、休みの番組を開いているとき（.on）だけ選んだ見た目にする */
+.chmorewrap{position:relative; flex:0 1 auto; min-width:0}
+.chmorewrap:empty{display:none}
+.chmore>.chcur{max-width:100%}
+.chmore:not(.on)>.chcur{background:transparent; box-shadow:none; font-weight:400; color:var(--ink)}
+.chmore>.chcur:hover{background:var(--surface-2)}
+.chmore .chcode{display:none}
+.chmore .mlb{overflow:hidden; text-overflow:ellipsis}
 body[data-chindep="1"] .chtabs{opacity:.6}
 /* 薄くするのは「いま見ているチャンネル」の見出し（summary）だけ（#533）。囲みごと薄くすると
    開いたメニューまで半透明になり、元に戻す手が :hover しか無いのでスマホでは戻せなかった。 */
@@ -3010,6 +3019,8 @@ a.btn{text-decoration:none}
   /* 番組のタブは色の印と動画の番号の頭2文字だけ（アイコンと名前は出さない） */
   .chtab .chfull,.chtab .chicon{display:none}
   .chtab .chcode{display:inline}
+  .chmore .chfull{display:none}
+  .chmore .chcode{display:inline}
 }
 /* ヘッダの「制作ダッシュボード」と右の「最終読込」の間に 300px ほど空きがある幅（900px 以上）だけ、上の1行をヘッダへ重ねる */
 @media (orientation:landscape) and (min-width:900px) and (max-width:1199.98px) and (max-height:700px){
@@ -3278,6 +3289,7 @@ details.lchmore summary{cursor:pointer; font-size:var(--fs-sm); font-weight:700}
            広い画面では下の .chtabs（横並びのタブ）に切り替わる（CSS で出し分け） -->
       <div class="chpickwrap" id="chpick"></div>
       <div class="chtabs" id="chtabs" role="tablist" aria-label="チャンネル"></div>
+      <div class="chmorewrap" id="chmore"></div>
       <div class="systabs" id="systabs" role="tablist" aria-label="チャンネル共通の画面"></div>
     </div>
   </div>
@@ -3414,10 +3426,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/20 22:12';
+const BUILT_AT = '12/23 23:58';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '91650eafd28f';
+const BUILT_HASH = '3adce076ffc5';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3506,6 +3518,8 @@ const state = {
   /* ネタ案のページ（共通のタブ・#1904）で見ている番組。開くたびに、いま選んでいる番組（検証なら lastCh）から決める（ideaChPick）。
      lastCh＝最後に選んだ普通の番組（検証ではない番組） */
   ideaCh:null, lastCh:null,
+  /* 休みの番組の札を出しているか（#2156）。ネタ案と分析で別に持つ */
+  restOpen:{},
   /* 一覧の並べ替えとページ（#637）。文字の検索（#1904）と工程の絞り込み（#1835）は外した・没は出さない */
   stockSort:null, stockPage:0, detail:null, open:null,
   /* 分析タブ: 推移グラフの期間（日数・0=全部）・動画別の成績の並べ替え・「表で見る」の開閉・
@@ -3640,8 +3654,10 @@ async function loadBootstrap(){
   const ui = loadUI();
   if (!state.ch && ui.ch && chExists(ui.ch)) state.ch = ui.ch;
   if (!state.ch || !chExists(state.ch)) {
-    state.ch = store.channels.length ? store.channels[0].slug : null;
+    state.ch = (chShown().act[0] || {}).slug || null;
   }
+  /* 分析は、休みの番組を最初は消しておく（人が押して変えた分は残す） */
+  for (const c of chShown().rest) if (!(c.slug in state.anaOff)) state.anaOff[c.slug] = true;
   if (ui.view && visibleViews().some(v => v.key === ui.view)) state.view = ui.view;
   /* 番組ごとのショート／長尺（#1904）。覚えるのは 'long' だけ（無ければショート） */
   state.fmtBy = {};
@@ -4404,6 +4420,19 @@ function chTabList(){
   if (hasPilot()) list.push({ slug: PILOT_CH, name: PILOT_META.name });
   return list;
 }
+/* 休みの番組（#2156）。DB の番組の表 channels.status が paused */
+const isPausedCh = slug => chRow(slug).status === 'paused';
+/* 上に出す番組（act）と「ほかの番組」に入れる番組（rest）に分ける。検証は、しまう番組があるときだけ一緒に入れる。
+   休みの番組が無い・見える番組が全部休み（歯科だけ見える共同運営者など）のときは、しまわず全部を上に出す */
+function chShown(){
+  const list = chTabList(), real = list.filter(c => c.slug !== PILOT_CH);
+  const act = real.filter(c => !isPausedCh(c.slug));
+  if (!act.length || act.length === real.length) return { act: list, rest: [] };
+  return { act, rest: list.filter(c => !act.includes(c)) };
+}
+/* ネタ案と分析の「ほかの番組」の札。open＝休みの番組の札を出している */
+const restBtnHTML = (key, cls, open) =>
+  `<button type="button" class="${cls}" data-restopen="${key}" aria-expanded="${open}">${open ? 'ほかの番組をしまう' : 'ほかの番組 ▸'}</button>`;
 /* 番組の中の画面のナビ（#nav・#mnav）の中身。いまは制作1つだけなので、ナビごと出さない（renderShell の solonav）。
    ショート／長尺は一覧の上の切り替え（stockFmtInner）、ネタ案は共通のタブ（#1904）。件数はチャンネルタブに出す */
 function navTabsHTML(views){
@@ -4433,10 +4462,9 @@ function renderShell(){
     const n = youCount(slug);
     return n ? `<span class="badge">${n}</span>` : '';
   };
-  const stockBadge = chBadge(state.ch);
   /* 検証用の動画があるときだけ、チャンネルの並びの最後に「検証」を足す（#523）。
      1本も見えない閲覧者には出さない（押しても空の画面しか出ないため） */
-  const chList = chTabList();
+  const { act: chList, rest: chRest } = chShown();
   /* 番組の名前は、低い横長の画面（Duo の開いて横など）ではアイコンを外し、動画の番号の頭2文字（BZ・DT…）に替える（CSS の .chcode・.chicon） */
   const chCode = slug => chRow(slug).episode_prefix;
   const chLabelHTML = (slug, name) => { const k = chCode(slug);
@@ -4450,21 +4478,42 @@ function renderShell(){
 
   /* スマホ用: いま見ているチャンネルだけを出し、押すと他が開く（オーナー要望）。
      開閉は details/summary に任せる（JS を持たない＝選ぶと再描画で自然に閉じる）。 */
-  const curCh = chList.find(c => c.slug === state.ch);
-  const others = chList.filter(c => c.slug !== state.ch);
+  /* 休みの番組を開いている間は、動いている番組（最後に見た番組か先頭）を戻り道として出す */
+  const curCh = chList.find(c => c.slug === state.ch) || chList.find(c => c.slug === state.lastCh) || chList[0];
+  const others = chList.filter(c => c !== curCh);
   $('#chpick').innerHTML = !curCh ? '' : (() => {
     const m = chMeta(curCh.slug);
     /* 名前を押す＝そのチャンネルの制作へ（共通画面からの戻り道）、▾ を押す＝他の候補を開く */
     return `<details class="chpick"><summary class="chcur" style="--chac:${m.accent}">
         <span class="chgo" data-ch="${esc(curCh.slug)}">
           <span class="cdot" style="background:${m.accent}"></span>${m.icon} ${esc(curCh.name)}</span>
-        ${stockBadge}
+        ${chBadge(curCh.slug)}
         ${others.length ? '<span class="tri" aria-label="ほかのチャンネルを選ぶ">▾</span>' : ''}</summary>
       ${others.length ? `<div class="chmenu">${others.map(c => {
         const om = chMeta(c.slug);
         return `<button class="chitem" data-ch="${esc(c.slug)}">
           <span class="cdot" style="background:${om.accent}"></span>${om.icon} ${esc(c.name)}${chBadge(c.slug)}</button>`;
       }).join('')}</div>` : ''}</details>`;
+  })();
+
+  /* 「ほかの番組」（#2156）。しまった番組の「あなたの番」の件数の合計を札に出す。
+     件数が届いて描き直すとき、開いているメニューは開いたままにする（番組か画面を替えたら閉じる） */
+  const moreBox = $('#chmore'), moreKey = `${state.view}/${state.ch}`;
+  const moreOpen = !!moreBox.querySelector('details[open]') && moreBox.dataset.key === moreKey;
+  moreBox.dataset.key = moreKey;
+  moreBox.innerHTML = !chRest.length ? '' : (() => {
+    const cur = chRest.find(c => c.slug === state.ch), on = !!cur && !indepNow;
+    const sum = stockV ? chRest.reduce((a, c) => a + (youCount(c.slug) || 0), 0) : 0;
+    return `<details class="chpick chmore${on ? ' on' : ''}"${moreOpen ? ' open' : ''}><summary class="chcur"${
+        on ? ` style="--chac:${chMeta(cur.slug).accent}"` : ''}>
+        ${on ? `<span class="cdot" style="background:${chMeta(cur.slug).accent}"></span>` : ''}<span class="mlb">${
+          on ? chLabelHTML(cur.slug, cur.name) + '（休み）' : 'ほかの番組'}</span>
+        ${sum ? `<span class="badge">${sum}</span>` : ''}<span class="tri">▾</span></summary>
+      <div class="chmenu">${chRest.map(c => {
+        const m = chMeta(c.slug);
+        return `<button class="chitem" data-ch="${esc(c.slug)}">
+          <span class="cdot" style="background:${m.accent}"></span>${m.icon} ${esc(c.name)}${chBadge(c.slug)}</button>`;
+      }).join('')}</div></details>`;
   })();
 
   /* チャンネルに依存しない画面（ネタ案・分析・素材DB）はチャンネルタブの右へ（オーナー要望・#1904）。
@@ -5240,6 +5289,7 @@ const ideaChOpts = () => chTabList().map(c => c.slug)
 function ideaChPick(){
   const opts = ideaChOpts();
   for (const c of [state.ch, state.lastCh]) if (c && opts.includes(c)) return c;
+  for (const c of chShown().act) if (opts.includes(c.slug)) return c.slug;
   return opts[0] || null;
 }
 /* ネタ案のページの番組を決める。番組が替わるなら分野などの絞り込みは外す */
@@ -5249,10 +5299,11 @@ function openIdeasOf(ch){
 }
 /* ページの上の選択の1行。番組が1つしか見えない人には番組の札を出さない。長尺の行が無い番組ではショート／長尺を出さない */
 function ideaPickHTML(ch){
-  const opts = ideaChOpts();
-  const chs = opts.length > 1 ? opts.map(s => { const m = chMeta(s);
+  const opts = ideaChOpts(), rest = chShown().rest.map(c => c.slug).filter(s => opts.includes(s));
+  const open = !!state.restOpen.ideas || rest.includes(ch);
+  const chs = opts.length > 1 ? opts.filter(s => open || !rest.includes(s)).map(s => { const m = chMeta(s);
     return `<button type="button" class="rgbtn" data-ideach="${esc(s)}" aria-pressed="${s === ch}" style="--chac:${m.accent}">${
-      `<span class="axsw"></span>${m.icon} ${esc(m.name)}`}</button>`; }).join('') : '';
+      `<span class="axsw"></span>${m.icon} ${esc(m.name)}`}</button>`; }).join('') + (rest.length ? restBtnHTML('ideas', 'rgbtn', open) : '') : '';
   const f = fmtOf(ch);
   const fm = f ? [['short', 'ショート'], ['long', '長尺']].map(([k, lb]) =>
     `<button type="button" class="rgbtn" data-ideafmt="${k}" aria-pressed="${f === k}">${lb}</button>`).join('') : '';
@@ -11559,11 +11610,13 @@ async function renderAnalytics(){
   store.channels.forEach(c => { ST[c.slug] = anaStats(A[c.slug] || { kpi:[], pubs:[], daily:[] }); });
 
   /* ── 凡例（押すと表示のオン／オフ）────────────────────────── */
-  const legend = `<div class="chlegend">${store.channels.map(c => {
+  const anaRest = chShown().rest.map(c => c.slug).filter(k => k !== PILOT_CH);
+  const restOn = !!state.restOpen.analytics || anaRest.some(k => !state.anaOff[k]);
+  const legend = `<div class="chlegend">${store.channels.filter(c => restOn || !anaRest.includes(c.slug)).map(c => {
       const m = chMeta(c.slug), on = !state.anaOff[c.slug];
       return `<button class="chchip" data-anach="${esc(c.slug)}" aria-pressed="${on}" style="--chac:${m.accent}">
         <i></i>${m.icon} ${esc(m.name)}</button>`;
-    }).join('')}
+    }).join('')}${anaRest.length ? restBtnHTML('analytics', 'chchip rest', restOn) : ''}
     <span class="hint">押すと表示を消せます・グラフの縦軸は表示中でいちばん大きいチャンネルに合わせます</span></div>`;
 
   /* ── ① チャンネルの現在地 ───────────────────────────────────
@@ -12504,6 +12557,9 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-adlg-close]') || e.target.id === 'adlg') { closeAdlg(); return; }
   /* 素材の番組・使った動画と動画の一覧の絞り込みは窓（上の HF_TABLES の近く） */
 
+  /* 「ほかの番組」のメニューは、外を押したら閉じる（#2156） */
+  const moreD = $('#chmore details[open]');
+  if (moreD && !moreD.contains(e.target)) moreD.open = false;
   /* チャンネル名そのものを押したときは、開閉ではなく切り替えとして扱う */
   const goBtn = e.target.closest('.chgo[data-ch]');
   if (goBtn) e.preventDefault();
@@ -12542,6 +12598,28 @@ document.addEventListener('click', e => {
     state.view = goView.dataset.goview; saveUI(); render(); window.scrollTo({ top: 0 }); return;
   }
   /* ネタ案のページの番組とショート／長尺（#1904）。替えたら分野などの絞り込みは外す */
+  /* ネタ案と分析の「ほかの番組」（#2156）。しまうときは、休みの番組の選びも外して動いている番組に戻す */
+  const rsb = e.target.closest('[data-restopen]');
+  if (rsb) {
+    const key = rsb.dataset.restopen, open = rsb.getAttribute('aria-expanded') !== 'true', sh = chShown();
+    state.restOpen[key] = open;
+    if (key === 'ideas') {
+      if (!open && sh.rest.some(c => c.slug === state.ideaCh)) {
+        const opts = ideaChOpts(), to = sh.act.find(c => opts.includes(c.slug));
+        if (to) { openIdeasOf(to.slug); saveUI(); }
+      }
+      renderIdeas();
+    } else {
+      if (!open) {
+        const next = Object.assign({}, state.anaOff);
+        for (const c of sh.rest) next[c.slug] = true;
+        if (sh.act.every(c => next[c.slug])) next[sh.act[0].slug] = false;
+        state.anaOff = next;
+      }
+      renderAnalytics();
+    }
+    return;
+  }
   const ich = e.target.closest('[data-ideach]');
   if (ich) {
     if (ich.dataset.ideach !== state.ideaCh) { openIdeasOf(ich.dataset.ideach); saveUI(); renderIdeas(); }
