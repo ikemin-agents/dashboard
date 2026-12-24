@@ -3447,10 +3447,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/24 21:32';
+const BUILT_AT = '12/24 22:00';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '2df11aa170ec';
+const BUILT_HASH = 'dd68e1bb0fa3';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -4826,6 +4826,7 @@ const isResv = it => it.stage === 'posted' && it.pub_status === '予約済';
    工程の位置（svFlowAt）・色（curTone）は予約済みのまま。時刻が読めない行は過ぎていない扱い */
 const resvPast = it => isResv(it) && Date.parse(it.scheduled_at || '') <= Date.now();
 const RESV_PAST = '公開済み（記録の更新待ち）';
+const resvName = it => resvPast(it) ? RESV_PAST : '予約済み';
 function sectionOf(it){
   if (it.stage === 'dropped') return 'drop';
   if (it.stage === 'triage')  return 'triage';  /* ネタの仕分け待ち（#314）。ゲートは持たない */
@@ -5598,7 +5599,7 @@ function detailHTML(it){
   const m = chMeta(it.channel), cur = displayIdx(it);
   /* 作業中の記録があればその工程の名前（#637） */
   const curName = it._work ? SV_STEPS[it._work.step].name
-    : cur < 0 ? (it.stage === 'triage' ? '仕分け待ち' : '没') : stageName(PSTAGES[cur], it);
+    : cur < 0 ? (it.stage === 'triage' ? '仕分け待ち' : '没') : isResv(it) ? resvName(it) : stageName(PSTAGES[cur], it);
   const rvGate = it._rv || it._rc;
   const evs = threadOf(it.id);
   /* 作業中の記録がある動画（#637）だけは「いまの工程」の1行を出す（素材つきの画面と同じ部品）。
@@ -7871,7 +7872,7 @@ function sceneDetailHTML(it, plan){
   const mainName = svMainTitle(it, gate);
   const m = chMeta(it.channel), cur = displayIdx(it);
   /* 作業中の記録があればその工程の名前（#637） */
-  const curName = it._work ? SV_STEPS[it._work.step].name : (cur < 0 ? '—' : stageName(PSTAGES[cur], it));
+  const curName = it._work ? SV_STEPS[it._work.step].name : (cur < 0 ? '—' : isResv(it) ? resvName(it) : stageName(PSTAGES[cur], it));
   const evs = threadOf(it.id);
   const sub = latestSub(evs);
   /* 長尺の章（#1911）: 同じ画面の作りで、動画は章の最新の提出の確認の動画。版の札は章と提出の回、指摘は章のもの */
@@ -10358,7 +10359,7 @@ function lchTabsHTML(it, sel, thOn){
       lch.rows.length ? '<span class="lchsep" aria-hidden="true"></span>' : ''}` : '';
   return `<div class="lchtabs" role="tablist" aria-label="サムネと章と完成">${th}${lch.rows.map(r =>
       `<button type="button" role="tab" class="lchtab" data-lchtab="${esc(r.c)}"${lchGA(it)} aria-selected="${sel === r.c}"${
-        r.k ? '' : ' disabled'}><span class="lcid">${esc(lchLabel(r.c))}</span>${lchTag(r.st)}</button>`).join('')}
+        r.k ? '' : ' disabled'}><span class="lcid">${esc(lchLabel(r.c))}</span>${fs === 'ok' && r.st === 'wait' ? '' : lchTag(r.st)}</button>`).join('')}
       <span class="lchsep" aria-hidden="true"></span>
       <button type="button" role="tab" class="lchtab fin" data-lchtab="${LCH_FIN}"${lchGA(it)} aria-selected="${sel === LCH_FIN}">
         <span class="lcid">完成</span>${lchTag(fs)}</button></div>
