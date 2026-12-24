@@ -1047,6 +1047,15 @@ ul.ifacts,.icau{padding:12px 14px 12px 30px; display:flex; flex-direction:column
 .ibox{background:var(--surface-1); border:1px solid var(--border); border-radius:var(--r-md); padding:10px 12px;
   font-size:var(--fs-md); white-space:pre-line; overflow-wrap:anywhere}
 .ibody .folds{margin-top:-6px}
+/* 遊ぶ前の計画（ゲームを遊ぶ番組・#2157）。素材つきの画面では窓で出す */
+.playplan .ibody{padding:0}
+.planbtn{flex:0 0 auto}
+.plandlg{width:min(720px, calc(100vw - 24px)); max-height:calc(100dvh - 48px); padding:0; border:1px solid var(--border);
+  border-radius:var(--r-md); background:var(--page); color:var(--ink); overflow:auto; overscroll-behavior:contain}
+.plandlg::backdrop{background:rgba(0,0,0,.5)}
+.plandlg-in{padding:0 16px}
+.plandlg-hd{position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; background:var(--page)}
 .inav{display:flex; justify-content:space-between; gap:var(--sp-3); font-size:var(--fs-md);
   border-top:1px solid var(--grid); padding-top:12px}
 .inav a{display:inline-flex; align-items:center; gap:4px; min-height:44px; text-decoration:none}
@@ -3438,10 +3447,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/24 12:03';
+const BUILT_AT = '12/24 21:32';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '52457963f2b9';
+const BUILT_HASH = '2df11aa170ec';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -5062,6 +5071,10 @@ function stockCards(rows, err){
    この形で描くのは**ネタ案のまとまりに入る行だけ**（ideaRow＝sectionOf が idea。作業中の記録がある案は【AI】作業中の
    まとまりに入り、今までどおりの行と詳細）。ほかのまとまりの行と詳細は今までどおり */
 const ideaRow = it => !!it && sectionOf(it) === 'idea';
+/* ゲームを遊ぶ番組（#2157）。ネタ案の項目に「遊ぶ前の計画」が入る（題の案・動画の内容・ゲーム・どこまで遊ぶか・流れ・設定・
+   気をつける所）。再生数・答える問い・確かめた事実などの欄は使わないので出さず、計画の見出しで出す。
+   計画は、案のまとまりを出たあと（遊んでいる間・編集中・承認待ち）も詳細で読める */
+const isPlayCh = slug => slug === 'gameplay';
 /* idea を決まった形にそろえる（外から来た値なので、型が違っても落ちない）。has＝idea が入っているか */
 function ideaOf(it){
   let raw = it ? it.idea : null;
@@ -5160,36 +5173,39 @@ const ideaRuns = (rows, row, head) => rows.map((it, i) =>
    ほかの列（番号・状態・承認）は今までの列の中身のまま */
 function ideaMtxRow(it, cols){
   const d = ideaOf(it);
+  const play = isPlayCh(it.channel);
   const cell = k => k === 'looks'
-      ? `<td class="iv" colspan="2"><span class="ivw">${
+      ? play ? '<td class="iv" colspan="2"></td>' : `<td class="iv" colspan="2"><span class="ivw">${
           ideaCountHTML(d.views.overseas, 'ivn')}${ideaCountHTML(d.views.jp, 'ivn')}</span></td>`
     : k === 'when' ? ''
     : k === 'title' ? `<td class="ttl"><div class="icore">${esc(d.core)}</div>${
-        d.subject ? `<div class="isub">${esc(d.subject)}</div>` : ''}${ideaMarksHTML(d)}</td>`
+        d.subject ? `<div class="isub">${esc(d.subject)}</div>` : ''}${play ? '' : ideaMarksHTML(d)}</td>`
     : k === 'days' ? '<td class="num nar"></td>'
     : MCOL[k].td(it);
   return `<tr data-vid="${it.id}" tabindex="0" class="irow">${cols.map(cell).join('')}</tr>`;
 }
 /* 広い画面の表の、ネタ案の列の見出しの行（塊の頭に1行）。数字の列は行と同じ幅・同じ右揃え */
 function ideaMtxHead(it, cols){
+  const play = isPlayCh(it.channel);
   const cell = k => k === 'looks'
-      ? `<td class="iv" colspan="2"><span class="ivw"><span>海外（万回）</span><span>日本（万回）</span></span></td>`
+      ? play ? '<td class="iv" colspan="2"></td>' : `<td class="iv" colspan="2"><span class="ivw"><span>海外（万回）</span><span>日本（万回）</span></span></td>`
     : k === 'when' ? ''
-    : k === 'title' ? `<td class="ttl">${ideaCoreLabel(it)}と題材</td>`
+    : k === 'title' ? `<td class="ttl">${ideaCoreLabel(it)}と${play ? 'ゲーム' : '題材'}</td>`
     : k === 'ok' ? '<td class="okcol"></td>' : '<td></td>';
   return `<tr class="iheadrow">${cols.map(cell).join('')}</tr>`;
 }
 /* スマホのカード: 番号 → 芯（太字）と海外・日本の再生数 → 題材（小さく）→ 印 */
 function ideaCardHTML(it){
-  const d = ideaOf(it);
+  const d = ideaOf(it), play = isPlayCh(it.channel);
   return `<article class="scard icard" data-vid="${it.id}" tabindex="0">
       <span class="scard-seq">${esc(it.seq)}</span>
-      <span class="icore">${esc(d.core)}</span>${ideaCountHTML(d.views.overseas, 'ivn')}${ideaCountHTML(d.views.jp, 'ivn')}
+      <span class="icore">${esc(d.core)}</span>${play ? '' : ideaCountHTML(d.views.overseas, 'ivn') + ideaCountHTML(d.views.jp, 'ivn')}
       ${d.subject ? `<span class="isub">${esc(d.subject)}</span>` : ''}
-      ${ideaMarksHTML(d)}
+      ${play ? '' : ideaMarksHTML(d)}
     </article>`;
 }
-const ideaCardHead = it => `<div class="icardhead"><span>${ideaCoreLabel(it)}と題材</span><span>海外（万回）</span><span>日本（万回）</span></div>`;
+const ideaCardHead = it => isPlayCh(it.channel) ? `<div class="icardhead"><span>${ideaCoreLabel(it)}とゲーム</span></div>`
+  : `<div class="icardhead"><span>${ideaCoreLabel(it)}と題材</span><span>海外（万回）</span><span>日本（万回）</span></div>`;
 
 /* ── ネタ案のページ（#1856・画面のタブ「ネタ案」・見本「ネタ案のページ_見本」）────────────────────────
    その番組の、一覧のまとまりがネタ案に入る行（ideaRow）を全部出す。制作の一覧のページ切り（100件）とは別に、ネタ案だけを引く
@@ -5267,6 +5283,21 @@ function ideaPageRow(it){
       d.model_video ? ideaModelInner(d.model_video, true) : '<span class="ivno">なし</span>'}</td>
     <td class="ick">${d.cautions.length ? `<span class="imk attn">${d.cautions.length}</span>` : ''}</td></tr>`;
 }
+/* どこまで遊ぶか（questions）を目標と終わりの条件に分ける。頭の「目標: 」「終わりの条件: 」は submit.py の plan が付ける */
+function playGoals(d){
+  const END = '終わりの条件: ', GOAL = '目標: ';
+  return { end: d.questions.filter(s => s.startsWith(END)).map(s => s.slice(END.length)),
+    goal: d.questions.filter(s => !s.startsWith(END)).map(s => s.startsWith(GOAL) ? s.slice(GOAL.length) : s) };
+}
+/* ゲームを遊ぶ番組の表の1行: 番号・ゲーム・題の案・目標・終わりの条件。再生数・見本の列と、分野の絞り込みは使わない */
+function ideaPlayRow(it){
+  const d = ideaOf(it), g = playGoals(d);
+  const cell = (k, a) => `<td class="icr"><span class="ilb">${k}</span>${a.map(s => `<div>${esc(s)}</div>`).join('') || 'なし'}</td>`;
+  return `<tr data-vid="${it.id}" tabindex="0"><td class="seq">${esc(it.seq)}</td>
+    <td class="ittl"><span class="iseqm">${esc(it.seq)}</span>${d.subject ? `<b>${esc(d.subject)}</b>` : ''}</td>
+    <td class="icr">${esc(d.core)}</td>
+    ${cell('目標', g.goal)}${cell('終わりの条件', g.end)}</tr>`;
+}
 /* ページ全体。all＝その番組の、開いているタブのネタ案の全部（ideasOf）、f＝絞り込み、fmt＝ショート／長尺に分けている番組の形（#1899） */
 function ideaPageHTML(ch, all, f, fmt){
   const name = chMeta(ch).name || ch;
@@ -5286,6 +5317,10 @@ function ideaPageHTML(ch, all, f, fmt){
   const pill = o => `<button type="button" class="rgbtn" data-iorigin="${o}" aria-pressed="${f.o === o}">${o}だけ</button>`;
   const filters = (hasOrigin ? `<span class="isep"></span>${pill('日本')}${pill('海外')}` : '') + (on
     ? `<span class="ishown">${n}件を表示</span><button type="button" class="ifclear" data-ifclear>絞り込みを外す</button>` : '');
+  if (isPlayCh(ch)) return `<div class="ipage">${head}
+    <div class="tblwrap itbl"><table><thead><tr><th>番号</th><th>ゲーム</th><th>${
+      esc(ideaCoreLabel({ channel: ch }))}</th><th>目標</th><th>終わりの条件</th></tr></thead>
+    <tbody>${all.map(ideaPlayRow).join('')}</tbody></table></div></div>`;
   const body = groups.map(g => `<tr class="igrp"><td colspan="8">${esc(g.label)}<span class="ign">${g.rows.length}件${
       hasOrigin ? `（${ideaOriginCount(g.rows)}）` : ''}</span></td></tr>${g.rows.map(ideaPageRow).join('')}`).join('')
     || '<tr class="iempty"><td colspan="8">当てはまるネタ案はありません</td></tr>';
@@ -5646,6 +5681,7 @@ function detailHTML(it){
       ${stage}
       <div class="dside">
         ${it.stage === 'triage' ? triage : decide}
+        ${playPlanBlock(it)}
         ${you}
         ${folds}
       </div>
@@ -5660,6 +5696,7 @@ function detailHTML(it){
      元の動画へのリンク・作り方の見本）→ 流れの案 →
      確かめた事実 → 確かめが要る所 → 作りやすさ → 出典・台本案 → 前の案・次の案
    無い項目も見出しは残して「なし」。「この案で作る」「見送る」のボタンは付けない（作り始めるのは対話のセッション）。
+   ゲームを遊ぶ番組は、題の案のあとに遊ぶ前の計画（playPlanHTML）を出す。
    AI の記録・素材・工程の履歴・フック・メモの畳みは出さない。ただし idea が NULL の行は、メモ（note）の中身を読む手段が
    無くなるので、メモの畳みだけを最後に残す。nav＝{prev, next}（ideaNav。同じ番組のネタ案の、一覧に出ている並び） */
 const IDEA_PREV_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
@@ -5677,10 +5714,37 @@ function ideaSrcHTML(s){
 /* 前の案・次の案へ移るリンク。一覧に戻ると一覧に戻れるよう、履歴は積まずに今の詳細を差し替える（ideaGo） */
 const ideaGoHTML = (x, cls, inner) => `<a class="${cls}" href="#detail/${encodeURIComponent(x.channel || '')}/${
     encodeURIComponent(x.seq)}" data-ideago="${esc(x.id)}">${inner}</a>`;
+const ideaSec = (label, body) => `<section class="isec"><div class="ilbl">${esc(label)}</div>${body}</section>`;
+const ideaLis = a => a.map(s => `<li>${esc(s)}</li>`).join('');
+const IDEA_NONE = '<div class="inone">なし</div>';
+const ideaFlowHTML = a => a.length ? `<ol class="iflow">${a.map((s, i) =>
+  `<li><span class="no">${i + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>` : IDEA_NONE;
+/* 遊ぶ前の計画の中身（ゲームを遊ぶ番組・#2157）。案の詳細と、案を出たあとの詳細が使う。
+   題の案は、今の題と違うとき（提出で題が変わったあと）だけ出す（案の詳細は上に大きく出ている） */
+function playPlanHTML(it){
+  const d = ideaOf(it), g = playGoals(d), list = a => a.length ? `<ul class="iq">${ideaLis(a)}</ul>` : IDEA_NONE;
+  const box = s => s ? `<div class="ibox">${esc(s)}</div>` : IDEA_NONE;
+  return `<dl class="idl"><dt>ゲーム</dt><dd>${esc(d.subject || 'なし')}</dd>${
+      d.core !== it.title ? `<dt>題の案</dt><dd>${esc(d.core)}</dd>` : ''}</dl>
+    ${ideaSec('目標', list(g.goal))}
+    ${ideaSec('終わりの条件', list(g.end))}
+    ${ideaSec('動画の内容', box(d.core_sub))}
+    ${ideaSec('流れ', ideaFlowHTML(d.flow))}
+    ${ideaSec('設定', box(d.buildability))}
+    ${ideaSec('気をつける所', d.cautions.length ? `<ul class="icau">${ideaLis(d.cautions)}</ul>` : IDEA_NONE)}`;
+}
+/* 案のまとまりを出た動画の計画（計画が無い動画・ほかの番組は空）。素材の無い画面は、いまの状態のすぐ下にそのまま出す。
+   素材つきの画面は1画面に収める作りなので、題の横の「計画」のボタンで窓を開く（閉じるのは窓の外・×・Esc） */
+const hasPlayPlan = it => isPlayCh(it.channel) && ideaOf(it).has;
+const playPlanBlock = it => hasPlayPlan(it)
+  ? `<section class="dsec playplan"><h4>遊ぶ前の計画</h4><div class="ibody">${playPlanHTML(it)}</div></section>` : '';
+const playPlanWindow = it => hasPlayPlan(it)
+  ? `<button type="button" class="rgbtn planbtn" data-planopen>計画</button>
+    <dialog class="plandlg" aria-label="遊ぶ前の計画"><div class="plandlg-in">
+      <div class="plandlg-hd"><b>遊ぶ前の計画</b><button type="button" class="rgbtn" data-planclose aria-label="閉じる">×</button></div>
+      <div class="ibody">${playPlanHTML(it)}</div></div></dialog>` : '';
 function ideaDetailHTML(it, nav){
-  const d = ideaOf(it), none = '<div class="inone">なし</div>';
-  const sec = (label, body) => `<section class="isec"><div class="ilbl">${esc(label)}</div>${body}</section>`;
-  const lis = a => a.map(s => `<li>${esc(s)}</li>`).join('');
+  const d = ideaOf(it), none = IDEA_NONE, sec = ideaSec, lis = ideaLis;
   /* 再生数は一覧と同じ万回の形。数字は元の動画へのリンク（#1856） */
   const side = (k, s) => { const no = ideaMan(s.count) == null;
     return `<div class="ivc"><div class="k">${k}</div><div class="v${no ? ' no' : ''}">${ideaManInner(s)}${
@@ -5703,7 +5767,11 @@ function ideaDetailHTML(it, nav){
       <span class="seqn">${esc(it.seq)}</span>${ideaOriginHTML(d)}${d.genre ? `<span class="genre">${esc(d.genre)}</span>` : ''}
       <span class="sbadge idea itag">ネタ案</span>
     </div>
-    <div class="ibody">
+    ${isPlayCh(it.channel) && d.has ? `<div class="ibody">
+      <section class="isec icoresec"><div class="ilbl">${ideaCoreLabel(it)}</div><h1 class="ih1">${esc(d.core)}</h1></section>
+      ${playPlanHTML(it)}
+      ${navHTML}
+    </div>` : `<div class="ibody">
       <section class="isec icoresec"><div class="ilbl">${ideaCoreLabel(it)}</div><h1 class="ih1">${esc(d.core)}</h1>${
         d.core_sub ? `<div class="isub1">${esc(d.core_sub)}</div>` : ''}</section>
       ${sec('この動画が答える問い', d.questions.length ? `<ul class="iq">${lis(d.questions)}</ul>` : none)}
@@ -5712,8 +5780,7 @@ function ideaDetailHTML(it, nav){
         <dt>調べた日</dt><dd>${day ? esc(day) : 'なし'}</dd></dl>
       ${sec('似た動画の再生数', `<div class="iviews">${side('海外', d.views.overseas)}${side('日本', d.views.jp)}${model}</div>${
         d.views.note ? `<div class="ivnote">${esc(d.views.note)}</div>` : ''}`)}
-      ${sec('流れの案', d.flow.length ? `<ol class="iflow">${d.flow.map((s, i) =>
-        `<li><span class="no">${i + 1}</span><span>${esc(s)}</span></li>`).join('')}</ol>` : none)}
+      ${sec('流れの案', ideaFlowHTML(d.flow))}
       ${sec('確かめた事実', !d.facts.length ? none
         : d.facts.length === 1 ? `<div class="ifacts">${esc(d.facts[0])}</div>` : `<ul class="ifacts">${lis(d.facts)}</ul>`)}
       ${sec('確かめが要る所', d.cautions.length ? `<ul class="icau">${lis(d.cautions)}</ul>` : none)}
@@ -5722,7 +5789,7 @@ function ideaDetailHTML(it, nav){
         <dt>台本案</dt><dd>${sd ? `あり${sd.seconds != null ? `（見積もり ${Math.round(sd.seconds)}秒）` : ''}` : 'なし'}</dd></dl>
       ${memo}
       ${navHTML}
-    </div>
+    </div>`}
   </div>`;
 }
 /* 前の案・次の案（同じ番組のネタ案の中で、一覧に出ている並び＝まとまりの中は ideaCmp、並べ替え・絞り込み中は DB の並び）。
@@ -7839,6 +7906,7 @@ function sceneDetailHTML(it, plan){
       <button class="dback" data-close="1" aria-label="一覧に戻る">← 一覧<span class="dback-l">に戻る</span></button>
       <span class="seqn">${esc(it.seq)}</span>
       <span class="ttl">${esc(it.title)}</span>
+      ${playPlanWindow(it)}
       ${ver ? `<span class="sv-mver sv-m-only">${esc(ver)}</span>` : ''}
       <!-- 右上は「ほかの場所に出ていないもの」だけ（オーナー決定）: 版と、付いたときだけの札
            （何の作り直しか・未対応の指摘の数）。番組は番号の頭2文字、状態（承認待ち・修正中）は
@@ -12546,6 +12614,9 @@ document.addEventListener('click', e => {
   if (azoom) { const g = e.target.closest('[data-azoom-go]'); if (g) goAzoom(Number(g.dataset.azoomGo)); else closeAzoom(); return; }
   const azi = adlgKey && e.target.closest('#adlg [data-azoom]');
   if (azi) { openAzoom(azi); return; }
+  /* 遊ぶ前の計画の窓（ゲームを遊ぶ番組・#2157）。窓そのものを押した＝中身の外側 */
+  if (e.target.closest('[data-planopen]')) { document.querySelector('#view-detail .plandlg')?.showModal(); return; }
+  if (e.target.closest('[data-planclose]') || e.target.matches('.plandlg')) { e.target.closest('.plandlg').close(); return; }
   /* ネタ案のページの元の動画の画: 押すと画だけの拡大（行の詳細は開かない・#1856） */
   const izi = e.target.closest('.itbl img[data-izoom]');
   if (izi) { openAzoom(izi, '.itbl img[data-izoom]'); return; }
@@ -12794,6 +12865,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); return;
   }
   if (adlgKey) { if (e.key === 'Escape') { closeAdlg(); e.preventDefault(); } return; }
+  if (document.querySelector('.plandlg[open]')) return;   /* 遊ぶ前の計画の窓。Esc はブラウザが窓を閉じる */
   /* Ctrl + Enter はコメント欄だけ。承認メモ（.ata）では発火させない（誤送信防止・#205） */
   if (e.target.classList && e.target.classList.contains('wta') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     const box = e.target.closest('[data-wbox]');
