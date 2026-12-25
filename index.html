@@ -3349,10 +3349,12 @@ const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 /* ══ 定義 ═══════════════════════════════════════════════════════ */
 /* 番組ごとの値は DB の番組の表（channels）の行から読む（#2127）。**番組の名前をこの画面に直に書かない**。
-   行は loadBootstrap が store.chRows に slug → 行で持つ。列: icon＝タブの絵（検証だけの番組は検証タブと同じ絵）／
-   display_label＝短い呼び名／episode_prefix＝動画の番号の頭2文字／pilot_only＝検証だけの番組／
+   行は loadBootstrap が store.chRows に slug → 行で持つ。列: episode_prefix＝動画の番号の頭2文字（画面での番組の呼び名）／
+   display_label＝共用素材の並びに入れる番組の見分け／pilot_only＝検証だけの番組／
    dispatcher_mode＝storage_only なら進行係を通らない番組／idea_core_label＝ネタ案の芯の欄の見出し */
 const chRow = slug => (store.chRows && store.chRows[slug]) || {};
+/* 番組の呼び名。画面のどこでも動画の番号の頭2文字（BZ・DT…）で出す。番組でない検証のタブは「検証」 */
+const chName = slug => slug === PILOT_CH ? PILOT_META.name : chRow(slug).episode_prefix || chRow(slug).name || slug;
 /* 検証だけを持つ番組（#551）。動画は 9000番台だけなので、自分のタブは常に空になる。
    **タブには出さず、検証タブの集め先にだけ入れる**（store.pilotChannels） */
 const isPilotOnlyCh = slug => chRow(slug).pilot_only === true;
@@ -3387,7 +3389,7 @@ const ONE_DIR = 'final';
 const assetDirsOf = (it, gate) => gate === 'script' ? ['script'] : [ONE_DIR, 'storyboard'];
 /* 検証のタブは実在のチャンネルではないので、擬似のチャンネル名を1つ決めて同じ器に乗せる */
 const PILOT_CH = '__pilot__';
-const PILOT_META = {icon:'🧪', name:'検証'};
+const PILOT_META = {name:'検証'};
 /* 番組の色はタブの並び（slug の順）で決まる。3色目を青系（--stg5）にすると、からくり（3番目）が雑学（--s1）と
    見分けられなかったので、青系は並びの最後へ回した（#604 A10） */
 const ACCENTS = ['var(--s1)','var(--s2)','var(--good)','var(--warn)','var(--stg5)'];
@@ -3444,10 +3446,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/25 01:21';
+const BUILT_AT = '12/25 09:54';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'cc989b61ffc3';
+const BUILT_HASH = 'b861c2b1e85b';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3579,8 +3581,8 @@ function loadUI(){
              追い越された提出の時刻（ms）。レビュー記録で確かめた結果を一覧の行にも効かせる */
 const store = { channels:[], accounts:[], byId:new Map(), core:{}, pending:{},
                 threads:{}, rework:{}, looks:{}, rvRev:{}, sbGone:{}, analytics:{}, assets:{},
-                /* 共用素材の一覧（#574）。開いたときに取る（⟳ で取り直す）。chNames は番組の名前 */
-                prodAssets:null, chNames:{}, chRows:{}, chOrder:[],
+                /* 共用素材の一覧（#574）。開いたときに取る（⟳ で取り直す） */
+                prodAssets:null, chRows:{}, chOrder:[],
                 /* 検証用の動画が1本でもあるか（#523）。loadPilotFlag が入れる */
                 pilot:{has:false},
                 /* ネタ案のページ（#1856）。番組ごとの、ネタ案のまとまりに入る行の全部（loadIdeas。⟳・書き込みで取り直す） */
@@ -3624,14 +3626,14 @@ const visibleViews = () => VIEWS.filter(v => !v.fullOnly || fullAccess());
 const chMeta = slug => {
   /* 検証のタブは番組ではないので、番組の設定（色・承認ポイント）を引かずに固定の札を返す */
   if (slug === PILOT_CH) {
-    return { icon: PILOT_META.icon, accent: 'var(--axis)', tint: 'var(--surface-2)',
-             name: PILOT_META.name, gates: ['script', 'storyboard', 'final'] };
+    return { accent: 'var(--axis)', tint: 'var(--surface-2)',
+             name: chName(slug), gates: ['script', 'storyboard', 'final'] };
   }
   /* 検証だけの番組はタブの並びに無いので、色は検証タブと同じ固定の札にする（並びの色をずらさない） */
   if (isPilotOnlyCh(slug)) {
     const row = (store.pilotChannels || []).find(c => c.slug === slug) || {};
-    return { icon: chRow(slug).icon || PILOT_META.icon, accent: 'var(--axis)', tint: 'var(--surface-2)',
-             name: row.name || slug,
+    return { accent: 'var(--axis)', tint: 'var(--surface-2)',
+             name: chName(slug),
              gates: (Array.isArray(row.human_gates) && row.human_gates.length) ? row.human_gates
                   : ['storyboard', 'final'] };
   }
@@ -3639,9 +3641,9 @@ const chMeta = slug => {
   /* 人間の承認が要るゲートは DB（channels.human_gates・059・#385）が正本。
      正本は各チャンネルの pipeline.json で、DB とはスクリプトが突き合わせる。 */
   const dbGates = (store.channels[i] || {}).human_gates;
-  return { icon: chRow(slug).icon || '🎬', accent: ACCENTS[i % ACCENTS.length] || 'var(--s1)',
+  return { accent: ACCENTS[i % ACCENTS.length] || 'var(--s1)',
            tint: TINTS[i % TINTS.length] || 'var(--surface-2)',
-           name: (store.channels[i] || {}).name || slug,
+           name: chName(slug),
            gates: (Array.isArray(dbGates) && dbGates.length) ? dbGates
                 : ['script','storyboard','final'] };
 };
@@ -3650,13 +3652,11 @@ const chMeta = slug => {
 async function loadBootstrap(){
   const [chs, accs] = await Promise.all([
     q(sb.from('channels').select('slug,name,project_dir,publish_time_jst,status,human_gates,'
-      + 'icon,display_label,episode_prefix,pilot_only,dispatcher_mode,idea_core_label').order('slug')),
+      + 'display_label,episode_prefix,pilot_only,dispatcher_mode,idea_core_label').order('slug')),
     q(sb.from('accounts').select('slug,channel,platform,handle,url,is_primary,kpi_media_key,status'))
   ]);
   store.accounts = accs;
-  /* 番組の名前（YouTube の口がまだ無い番組の名前も引けるように全部持つ） */
-  store.chNames = Object.fromEntries(chs.map(c => [c.slug, c.name || c.slug]));
-  /* 番組ごとの値（chRow が引く）と、短い呼び名のある番組の並び（番組のフォルダの順＝登録簿の順。共用素材の一覧） */
+  /* 番組ごとの値（chRow が引く。YouTube の口がまだ無い番組も持つ）と、display_label のある番組の並び（番組のフォルダの順＝登録簿の順。共用素材の一覧） */
   store.chRows = Object.fromEntries(chs.map(c => [c.slug, c]));
   store.chOrder = chs.filter(c => c.display_label)
     .sort((a, b) => String(a.project_dir || '') < String(b.project_dir || '') ? -1 : 1).map(c => c.slug);
@@ -4435,8 +4435,8 @@ async function loadAnalyticsAll(){
 /* ══ シェル ═════════════════════════════════════════════════════ */
 /* チャンネルタブに並べるもの＝番組の並び ＋（検証用の動画があれば）最後に「検証」 */
 function chTabList(){
-  const list = store.channels.map(c => ({ slug: c.slug, name: c.name }));
-  if (hasPilot()) list.push({ slug: PILOT_CH, name: PILOT_META.name });
+  const list = store.channels.map(c => ({ slug: c.slug, name: chName(c.slug) }));
+  if (hasPilot()) list.push({ slug: PILOT_CH, name: chName(PILOT_CH) });
   return list;
 }
 /* 休止中の番組（#2156）。DB の番組の表 channels.status が paused */
@@ -4484,13 +4484,13 @@ function renderShell(){
   /* 検証用の動画があるときだけ、チャンネルの並びの最後に「検証」を足す（#523）。
      1本も見えない閲覧者には出さない（押しても空の画面しか出ないため） */
   const { act: chList, rest: chRest } = chShown();
-  /* 番組のタブの字は、動画の番号の頭2文字（BZ・DT…）。番組でない検証は名前 */
-  const chLabelHTML = (slug, name) => esc(chRow(slug).episode_prefix || name);
+  /* タブにマウスを乗せたときと読み上げは、番組の名前 */
+  const chFull = c => esc(chRow(c.slug).name || c.name);
   $('#chtabs').innerHTML = chList.map(c => {
     const m = chMeta(c.slug), on = state.ch === c.slug;
-    return `<button class="chtab" role="tab" aria-selected="${on && !indepNow}" data-ch="${esc(c.slug)}" aria-label="${esc(c.name)}"
-       style="--chac:${m.accent}" title="${esc(c.name)}${indepNow ? 'の制作へ戻る' : ''}">
-      <span class="cdot" style="background:${m.accent}"></span>${chLabelHTML(c.slug, c.name)}${chBadge(c.slug)}</button>`;
+    return `<button class="chtab" role="tab" aria-selected="${on && !indepNow}" data-ch="${esc(c.slug)}" aria-label="${chFull(c)}"
+       style="--chac:${m.accent}" title="${chFull(c)}${indepNow ? 'の制作へ戻る' : ''}">
+      <span class="cdot" style="background:${m.accent}"></span>${esc(c.name)}${chBadge(c.slug)}</button>`;
   }).join('') || `<span class="chtab" aria-hidden="true">チャンネルなし</span>`;
 
   /* スマホ用: いま見ているチャンネルだけを出し、押すと他が開く（オーナー要望）。
@@ -4504,13 +4504,13 @@ function renderShell(){
     /* 名前を押す＝そのチャンネルの制作へ（共通画面からの戻り道）、▾ を押す＝他の候補を開く */
     return `<details class="chpick"><summary class="chcur" style="--chac:${m.accent}">
         <span class="chgo" data-ch="${esc(curCh.slug)}">
-          <span class="cdot" style="background:${m.accent}"></span>${m.icon} ${esc(curCh.name)}${restNote(curCh)}</span>
+          <span class="cdot" style="background:${m.accent}"></span>${esc(curCh.name)}${restNote(curCh)}</span>
         ${chBadge(curCh.slug)}
         ${others.length ? '<span class="tri" aria-label="ほかのチャンネルを選ぶ">▾</span>' : ''}</summary>
       ${others.length ? `<div class="chmenu">${others.map(c => {
         const om = chMeta(c.slug);
         return `<button class="chitem" data-ch="${esc(c.slug)}">
-          <span class="cdot" style="background:${om.accent}"></span>${om.icon} ${esc(c.name)}${restNote(c)}${chBadge(c.slug)}</button>`;
+          <span class="cdot" style="background:${om.accent}"></span>${esc(c.name)}${restNote(c)}${chBadge(c.slug)}</button>`;
       }).join('')}</div>` : ''}</details>`;
   })();
 
@@ -4526,12 +4526,12 @@ function renderShell(){
     return `<details class="chpick chmore${on ? ' on' : ''}"${moreOpen ? ' open' : ''}><summary class="chcur"${
         on ? ` style="--chac:${chMeta(cur.slug).accent}"` : ''}>
         ${on ? `<span class="cdot" style="background:${chMeta(cur.slug).accent}"></span>` : ''}<span class="mlb">${
-          on ? chLabelHTML(cur.slug, cur.name) + (isPausedCh(cur.slug) ? '（休止中）' : '') : 'ほかの番組'}</span>
+          on ? esc(cur.name) + (isPausedCh(cur.slug) ? '（休止中）' : '') : 'ほかの番組'}</span>
         ${sum ? `<span class="badge">${sum}</span>` : ''}<span class="tri">▾</span></summary>
       <div class="chmenu">${chRest.map(c => {
         const m = chMeta(c.slug);
         return `<button class="chitem" data-ch="${esc(c.slug)}">
-          <span class="cdot" style="background:${m.accent}"></span>${m.icon} ${esc(c.name)}${chBadge(c.slug)}</button>`;
+          <span class="cdot" style="background:${m.accent}"></span>${esc(c.name)}${chBadge(c.slug)}</button>`;
       }).join('')}</div></details>`;
   })();
 
@@ -5360,7 +5360,7 @@ function ideaPickHTML(ch){
   const open = !!state.restOpen.ideas || rest.includes(ch);
   const chs = opts.length > 1 ? opts.filter(s => open || !rest.includes(s)).map(s => { const m = chMeta(s);
     return `<button type="button" class="rgbtn" data-ideach="${esc(s)}" aria-pressed="${s === ch}" style="--chac:${m.accent}">${
-      `<span class="axsw"></span>${m.icon} ${esc(m.name)}`}</button>`; }).join('') + (rest.length ? restBtnHTML('ideas', 'rgbtn', open) : '') : '';
+      `<span class="axsw"></span>${esc(m.name)}`}</button>`; }).join('') + (rest.length ? restBtnHTML('ideas', 'rgbtn', open) : '') : '';
   const f = fmtOf(ch);
   const fm = f ? [['short', 'ショート'], ['long', '長尺']].map(([k, lb]) =>
     `<button type="button" class="rgbtn" data-ideafmt="${k}" aria-pressed="${f === k}">${lb}</button>`).join('') : '';
@@ -11266,7 +11266,7 @@ const ANA_SCALE = {
 const anaChans = () => store.channels.filter(c => !state.anaOff[c.slug]);
 const anaSeries = () => anaChans().map(c => {
   const m = chMeta(c.slug);
-  return { ch:c.slug, name:m.name, icon:m.icon, color:m.accent };
+  return { ch:c.slug, name:m.name, color:m.accent };
 });
 /* 表・吹き出しの中で使う色チップ */
 const chSw = color => `<i class="sw" style="background:${color}"></i>`;
@@ -11728,7 +11728,7 @@ async function renderAnalytics(){
   const legend = `<div class="chlegend">${store.channels.filter(c => restOn || !anaRest.includes(c.slug)).map(c => {
       const m = chMeta(c.slug), on = !state.anaOff[c.slug];
       return `<button class="chchip" data-anach="${esc(c.slug)}" aria-pressed="${on}" style="--chac:${m.accent}">
-        <i></i>${m.icon} ${esc(m.name)}</button>`;
+        <i></i>${esc(m.name)}</button>`;
     }).join('')}${anaRest.length ? restBtnHTML('analytics', 'chchip rest', restOn) : ''}
     <span class="hint">押すと表示を消せます・グラフの縦軸は表示中でいちばん大きいチャンネルに合わせます</span></div>`;
 
@@ -11800,14 +11800,14 @@ async function renderAnalytics(){
   /* 大分類ごとに小さな表を1つずつ作り、横に並べる（幅いっぱいに使って縦を短く）。
      各表: 見出し帯＝大分類名＋チャンネルの色チップ、行＝指標（名前の下に期間）、列＝チャンネル */
   const nowBlocks = sers.length ? GROUPS.map(g => `<div class="nowblk"><table>
-      <thead><tr><th class="gn">${g.nm.split('|').map(esc).join('<wbr>')}</th>${sers.map(s => `<th class="num" title="${esc(s.name)}"><span class="chcell">${chSw(s.color)}${s.icon}</span></th>`).join('')}</tr></thead>
+      <thead><tr><th class="gn">${g.nm.split('|').map(esc).join('<wbr>')}</th>${sers.map(s => `<th class="num"><span class="chcell">${chSw(s.color)}${esc(s.name)}</span></th>`).join('')}</tr></thead>
       <tbody>${g.rows.map(r => `<tr><th class="lb">${r.lb.split('|').map(esc).join('<wbr>')}<span class="subm">${esc(r.note)}</span></th>${
         sers.map(s => `<td class="num">${r.cell(ST[s.ch], s.ch)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>`).join('')
     : `<div class="noitem">表示するチャンネルがありません</div>`;
   const nowCard = `<div class="card span2">
       <div class="sectionhead" style="margin:0 0 var(--sp-2)"><h2>チャンネルの現在地</h2>
-        <span class="axh">登録者と再生数は毎朝6時に取り込んだ実数。視聴の質は計測できた動画だけの値。収益化は2条件（登録者・再生数）の達成率のうち低い方。列の色チップ＝チャンネル（${sers.map(s => `${s.icon} ${esc(s.name)}`).join('・')}）</span></div>
+        <span class="axh">登録者と再生数は毎朝6時に取り込んだ実数。視聴の質は計測できた動画だけの値。収益化は2条件（登録者・再生数）の達成率のうち低い方。</span></div>
       <div class="nowgrid">${nowBlocks}</div>
     </div>`;
 
@@ -11949,10 +11949,10 @@ async function renderAnalytics(){
       const st = ST[s.ch], subsNow = st.latestSubs || 0;
       /* 登録者の記録が無い番組はメーターを出さない（0/500 と並ぶと、始まっているのに伸びていないように見える） */
       if (st.latestSubs == null) {
-        return `<div class="monetch"><div class="monethd">${chSw(s.color)}${s.icon} ${esc(s.name)}</div>
+        return `<div class="monetch"><div class="monethd">${chSw(s.color)}${esc(s.name)}</div>
           <div class="noitem">まだ数字がありません<span class="s">登録者の記録が始まると出ます</span></div></div>`;
       }
-      return `<div class="monetch"><div class="monethd">${chSw(s.color)}${s.icon} ${esc(s.name)}</div>
+      return `<div class="monetch"><div class="monethd">${chSw(s.color)}${esc(s.name)}</div>
         ${MONETIZE.map(t => {
           const p1 = Math.min(1, subsNow / t.subs), p2 = Math.min(1, st.totalViews / t.plays), p = Math.min(p1, p2);
           return `<div class="meterblk">
@@ -12105,9 +12105,7 @@ const ASSET_KINDS = ['材質', '部品', '景色', '動きの型', '見せ方', 
 /* 種類の札で選んだ種類（AKIND_ALL＝すべて）。開いたときは AKIND_DEF。画面を開いている間だけ覚える */
 const AKIND_ALL = '*', AKIND_DEF = '見せ方';
 let assetKindPick = AKIND_DEF;
-const chName = slug => store.chNames[slug] || slug;
-/* 番組の短い呼び名（番組の表の display_label。無い番組は DB の名前）と並び順（store.chOrder＝登録簿の順。無い番組は後ろ） */
-const chShort = slug => chRow(slug).display_label || chName(slug);
+/* 番組の並び順（store.chOrder＝登録簿の順。無い番組は後ろ） */
 const chRank = slug => { const o = store.chOrder || [], i = o.indexOf(slug); return i < 0 ? o.length : i; };
 const byChRank = (a, b) => chRank(a) - chRank(b) || String(a).localeCompare(String(b));
 
@@ -12365,7 +12363,7 @@ function setAssetKind(k){
 /* カードと窓の小さな1行: 番組の短い呼び名（「・」でつなぐ）と使った本数。withKind のときは先頭に種類（札が「すべて」のとき） */
 function assetMeta(r, withKind){
   const chs = usedChs(r);
-  return [withKind ? (r.kind || '—') : '', chs.length ? chs.map(chShort).join('・') : '', usedSeqs(r).length + '本']
+  return [withKind ? (r.kind || '—') : '', chs.length ? chs.map(chName).join('・') : '', usedSeqs(r).length + '本']
     .filter(Boolean).join(' ・ ');
 }
 /* カード1枚: 見本の絵（正方形の枠に全体。無ければ同じ大きさの「素材なし」）＋名前（2行まで・見せ方は見た目の数つき）＋
@@ -12401,7 +12399,7 @@ function buildAssetsOpts(){
   rows.forEach(r => usedOf(r).forEach(u => { if (!titles.has(String(u.seq))) titles.set(String(u.seq), u.title || ''); }));
   const withNone = (s, list) => s.has('') ? [...list, { v: '', t: 'なし' }] : list;
   assetsOpts = {
-    ch: withNone(chs, [...chs].filter(Boolean).sort(byChRank).map(v => ({ v, t: chShort(v) }))),
+    ch: withNone(chs, [...chs].filter(Boolean).sort(byChRank).map(v => ({ v, t: chName(v) }))),
     seq: withNone(seqs, [...seqs].filter(Boolean).sort((a, b) => a.localeCompare(b))
       .map(v => ({ v, t: titles.get(v) ? `${v} ${titles.get(v)}` : v })))
   };
