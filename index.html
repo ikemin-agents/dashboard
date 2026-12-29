@@ -1195,6 +1195,11 @@ tr.dropped td{color:var(--muted)}
 .dcchg .k{font-weight:700; color:var(--s1-ink); margin-right:7px}
 .dcchg ul{margin:3px 0 0; padding-left:1.25em}
 .dcchg li{margin:.15em 0}
+/* 提出の本文の「見てほしい所」など（subNoteHTML）。長いときは枠の中だけ縦に動く */
+.subnote{width:100%; background:var(--surface-2); border:1px solid var(--border-2); border-radius:var(--r-md);
+  padding:6px 12px; font-size:var(--fs-sm); max-height:30dvh; overflow-y:auto; word-break:break-word}
+.subnote summary{cursor:pointer; font-weight:700; padding:4px 0}
+.subnote .mdbody{padding:0 0 6px; background:transparent; border:none; max-height:none; line-height:1.6}
 /* ── 書き込み: コメントと承認は別ブロック（#205）────────────────────
    誤タップ防止のため「テキストエリア＋コメントする」と「承認」を完全に分ける。
    承認は 1段目（承認ボタン）→ 2段目（メモ欄＋注意書き＋確定ボタン）の2段階で、
@@ -2680,6 +2685,7 @@ footer{max-width:none; margin:0 auto; padding:var(--sp-3) var(--sp-5) var(--sp-4
   .sview .tapbox .nhd::before{content:'今回の'}
   .sview .nlistwrap{flex:0 0 auto; min-height:auto; overflow:visible}
   .sview .tapbox>.sv-macau{order:0; margin:0}
+  .sview .tapbox>.subnote{max-height:none; flex:0 0 auto}   /* 指摘の欄ごと縦に動く */
   .sview .tapbox>.sv-sec.sc{order:5; padding:0; border:none; background:transparent; box-shadow:none;
     overflow:visible; flex:0 0 auto; min-height:auto}
   .sview .sv-sec.sc>.sv-sechd{display:flex; height:auto; min-height:28px; font-size:var(--fs-sm)}
@@ -3468,18 +3474,21 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/29 23:38';
+const BUILT_AT = '12/29 23:42';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '8e54b2050b9d';
+const BUILT_HASH = '27cf403d5f48';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
 const SORT_LABEL = {seq:'番号', title:'タイトル', genre:'ジャンル', days:'滞留', plays:'再生数', subs:'登録者増'};
 const MONETIZE = [
-  {nm:'早期アクセス（ファンファンディング）', subs:500,  plays:3000000},
-  {nm:'広告収益（YPP 本加入）',              subs:1000, plays:10000000}
+  {nm:'早期アクセス（ファンファンディング）', subs:500,  plays:3000000,  hours:3000},
+  {nm:'広告収益（YPP 本加入）',              subs:1000, plays:10000000, hours:4000}
 ];
+/* 長尺だけの番組は、再生数でなく直近1年の総再生時間が条件になる（YouTube の決まり）。総再生時間は DB に記録が無いので、
+   達成率は出さず、そう書く */
+const MONET_HOURS_NA = '総再生時間は記録していません';
 
 /* ══ ユーティリティ ═════════════════════════════════════════════ */
 const $ = s => document.querySelector(s);
@@ -4421,7 +4430,7 @@ async function loadAnalytics(ch){
         .eq('media', primary.kpi_media_key).order('date', { ascending: true }).limit(5000))
     : [];
   const pubs = await q(sb.from('v_publications')
-    .select('id,seq,effective_title,status,views,likes,avg_view_rate_pct,subscribers_gained,hook_awr,end_awr,early_loss_pct,engaged_rate_pct,published_at,scheduled_at,url,platform,is_primary,channel')
+    .select('id,seq,effective_title,format,status,views,likes,avg_view_rate_pct,subscribers_gained,hook_awr,end_awr,early_loss_pct,engaged_rate_pct,published_at,scheduled_at,url,platform,is_primary,channel')
     .eq('channel', ch).eq('platform', 'youtube'));
   const primaryPubs = pubs.filter(p => p.is_primary);
   /* 1回の問い合わせで返るのは 1,000行まで（サーバー側の上限。limit を大きく書いても増えない）。
@@ -8131,7 +8140,7 @@ function svMobileLayout(){
     if (vt && ttl && vt.parentNode !== dtop) ttl.after(vt);
     if (sc && tb && !tb.hidden && sc.parentNode !== tb) tb.appendChild(sc);
     if (abox && tb && !tb.hidden) {
-      const cau = [...abox.querySelectorAll(':scope > .acaution')];
+      const cau = [...abox.querySelectorAll(':scope > :is(.acaution,.subnote)')];
       cau.forEach(c => c.classList.add('sv-macau'));
       if (cau.length) tb.prepend(...cau);
     }
@@ -9529,6 +9538,7 @@ function decideHTML(it, gate, changes, barFacts, plain, tapOn){
       ${changes.length ? `<div class="dcchg"><span class="k">変更</span>${
         changes.length === 1 ? esc(changes[0])
           : `<ul>${changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`}</div>` : ''}
+      ${subNoteHTML(sub)}
       ${measure.length ? `<div class="acaution">⚠ 基準に届かないまま出しています：${
         esc(measure.join('／'))}</div>` : ''}
       ${caution ? `<div class="acaution">⚠ ${esc(caution)}</div>` : ''}
@@ -11129,6 +11139,14 @@ const changeNote = body => bodySection(body, CHG_RE);
    ためのものなので、承認の枠の中で注意書きとして先に読ませる（畳みの中に埋めない） */
 const measureNote = body => bodySection(body, MEAS_RE).split('\n')
   .map(s => s.replace(/^\s*[-*・]\s*/, '').trim()).filter(Boolean);
+/* 提出の本文の3つの節（ひな形は動画の制作の 提出の本文.md）。オーナーに読んでもらうために書く所なので、承認の枠に出す。
+   決まりの例外は長くなるので畳んでおく */
+const SUB_SECS = [['見てほしい所', true], ['聴いて確かめてほしい所', true], ['決まりの例外', false]].map(([nm, open]) => ({ nm, open, re: secRe(nm) }));
+function subNoteHTML(sub){
+  const secs = sub ? SUB_SECS.map(s => ({ ...s, text: bodySection(sub.body, s.re) })).filter(s => s.text) : [];
+  return secs.length ? `<div class="subnote">${secs.map(s =>
+    `<details${s.open ? ' open' : ''}><summary>${esc(s.nm)}</summary><div class="mdbody">${mdToHTML(s.text)}</div></details>`).join('')}</div>` : '';
+}
 /* ── この版で変えたこと（オーナー決定）──────────────────────────
    承認の画面でオーナーが読むのは「前の版から何が変わったか」だけ。指摘の引用も
    「→ 対応:」の前置きも要らない、と決まった（引用は下の「あなたの指摘」に全文があるため）。
@@ -11716,6 +11734,7 @@ function anaStats(a){
 
   return {
     subsAll, cumAll, posted, totalViews, recs,
+    longOnly: posted.length > 0 && posted.every(p => p.format === 'long'),
     latestSubs, latestCum,
     subsDelta: (latestSubs != null && s7) ? latestSubs - s7.v : null,
     subsGain30: (latestSubs != null && s30) ? latestSubs - s30.v : null,
@@ -11788,7 +11807,8 @@ async function renderAnalytics(){
   /* 登録者の記録が1つも無い番組（投稿先が未定の番組など）は、0% ではなく「—」にする（現在地の「いま」と同じ・#604 A10） */
   const mnOf = (st, t) => {
     if (st.latestSubs == null) return '—';
-    const p1 =Math.min(1, (st.latestSubs || 0) / t.subs), p2 = Math.min(1, st.totalViews / t.plays);
+    if (st.longOnly) return `—<span class="sub subw">登録者 ${nf(st.latestSubs)}/${nf(t.subs)}・総再生 記録なし/${nf(t.hours)}時間</span>`;
+    const p1 = Math.min(1, (st.latestSubs || 0) / t.subs), p2 = Math.min(1, st.totalViews / t.plays);
     const pct = Math.min(p1, p2) * 100;
     return `${pct.toFixed(pct < 1 ? 2 : 1)}%<span class="sub subw">登録者 ${nf(st.latestSubs || 0)}/${nf(t.subs)}・再生 ${axNum(st.totalViews)}/${axNum(t.plays)}</span>`;
   };
@@ -11817,8 +11837,8 @@ async function renderAnalytics(){
     ]},
     /* 長い名前は | の所でだけ折り返してよい（下の見出しで <wbr> にする） */
     { nm:'収益化までの|達成率', rows:[
-      { lb:'早期アクセス', note:'登録者 500 と再生 300万・低い方', cell: st => mnOf(st, MONETIZE[0]) },
-      { lb:'広告収益', note:'登録者 1,000 と再生 1,000万・低い方', cell: st => mnOf(st, MONETIZE[1]) }
+      { lb:'早期アクセス', note:'登録者 500 と再生 300万（長尺だけの番組は総再生 3,000時間）・低い方', cell: st => mnOf(st, MONETIZE[0]) },
+      { lb:'広告収益', note:'登録者 1,000 と再生 1,000万（長尺だけの番組は総再生 4,000時間）・低い方', cell: st => mnOf(st, MONETIZE[1]) }
     ]}
   ];
   /* 大分類ごとに小さな表を1つずつ作り、横に並べる（幅いっぱいに使って縦を短く）。
@@ -11831,7 +11851,7 @@ async function renderAnalytics(){
     : `<div class="noitem">表示するチャンネルがありません</div>`;
   const nowCard = `<div class="card span2">
       <div class="sectionhead" style="margin:0 0 var(--sp-2)"><h2>チャンネルの現在地</h2>
-        <span class="axh">登録者と再生数は毎朝6時に取り込んだ実数。視聴の質は計測できた動画だけの値。収益化は2条件（登録者・再生数）の達成率のうち低い方。</span></div>
+        <span class="axh">登録者と再生数は毎朝6時に取り込んだ実数。視聴の質は計測できた動画だけの値。収益化は2条件（登録者・再生数。長尺だけの番組は登録者・総再生時間）の達成率のうち低い方。</span></div>
       <div class="nowgrid">${nowBlocks}</div>
     </div>`;
 
@@ -11968,7 +11988,7 @@ async function renderAnalytics(){
 
   /* ── ⑤ 収益化の予実（チャンネルごとにメーター2本）──────────── */
   const monet = `<div class="card"><div class="sectionhead" style="margin:0 0 var(--sp-2)"><h2>収益化の予実</h2></div>
-    <p class="axnote">2つの条件（登録者・再生数）の両方を満たすと収益化。達成率は低い方の条件で出しています</p>
+    <p class="axnote">2つの条件（登録者・再生数。長尺だけの番組は登録者・総再生時間）の両方を満たすと収益化。達成率は低い方の条件で出しています</p>
     ${sers.map(s => {
       const st = ST[s.ch], subsNow = st.latestSubs || 0;
       /* 登録者の記録が無い番組はメーターを出さない（0/500 と並ぶと、始まっているのに伸びていないように見える） */
@@ -11978,7 +11998,13 @@ async function renderAnalytics(){
       }
       return `<div class="monetch"><div class="monethd">${chSw(s.color)}${esc(s.name)}</div>
         ${MONETIZE.map(t => {
-          const p1 = Math.min(1, subsNow / t.subs), p2 = Math.min(1, st.totalViews / t.plays), p = Math.min(p1, p2);
+          const p1 = Math.min(1, subsNow / t.subs);
+          if (st.longOnly) return `<div class="meterblk">
+            <div class="mh"><span class="nm">${esc(t.nm)}</span><span class="pc">—</span></div>
+            <div class="cond">登録者 ${nf(subsNow)} / ${nf(t.subs)}（${(p1 * 100).toFixed(1)}%）　・　直近1年の総再生時間 ${nf(t.hours)}時間（${MONET_HOURS_NA}）</div>
+            <div class="pace">${esc(paceLine('登録者', subsNow, t.subs, st.subsGain30, '人'))}</div>
+          </div>`;
+          const p2 = Math.min(1, st.totalViews / t.plays), p = Math.min(p1, p2);
           return `<div class="meterblk">
             <div class="mh"><span class="nm">${esc(t.nm)}</span><span class="pc">${(p * 100).toFixed(1)}%</span></div>
             <div class="track"><div class="fill" style="width:${Math.max(p * 100, 0.6).toFixed(2)}%;background:${s.color}"></div></div>
