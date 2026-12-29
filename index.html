@@ -3446,10 +3446,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/25 15:42';
+const BUILT_AT = '12/29 21:12';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = 'b861c2b1e85b';
+const BUILT_HASH = '8697d938e57b';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -10199,9 +10199,10 @@ const LCH_STN = { ok: '承認済み', wait: '承認待ち', fix: '差し戻し�
 const LCH_FIN = 'FIN';
 /* 型の区間（長尺の型のオープニング・終わり・#2112）の識別と画面の名前。識別の正本は 00-config/storage-layout.json の chapter.sections.ids */
 const LCH_SEC = { opening: 'オープニング', ending: '終わり' };
-const lchLabel = c => LCH_SEC[c] || c;
+/* 索引（chapters/order.json）に labels があれば、その名前を先に使う（ゲームの動画の「冒頭・実況・まとめ」） */
+const lchLabel = c => (lch && lch.labels && lch.labels[c]) || LCH_SEC[c] || c;
 const lchIdOk = c => /^C\d{2}$/.test(c) || Object.prototype.hasOwnProperty.call(LCH_SEC, c);
-let lch = null;            /* 開いている長尺の章: { vid, token, rows:[{ c, k, st, path, subAt, by, decAt, body, notes }], revs, err } */
+let lch = null;            /* 開いている長尺の章: { vid, token, rows:[{ c, k, st, path, subAt, by, decAt, body, notes }], revs, labels, err } */
 /* 読む・書くの呼び出しの番号（最後の呼び出しの返事だけが画面に触る）。書くは動画と画面の回ごと（古い動画・古い回の後続の送信が、今の画面の返事を古い物にしない） */
 const lchN = { read: 0, write: {} };
 const lchWKey = (vid, token) => `${Number(vid)}|${token}`;
@@ -10276,14 +10277,15 @@ function lchPub(it){
   const e = newestFirst(threadOf(it.id).filter(x => x.gate === 'final' && x.kind === 'approve' && !isAiAuthor(x.author)))[0];
   return e && e.publish_at ? apvAt(e.publish_at) : '';
 }
-/* 再生の順（#2112）: 置き場の chapters/order.json の並び。無い・読めなければ null（番号の順に戻す） */
+/* 再生の順（#2112）と章の名前: 置き場の chapters/order.json の { ids, labels }。無い・読めなければ null（番号の順に戻す） */
 async function lchOrder(it){
   try {
     const { data, error } = await sb.storage.from(ASSET_BUCKET).download(`${assetPath(it.channel, it.seq, 'chapters')}/order.json`);
     if (error || !data) return null;
     const o = JSON.parse(await data.text());
     const ids = Array.isArray(o && o.order) ? [...new Set(o.order.map(String).filter(lchIdOk))] : [];
-    return ids.length ? ids : null;
+    const labels = Object.fromEntries(ids.map(c => [c, o.labels && o.labels[c]]).filter(([, n]) => typeof n === 'string' && n.trim()));
+    return ids.length ? { ids, labels } : null;
   } catch (_) { return null; }
 }
 async function lchFetch(it){
@@ -10302,13 +10304,13 @@ async function lchFetch(it){
     .filter(r => lchIdOk(r.c) && r.k > 0);
   const row = c => got.find(r => r.c === c) || { c, k: 0, st: 'none' };
   let ids;
-  if (order) ids = order.concat(got.map(r => r.c).filter(c => !order.includes(c)).sort());
+  if (order) ids = order.ids.concat(got.map(r => r.c).filter(c => !order.ids.includes(c)).sort());
   else {
     const max = Math.max(0, ...got.filter(r => /^C/.test(r.c)).map(r => Number(r.c.slice(1))));
     ids = Array.from({ length: max }, (_, i) => 'C' + String(i + 1).padStart(2, '0'))
       .concat(Object.keys(LCH_SEC).filter(c => got.some(r => r.c === c)));
   }
-  return { rows: ids.map(row), revs };
+  return { rows: ids.map(row), revs, labels: order ? order.labels : {} };
 }
 /* 開いた回（token）の章を読む。返事は今の画面の回の最後の読みのときだけ入れて描く */
 async function lchLoad(it, token){
@@ -10320,8 +10322,8 @@ async function lchLoad(it, token){
   try { got = await lchFetch(it); } catch (_) { got = null; }
   if (!lthCurrent({ chap: snap })) return null;
   const prev = lch && lch.vid === it.id ? lch : null;
-  lch = got ? { vid: it.id, token, rows: got.rows, revs: got.revs, err: false }
-            : { vid: it.id, token, rows: prev ? prev.rows : [], revs: prev ? prev.revs : [], err: true };
+  lch = got ? { vid: it.id, token, rows: got.rows, revs: got.revs, labels: got.labels, err: false }
+            : { vid: it.id, token, rows: prev ? prev.rows : [], revs: prev ? prev.revs : [], labels: prev ? prev.labels : {}, err: true };
   lchPaint();
   return lch;
 }
