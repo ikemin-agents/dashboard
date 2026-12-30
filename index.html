@@ -3474,10 +3474,10 @@ const stageWorkTip = (s, it) => (s && s.key === 'queue') ? stageWork(s, it) : AI
    印を**全部**置き換えるので、「未置換かどうか」を比べる相手に印を書くと、その相手まで時刻に
    化けて判定が常に成立してしまう（公開後にお知らせも公開時刻も出なくなっていた）。
    比べる側は下の builtLocal を通す——印を組み立てて作るので置換の対象にならない。 */
-const BUILT_AT = '12/29 23:42';
+const BUILT_AT = '12/30 16:02';
 /* 画面ファイルの中身の印（#205 → 係の定義だけの直しで帯が出ないように）。公開のスクリプトが、置換する前の
    index.html の中身から作って埋め込む。新版検知はこちらを比べる（時刻は見せるだけ）。印を書くのはこの1行だけ */
-const BUILT_HASH = '27cf403d5f48';
+const BUILT_HASH = '019729cfcd8b';
 const BUILT_RAW = '__' + 'BUILT' + '_AT__';
 /* 手元で開いた未公開の版か（置換されていれば「1/5 09:30」の形なので、先頭が下線にならない） */
 const builtLocal = v => !v || v === BUILT_RAW || String(v).startsWith('__');
@@ -3486,9 +3486,9 @@ const MONETIZE = [
   {nm:'早期アクセス（ファンファンディング）', subs:500,  plays:3000000,  hours:3000},
   {nm:'広告収益（YPP 本加入）',              subs:1000, plays:10000000, hours:4000}
 ];
-/* 長尺だけの番組は、再生数でなく直近1年の総再生時間が条件になる（YouTube の決まり）。総再生時間は DB に記録が無いので、
-   達成率は出さず、そう書く */
-const MONET_HOURS_NA = '総再生時間は記録していません';
+/* 長尺だけの番組は、再生数でなく直近1年の総再生時間が条件になる（YouTube の決まり）。総再生時間は
+   毎朝6時に取り込む。まだ取れていなければ達成率を出さず、そう書く */
+const MONET_HOURS_NA = '総再生時間の記録がまだありません';
 
 /* ══ ユーティリティ ═════════════════════════════════════════════ */
 const $ = s => document.querySelector(s);
@@ -4426,7 +4426,7 @@ async function loadAnalytics(ch){
   /* 期間の絞り込みは画面側でやる（行数が小さいので全部取ってから切る）。
      PostgREST の既定は1000行なので、記録が伸びても切れないよう上限を明示する。 */
   const kpi = primary && primary.kpi_media_key
-    ? await q(sb.from('daily_kpi').select('date,follower_actual,new_subscribers')
+    ? await q(sb.from('daily_kpi').select('date,follower_actual,new_subscribers,watch_minutes_365d')
         .eq('media', primary.kpi_media_key).order('date', { ascending: true }).limit(5000))
     : [];
   const pubs = await q(sb.from('v_publications')
@@ -11705,6 +11705,7 @@ function anaStats(a){
     .map(r => ({ t:r.date, d:dayNum(r.date), v:Number(r.follower_actual) }));
   const latestSubs = subsAll.length ? subsAll[subsAll.length - 1].v : null;
   const s7 = backAt(subsAll, 7), s30 = backAt(subsAll, 30);
+  const watchRow = a.kpi.filter(r => r.watch_minutes_365d != null).pop();
 
   /* 再生数（投稿ごとの累積を日ごとに足し上げる） */
   const byDate = new Map();
@@ -11735,6 +11736,7 @@ function anaStats(a){
   return {
     subsAll, cumAll, posted, totalViews, recs,
     longOnly: posted.length > 0 && posted.every(p => p.format === 'long'),
+    watchHours: watchRow ? Number(watchRow.watch_minutes_365d) / 60 : null,   // 直近1年の総再生時間
     latestSubs, latestCum,
     subsDelta: (latestSubs != null && s7) ? latestSubs - s7.v : null,
     subsGain30: (latestSubs != null && s30) ? latestSubs - s30.v : null,
@@ -11807,10 +11809,11 @@ async function renderAnalytics(){
   /* 登録者の記録が1つも無い番組（投稿先が未定の番組など）は、0% ではなく「—」にする（現在地の「いま」と同じ・#604 A10） */
   const mnOf = (st, t) => {
     if (st.latestSubs == null) return '—';
-    if (st.longOnly) return `—<span class="sub subw">登録者 ${nf(st.latestSubs)}/${nf(t.subs)}・総再生 記録なし/${nf(t.hours)}時間</span>`;
-    const p1 = Math.min(1, (st.latestSubs || 0) / t.subs), p2 = Math.min(1, st.totalViews / t.plays);
+    if (st.longOnly && st.watchHours == null) return `—<span class="sub subw">登録者 ${nf(st.latestSubs)}/${nf(t.subs)}・総再生 記録なし/${nf(t.hours)}時間</span>`;
+    const p1 = Math.min(1, (st.latestSubs || 0) / t.subs), p2 = Math.min(1, st.longOnly ? st.watchHours / t.hours : st.totalViews / t.plays);
     const pct = Math.min(p1, p2) * 100;
-    return `${pct.toFixed(pct < 1 ? 2 : 1)}%<span class="sub subw">登録者 ${nf(st.latestSubs || 0)}/${nf(t.subs)}・再生 ${axNum(st.totalViews)}/${axNum(t.plays)}</span>`;
+    const second = st.longOnly ? `総再生 ${nf(Math.floor(st.watchHours))}/${nf(t.hours)}時間` : `再生 ${axNum(st.totalViews)}/${axNum(t.plays)}`;
+    return `${pct.toFixed(pct < 1 ? 2 : 1)}%<span class="sub subw">登録者 ${nf(st.latestSubs || 0)}/${nf(t.subs)}・${second}</span>`;
   };
   /* 行の定義。cell(st) がチャンネル1つぶんのセル HTML を返す */
   const GROUPS = [
@@ -11999,18 +12002,19 @@ async function renderAnalytics(){
       return `<div class="monetch"><div class="monethd">${chSw(s.color)}${esc(s.name)}</div>
         ${MONETIZE.map(t => {
           const p1 = Math.min(1, subsNow / t.subs);
-          if (st.longOnly) return `<div class="meterblk">
+          if (st.longOnly && st.watchHours == null) return `<div class="meterblk">
             <div class="mh"><span class="nm">${esc(t.nm)}</span><span class="pc">—</span></div>
             <div class="cond">登録者 ${nf(subsNow)} / ${nf(t.subs)}（${(p1 * 100).toFixed(1)}%）　・　直近1年の総再生時間 ${nf(t.hours)}時間（${MONET_HOURS_NA}）</div>
             <div class="pace">${esc(paceLine('登録者', subsNow, t.subs, st.subsGain30, '人'))}</div>
           </div>`;
-          const p2 = Math.min(1, st.totalViews / t.plays), p = Math.min(p1, p2);
+          const p2 = Math.min(1, st.longOnly ? st.watchHours / t.hours : st.totalViews / t.plays), p = Math.min(p1, p2);
+          const second = st.longOnly ? `直近1年の総再生時間 ${nf(Math.floor(st.watchHours))} / ${nf(t.hours)}時間` : `再生 ${nf(st.totalViews)} / ${nf(t.plays)}`;
           return `<div class="meterblk">
             <div class="mh"><span class="nm">${esc(t.nm)}</span><span class="pc">${(p * 100).toFixed(1)}%</span></div>
             <div class="track"><div class="fill" style="width:${Math.max(p * 100, 0.6).toFixed(2)}%;background:${s.color}"></div></div>
-            <div class="cond">登録者 ${nf(subsNow)} / ${nf(t.subs)}（${(p1 * 100).toFixed(1)}%）　・　再生 ${nf(st.totalViews)} / ${nf(t.plays)}（${(p2 * 100).toFixed(2)}%）</div>
+            <div class="cond">登録者 ${nf(subsNow)} / ${nf(t.subs)}（${(p1 * 100).toFixed(1)}%）　・　${second}（${(p2 * 100).toFixed(2)}%）</div>
             <div class="pace">${esc(paceLine('登録者', subsNow, t.subs, st.subsGain30, '人'))}</div>
-            <div class="pace">${esc(paceLine('再生', st.totalViews, t.plays, st.viewsGain30, '回'))}</div>
+            ${st.longOnly ? '' : `<div class="pace">${esc(paceLine('再生', st.totalViews, t.plays, st.viewsGain30, '回'))}</div>`}
           </div>`;
         }).join('')}</div>`;
     }).join('') || `<div class="noitem">表示するチャンネルがありません</div>`}</div>`;
